@@ -23,7 +23,7 @@ android {
         targetSdk = 37
         versionCode = 9
         versionName = "0.9-beta"
-        ndkVersion = "30.0.14904198"
+        ndkVersion = "30.0.16248370"
         buildToolsVersion = "37.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
