@@ -4,7 +4,6 @@ package com.rve.systemmonitor.ui.components
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.scaleIn
@@ -19,6 +18,7 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
@@ -35,10 +35,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
-import com.rve.systemmonitor.ui.navigation.TRANSITION_DURATION
 
 /**
  * A collection of Top App Bars used in the application.
@@ -53,6 +53,9 @@ object AppBars {
      */
     @Composable
     fun SimpleTopAppBar(title: String, subtitle: String, onNavigateToSettings: () -> Unit) {
+        val spatialSpec = MaterialTheme.motionScheme.slowSpatialSpec<IntOffset>()
+        val scaleSpec = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
+
         TopAppBar(
             title = {
                 Text(
@@ -66,17 +69,11 @@ object AppBars {
                     targetState = subtitle,
                     transitionSpec = {
                         (
-                            slideInHorizontally(
-                                animationSpec = tween(TRANSITION_DURATION, easing = FastOutSlowInEasing),
-                            ) + scaleIn(
-                                animationSpec = tween(TRANSITION_DURATION, easing = FastOutSlowInEasing),
-                            )
+                            slideInHorizontally(animationSpec = spatialSpec) +
+                                scaleIn(animationSpec = scaleSpec)
                             ).togetherWith(
-                            slideOutHorizontally(
-                                animationSpec = tween(TRANSITION_DURATION, easing = FastOutSlowInEasing),
-                            ) + scaleOut(
-                                animationSpec = tween(TRANSITION_DURATION, easing = FastOutSlowInEasing),
-                            ),
+                            slideOutHorizontally(animationSpec = spatialSpec) +
+                                scaleOut(animationSpec = scaleSpec),
                         )
                     },
                     label = "SubtitleAnimation",
