@@ -32,7 +32,7 @@ jobs:
         key: rustup-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}
 
     - name: Set up Rust
-      uses: dtolnay/rust-toolchain@1.100.1
+      uses: dtolnay/rust-toolchain@1.120.0
       with:
         targets: aarch64-linux-android,armv7-linux-androideabi
         components: rustfmt,clippy
