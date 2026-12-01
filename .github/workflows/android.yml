@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [ "main" ]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,25 +25,37 @@ jobs:
         distribution: 'temurin'
         cache: gradle
 
+    - name: Cache Rust toolchain
+      uses: actions/cache@v6
+      with:
+        path: ~/.rustup
+        key: rustup-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml') }}
+
     - name: Set up Rust
       uses: dtolnay/rust-toolchain@1.97.1
       with:
         targets: aarch64-linux-android,armv7-linux-androideabi
         components: rustfmt,clippy
 
+    - name: Cache Rust dependencies and build outputs
+      uses: Swatinem/rust-cache@v2
+      with:
+        workspaces: rust
+
     - name: Install cargo-ndk
-      run: cargo install cargo-ndk
+      run: command -v cargo-ndk >/dev/null || cargo install cargo-ndk --locked
 
-    - name: Install Android CLI
+    - name: Ensure Android SDK packages
       run: |
-        sudo apt-get update
-        sudo apt-get upgrade -y
-        sudo apt-get install -y curl unzip
+        sdk="${ANDROID_HOME:-$HOME/Android/Sdk}"
+        if [ -d "$sdk/platforms/android-37.2" ] &&
+           [ -d "$sdk/build-tools/37.0.0" ] &&
+           [ -d "$sdk/ndk/30.0.16248370" ]; then
+          exit 0
+        fi
         curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/install.sh | bash
-
-    - name: Set up Android SDK
-      run: |
-        android sdk install build-tools/37.0.0 ndk/30.0.16248370 cmdline-tools/23.0 platforms/android-37.2
+        "$HOME/.local/bin/android" --sdk="$sdk" sdk install platforms/android-37.2 build-tools/37.0.0 ndk/30.0.16248370
+        echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
 
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
