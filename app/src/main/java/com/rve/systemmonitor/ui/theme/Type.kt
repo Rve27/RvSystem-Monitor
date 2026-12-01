@@ -12,15 +12,19 @@ import com.rve.systemmonitor.R
 
 private val RoundVariationSetting = FontVariation.Setting("ROND", 100.0f)
 
+private val BaseVariation =
+    FontVariation.Settings(
+        FontVariation.width(100f),
+        RoundVariationSetting,
+    )
+
 private fun googleSansFlexFontFamily(weight: Int, width: Float = 100f): FontFamily = FontFamily(
     Font(
         resId = R.font.google_sans_flex,
         variationSettings =
-            FontVariation.Settings(
-                FontVariation.weight(weight),
-                FontVariation.width(width),
-                RoundVariationSetting,
-            ),
+            BaseVariation
+                .merge(FontVariation.width(width))
+                .merge(FontVariation.weight(weight)),
     ),
 )
 
