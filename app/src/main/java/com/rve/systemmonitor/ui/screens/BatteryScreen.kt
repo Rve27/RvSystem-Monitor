@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -28,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -49,11 +49,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -68,7 +70,6 @@ import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
 import com.rve.systemmonitor.ui.components.item.InfoItem
 import com.rve.systemmonitor.ui.components.layout.ScreenLazyColumn
 import com.rve.systemmonitor.ui.components.row.TwoColumnInfoRow
-import com.rve.systemmonitor.ui.navigation.TRANSITION_DURATION
 import com.rve.systemmonitor.ui.utils.rememberLifecycleAwareState
 import com.rve.systemmonitor.ui.viewmodel.BatteryViewModel
 import kotlin.math.abs
@@ -162,7 +163,7 @@ private fun ChargingSpeedCard(battery: Battery, history: ImmutableList<BatteryDa
                         start = 20.dp,
                         top = 20.dp,
                         end = 20.dp,
-                        bottom = if (isGraphVisible) 16.dp else 20.dp,
+                        bottom = if (isGraphVisible) 16.dp else 20.dp
                     ),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
@@ -343,9 +344,14 @@ private fun ChargingSpeedCard(battery: Battery, history: ImmutableList<BatteryDa
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun BatteryOverviewCard(battery: Battery) {
     val isCharging = battery.status == "Charging"
+    val context = LocalContext.current
+    val spatialSpec = MaterialTheme.motionScheme.slowSpatialSpec<IntOffset>()
+    val scaleSpec = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
+    val effectsSpec = MaterialTheme.motionScheme.slowEffectsSpec<Float>()
 
     val batteryIcon = remember(battery.level, isCharging, battery.wattage) {
         if (isCharging) {
@@ -368,14 +374,16 @@ private fun BatteryOverviewCard(battery: Battery) {
         }
     }
 
-    val displayStatus = if (isCharging) {
-        when {
-            battery.wattage >= 25.0 -> stringResource(R.string.battery_hyper_charging)
-            battery.wattage >= 15.0 -> stringResource(R.string.battery_fast_charging)
-            else -> stringResource(R.string.battery_charging)
+    val displayStatus = remember(battery.status, battery.wattage, battery.statusRes) {
+        if (isCharging) {
+            when {
+                battery.wattage >= 25.0 -> context.getString(R.string.battery_hyper_charging)
+                battery.wattage >= 15.0 -> context.getString(R.string.battery_fast_charging)
+                else -> context.getString(R.string.battery_charging)
+            }
+        } else {
+            context.getString(battery.statusRes)
         }
-    } else {
-        stringResource(battery.statusRes)
     }
 
     OverviewCard(
@@ -392,24 +400,24 @@ private fun BatteryOverviewCard(battery: Battery) {
                         (
                             slideInVertically(
                                 initialOffsetY = { it },
-                                animationSpec = tween(TRANSITION_DURATION, easing = FastOutSlowInEasing),
+                                animationSpec = spatialSpec,
                             ) + scaleIn(
-                                animationSpec = tween(TRANSITION_DURATION, easing = FastOutSlowInEasing),
+                                animationSpec = scaleSpec,
                             )
                             ).togetherWith(
                             slideOutVertically(
                                 targetOffsetY = { it },
-                                animationSpec = tween(TRANSITION_DURATION, easing = FastOutSlowInEasing),
+                                animationSpec = spatialSpec,
                             ) + scaleOut(
-                                animationSpec = tween(TRANSITION_DURATION, easing = FastOutSlowInEasing),
+                                animationSpec = scaleSpec,
                             ),
                         )
                     } else {
                         fadeIn(
-                            animationSpec = tween(TRANSITION_DURATION, easing = FastOutSlowInEasing),
+                            animationSpec = effectsSpec,
                         ).togetherWith(
                             fadeOut(
-                                animationSpec = tween(TRANSITION_DURATION, easing = FastOutSlowInEasing),
+                                animationSpec = effectsSpec,
                             ),
                         )
                     }
@@ -444,16 +452,16 @@ private fun BatteryOverviewCard(battery: Battery) {
                         (
                             slideInHorizontally(
                                 initialOffsetX = { -it },
-                                animationSpec = tween(TRANSITION_DURATION, easing = FastOutSlowInEasing),
+                                animationSpec = spatialSpec,
                             ) + scaleIn(
-                                animationSpec = tween(TRANSITION_DURATION, easing = FastOutSlowInEasing),
+                                animationSpec = scaleSpec,
                             )
                             ).togetherWith(
                             slideOutHorizontally(
                                 targetOffsetX = { -it },
-                                animationSpec = tween(TRANSITION_DURATION, easing = FastOutSlowInEasing),
+                                animationSpec = spatialSpec,
                             ) + scaleOut(
-                                animationSpec = tween(TRANSITION_DURATION, easing = FastOutSlowInEasing),
+                                animationSpec = scaleSpec,
                             ),
                         )
                     },
@@ -491,8 +499,12 @@ private fun BatteryOverviewCard(battery: Battery) {
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun BatteryDetailsCard(battery: Battery, onHelpClick: () -> Unit) {
+    val spatialSpec = MaterialTheme.motionScheme.slowSpatialSpec<IntOffset>()
+    val scaleSpec = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
+
     StandardCard(shape = RoundedCornerShape(16.dp), contentPadding = 16.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
@@ -544,16 +556,16 @@ private fun BatteryDetailsCard(battery: Battery, onHelpClick: () -> Unit) {
                             (
                                 slideInHorizontally(
                                     initialOffsetX = { -it },
-                                    animationSpec = tween(TRANSITION_DURATION, easing = FastOutSlowInEasing),
+                                    animationSpec = spatialSpec,
                                 ) + scaleIn(
-                                    animationSpec = tween(TRANSITION_DURATION, easing = FastOutSlowInEasing),
+                                    animationSpec = scaleSpec,
                                 )
                                 ).togetherWith(
                                 slideOutHorizontally(
                                     targetOffsetX = { -it },
-                                    animationSpec = tween(TRANSITION_DURATION, easing = FastOutSlowInEasing),
+                                    animationSpec = spatialSpec,
                                 ) + scaleOut(
-                                    animationSpec = tween(TRANSITION_DURATION, easing = FastOutSlowInEasing),
+                                    animationSpec = scaleSpec,
                                 ),
                             )
                         },
