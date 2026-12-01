@@ -1,7 +1,7 @@
 package com.rve.systemmonitor.ui.screens
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.CapturedAnimatedVisibility
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.animateContentSize
@@ -213,7 +213,7 @@ private fun ChargingSpeedCard(battery: Battery, history: ImmutableList<BatteryDa
 
             val enterTransition = if (hasAnimated) EnterTransition.None else fadeIn(animationSpec = tween(1000))
 
-            AnimatedVisibility(
+            CapturedAnimatedVisibility(
                 visible = isGraphVisible,
                 enter = enterTransition,
                 exit = fadeOut(),

@@ -1,6 +1,6 @@
 package com.rve.systemmonitor.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.CapturedAnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -124,7 +124,7 @@ private fun CPUOverviewCard(cpu: CPU, temperatureUnit: TemperatureUnit) {
                     containerColor = MaterialTheme.colorScheme.primary,
                     textColor = MaterialTheme.colorScheme.onPrimary,
                 )
-                AnimatedVisibility(
+                CapturedAnimatedVisibility(
                     visible = cpu.isLoadAvailable && cpu.load >= 0.0,
                     enter = fadeIn() + scaleIn(),
                     exit = fadeOut() + scaleOut(),
@@ -135,7 +135,7 @@ private fun CPUOverviewCard(cpu: CPU, temperatureUnit: TemperatureUnit) {
                         textColor = MaterialTheme.colorScheme.onSecondary,
                     )
                 }
-                AnimatedVisibility(
+                CapturedAnimatedVisibility(
                     visible = cpu.temperature > 0.0,
                     enter = fadeIn() + scaleIn(),
                     exit = fadeOut() + scaleOut(),
@@ -217,7 +217,7 @@ private fun CoreDetailCard(core: CoreDetail, isLoadAvailable: Boolean, temperatu
                 modifier = Modifier.weight(1f),
             )
 
-            AnimatedVisibility(
+            CapturedAnimatedVisibility(
                 visible = isLoadAvailable && core.load >= 0.0,
                 enter = fadeIn() + scaleIn(),
                 exit = fadeOut() + scaleOut(),
@@ -229,7 +229,7 @@ private fun CoreDetailCard(core: CoreDetail, isLoadAvailable: Boolean, temperatu
                 )
             }
 
-            AnimatedVisibility(
+            CapturedAnimatedVisibility(
                 visible = core.temperature > 0.0,
                 enter = fadeIn() + scaleIn(),
                 exit = fadeOut() + scaleOut(),
@@ -241,7 +241,7 @@ private fun CoreDetailCard(core: CoreDetail, isLoadAvailable: Boolean, temperatu
                 )
             }
 
-            AnimatedVisibility(
+            CapturedAnimatedVisibility(
                 visible = core.governor.isNotBlank() && !core.governor.equals("N/A", ignoreCase = true),
                 enter = fadeIn() + scaleIn(),
                 exit = fadeOut() + scaleOut(),
