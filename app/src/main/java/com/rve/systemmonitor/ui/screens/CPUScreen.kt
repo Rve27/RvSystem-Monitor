@@ -8,8 +8,9 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexBoxConfig
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -108,11 +109,12 @@ private fun CPUOverviewCard(cpu: CPU, temperatureUnit: TemperatureUnit) {
                 )
             }
 
-            @OptIn(ExperimentalLayoutApi::class)
-            FlowRow(
+            FlexBox(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                config = FlexBoxConfig {
+                    wrap(FlexWrap.Wrap)
+                    gap(8.dp)
+                },
             ) {
                 BadgeChip(
                     text = stringResource(R.string.cpu_cores_count, cpu.cores),

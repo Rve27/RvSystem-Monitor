@@ -4,8 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexBoxConfig
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -69,7 +70,6 @@ data class InfoCardData(
  * @param data The [InfoCardData] containing the content to be displayed.
  * @param modifier The [Modifier] to be applied to the card.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun InfoOverviewCard(data: InfoCardData, modifier: Modifier = Modifier) {
     val hapticOnClick = if (data.onClick != null) {
@@ -106,7 +106,6 @@ fun InfoOverviewCard(data: InfoCardData, modifier: Modifier = Modifier) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CardContent(data: InfoCardData) {
     Box(modifier = Modifier.fillMaxWidth()) {
@@ -189,10 +188,12 @@ private fun CardContent(data: InfoCardData) {
             }
 
             if (data.badges.isNotEmpty()) {
-                FlowRow(
+                FlexBox(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    config = FlexBoxConfig {
+                        wrap(FlexWrap.Wrap)
+                        gap(8.dp)
+                    },
                 ) {
                     data.badges.forEachIndexed { index, badge ->
                         val isSecondary = data.secondaryBadgeIndices.contains(index)

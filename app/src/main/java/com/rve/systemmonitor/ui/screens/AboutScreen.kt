@@ -16,8 +16,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlexBox
+import androidx.compose.foundation.layout.FlexBoxConfig
+import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -336,7 +337,6 @@ fun ContributorSkeleton(shape: RoundedCornerShape) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HeroCard() {
     val badgeIds = remember {
@@ -406,10 +406,12 @@ fun HeroCard() {
                 )
             }
 
-            FlowRow(
+            FlexBox(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                config = FlexBoxConfig {
+                    wrap(FlexWrap.Wrap)
+                    gap(8.dp)
+                },
             ) {
                 badgeIds.forEach { resId ->
                     val badge = stringResource(resId)
