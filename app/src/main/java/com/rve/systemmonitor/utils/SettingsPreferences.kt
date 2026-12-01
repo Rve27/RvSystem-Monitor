@@ -41,7 +41,7 @@ class SettingsPreferences(private val context: Context) {
     val updatesPausedUntilFlow: Flow<Long> = context.dataStore.getValueFlow(UPDATES_PAUSED_UNTIL_KEY, 0L)
     val blurEffectEnabledFlow: Flow<Boolean> = context.dataStore.getValueFlow(BLUR_EFFECT_ENABLED_KEY, true)
     val navBarBlurEffectEnabledFlow: Flow<Boolean> = context.dataStore.getValueFlow(NAV_BAR_BLUR_EFFECT_ENABLED_KEY, true)
-    val navBarIsFloatingFlow: Flow<Boolean> = context.dataStore.getValueFlow(NAV_BAR_IS_FLOATING_KEY, false)
+    val navBarIsFloatingFlow: Flow<Boolean> = context.dataStore.getValueFlow(NAV_BAR_IS_FLOATING_KEY, true)
     val themeModeFlow: Flow<ThemeMode> = context.dataStore.getEnumFlow(THEME_MODE_KEY, ThemeMode.SYSTEM) { ThemeMode.valueOf(it) }
     val languageFlow: Flow<AppLanguage> = context.dataStore.getEnumFlow(LANGUAGE_KEY, AppLanguage.SYSTEM) { AppLanguage.valueOf(it) }
     val amoledModeFlow: Flow<Boolean> = context.dataStore.getValueFlow(AMOLED_MODE_KEY, false)

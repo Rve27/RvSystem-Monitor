@@ -175,7 +175,7 @@ class SettingsRepositoryImpl @Inject constructor(private val application: Applic
                 updatesPausedUntil = appPrefs[SettingsPreferences.UPDATES_PAUSED_UNTIL_KEY] ?: 0L,
                 blurEffectEnabled = appPrefs[SettingsPreferences.BLUR_EFFECT_ENABLED_KEY] ?: true,
                 navBarBlurEffectEnabled = appPrefs[SettingsPreferences.NAV_BAR_BLUR_EFFECT_ENABLED_KEY] ?: true,
-                navBarIsFloating = appPrefs[SettingsPreferences.NAV_BAR_IS_FLOATING_KEY] ?: false,
+                navBarIsFloating = appPrefs[SettingsPreferences.NAV_BAR_IS_FLOATING_KEY] ?: true,
                 temperatureUnit =
                     appPrefs[SettingsPreferences.TEMPERATURE_UNIT_KEY]?.let {
                         runCatching { TemperatureUnit.valueOf(it) }.getOrNull()

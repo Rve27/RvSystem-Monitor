@@ -25,7 +25,7 @@ import com.rve.systemmonitor.utils.VibrationIntensity
 
 val LocalBlurEffectEnabled = compositionLocalOf { true }
 val LocalNavBarBlurEffectEnabled = compositionLocalOf { true }
-val LocalNavBarIsFloating = compositionLocalOf { false }
+val LocalNavBarIsFloating = compositionLocalOf { true }
 
 @Composable
 fun RvSystemMonitorTheme(
@@ -35,7 +35,7 @@ fun RvSystemMonitorTheme(
     vibrationIntensity: VibrationIntensity = VibrationIntensity.LIGHT,
     blurEffectEnabled: Boolean = true,
     navBarBlurEffectEnabled: Boolean = true,
-    navBarIsFloating: Boolean = false,
+    navBarIsFloating: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
