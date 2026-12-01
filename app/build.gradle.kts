@@ -23,7 +23,7 @@ android {
         targetSdk = 37
         versionCode = 9
         versionName = "0.9-beta"
-        ndkVersion = "30.0.14904198"
+        ndkVersion = "30.0.16248370"
         buildToolsVersion = "37.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -103,11 +103,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
-    }
-
-    lint {
-        // ru/uk/zh-rCN translations lag behind new strings; don't fail the build for that.
-        disable += "MissingTranslation"
     }
 
     tasks.withType<KotlinCompile>().configureEach {

@@ -1,8 +1,5 @@
 package com.rve.systemmonitor.ui.navigation
 
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -13,7 +10,6 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.rve.systemmonitor.RvSystemMonitorApp
-import com.rve.systemmonitor.ui.components.ScreenWrapper
 import com.rve.systemmonitor.ui.screens.AboutScreen
 import com.rve.systemmonitor.ui.screens.AppSettingsScreen
 import com.rve.systemmonitor.ui.screens.AppearanceSettingsScreen
@@ -47,93 +43,73 @@ fun AppNavigation(isSetupCompleted: Boolean) {
             )
         }
 
-        entry<Route.Main> { mainRoute ->
-            ScreenWrapper(backStack = backStack, myRoute = mainRoute) {
-                RvSystemMonitorApp(
-                    onNavigateToSettings = { backStack.add(Route.Settings) },
-                    onNavigateToGPU = { backStack.add(Route.GPU) },
-                )
-            }
+        entry<Route.Main> {
+            RvSystemMonitorApp(
+                onNavigateToSettings = { backStack.add(Route.Settings) },
+                onNavigateToGPU = { backStack.add(Route.GPU) },
+            )
         }
 
-        entry<Route.GPU> { route ->
-            ScreenWrapper(backStack = backStack, myRoute = route) {
-                GPUScreen(
-                    onNavigateBack = { backStack.removeLastOrNull() },
-                )
-            }
+        entry<Route.GPU> {
+            GPUScreen(
+                onNavigateBack = { backStack.removeLastOrNull() },
+            )
         }
 
-        entry<Route.Settings> { settingsRoute ->
-            ScreenWrapper(backStack = backStack, myRoute = settingsRoute) {
-                SettingsScreen(
-                    onNavigateBack = { backStack.removeLastOrNull() },
-                    onNavigateToApp = { backStack.add(Route.AppSettings) },
-                    onNavigateToAppearance = { backStack.add(Route.AppearanceSettings) },
-                    onNavigateToMonitoring = { backStack.add(Route.MonitoringSettings) },
-                    onNavigateToOverlay = { backStack.add(Route.OverlaySettings) },
-                    onNavigateToRustLibrary = { backStack.add(Route.RustLibrary) },
-                    onNavigateToAbout = { backStack.add(Route.About) },
-                )
-            }
+        entry<Route.Settings> {
+            SettingsScreen(
+                onNavigateBack = { backStack.removeLastOrNull() },
+                onNavigateToApp = { backStack.add(Route.AppSettings) },
+                onNavigateToAppearance = { backStack.add(Route.AppearanceSettings) },
+                onNavigateToMonitoring = { backStack.add(Route.MonitoringSettings) },
+                onNavigateToOverlay = { backStack.add(Route.OverlaySettings) },
+                onNavigateToRustLibrary = { backStack.add(Route.RustLibrary) },
+                onNavigateToAbout = { backStack.add(Route.About) },
+            )
         }
 
-        entry<Route.RustLibrary> { route ->
-            ScreenWrapper(backStack = backStack, myRoute = route) {
-                RustLibraryScreen(
-                    onNavigateBack = { backStack.removeLastOrNull() },
-                )
-            }
+        entry<Route.RustLibrary> {
+            RustLibraryScreen(
+                onNavigateBack = { backStack.removeLastOrNull() },
+            )
         }
 
-        entry<Route.AppSettings> { route ->
-            ScreenWrapper(backStack = backStack, myRoute = route) {
-                AppSettingsScreen(
-                    onNavigateBack = { backStack.removeLastOrNull() },
-                    onNavigateToSetup = { backStack.add(Route.Setup(isTestFlow = true)) },
-                )
-            }
+        entry<Route.AppSettings> {
+            AppSettingsScreen(
+                onNavigateBack = { backStack.removeLastOrNull() },
+                onNavigateToSetup = { backStack.add(Route.Setup(isTestFlow = true)) },
+            )
         }
 
-        entry<Route.About> { route ->
-            ScreenWrapper(backStack = backStack, myRoute = route) {
-                AboutScreen(
-                    onNavigateBack = { backStack.removeLastOrNull() },
-                )
-            }
+        entry<Route.About> {
+            AboutScreen(
+                onNavigateBack = { backStack.removeLastOrNull() },
+            )
         }
 
-        entry<Route.AppearanceSettings> { route ->
-            ScreenWrapper(backStack = backStack, myRoute = route) {
-                AppearanceSettingsScreen(
-                    onNavigateBack = { backStack.removeLastOrNull() },
-                )
-            }
+        entry<Route.AppearanceSettings> {
+            AppearanceSettingsScreen(
+                onNavigateBack = { backStack.removeLastOrNull() },
+            )
         }
 
-        entry<Route.MonitoringSettings> { route ->
-            ScreenWrapper(backStack = backStack, myRoute = route) {
-                MonitoringSettingsScreen(
-                    onNavigateBack = { backStack.removeLastOrNull() },
-                )
-            }
+        entry<Route.MonitoringSettings> {
+            MonitoringSettingsScreen(
+                onNavigateBack = { backStack.removeLastOrNull() },
+            )
         }
 
-        entry<Route.OverlaySettings> { route ->
-            ScreenWrapper(backStack = backStack, myRoute = route) {
-                OverlaySettingsScreen(
-                    onNavigateBack = { backStack.removeLastOrNull() },
-                    onNavigateToAutoToggle = { backStack.add(Route.AutoToggleSettings) },
-                )
-            }
+        entry<Route.OverlaySettings> {
+            OverlaySettingsScreen(
+                onNavigateBack = { backStack.removeLastOrNull() },
+                onNavigateToAutoToggle = { backStack.add(Route.AutoToggleSettings) },
+            )
         }
 
-        entry<Route.AutoToggleSettings> { route ->
-            ScreenWrapper(backStack = backStack, myRoute = route) {
-                AutoToggleSettingsScreen(
-                    onNavigateBack = { backStack.removeLastOrNull() },
-                )
-            }
+        entry<Route.AutoToggleSettings> {
+            AutoToggleSettingsScreen(
+                onNavigateBack = { backStack.removeLastOrNull() },
+            )
         }
     }
 
@@ -142,14 +118,5 @@ fun AppNavigation(isSetupCompleted: Boolean) {
         onBack = { backStack.removeLastOrNull() },
         entryProvider = entryProvider,
         modifier = Modifier.background(MaterialTheme.colorScheme.background),
-        transitionSpec = {
-            aospSharedAxisEnter() togetherWith aospSharedAxisExit()
-        },
-        popTransitionSpec = {
-            aospSharedAxisPopEnter() togetherWith aospSharedAxisPopExit()
-        },
-        predictivePopTransitionSpec = {
-            aospSharedAxisPopEnter() togetherWith aospSharedAxisPopExit()
-        },
     )
 }
