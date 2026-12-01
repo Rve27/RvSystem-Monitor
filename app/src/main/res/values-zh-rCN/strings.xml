@@ -222,6 +222,11 @@
     <string name="language_russian">Русский</string>
     <string name="language_ukrainian">Українська</string>
     <string name="language_chinese_simplified">简体中文</string>
+    <string name="label_units">单位</string>
+    <string name="settings_temperature_unit">温度单位</string>
+    <string name="settings_temperature_unit_description">选择温度的显示方式</string>
+    <string name="temperature_celsius">摄氏度 (°C)</string>
+    <string name="temperature_fahrenheit">华氏度 (°F)</string>
     <string name="label_updates">更新</string>
     <string name="settings_check_for_updates">检查更新</string>
     <string name="settings_check_updates_description">启动时自动检查更新</string>
@@ -396,8 +401,8 @@
     <string name="overlay_format_ram_gb_percent">RAM：%1$.1f/%2$.1f GB（%3$.0f%%）</string>
     <string name="overlay_format_ram_gb">RAM：%1$.1f/%2$.1f GB</string>
     <string name="overlay_format_ram_percent">RAM：%1$.0f%%</string>
-    <string name="overlay_format_cpu_temp">CPU：%1$.1f°C</string>
-    <string name="overlay_format_battery_temp">电池：%1$.1f°C</string>
+    <string name="overlay_format_cpu_temp">CPU：%1$.1f%2$s</string>
+    <string name="overlay_format_battery_temp">电池：%1$.1f%2$s</string>
 
     <!-- BatteryUtils -->
     <string name="battery_health_good">良好</string>

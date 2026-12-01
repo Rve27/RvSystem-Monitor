@@ -9,6 +9,7 @@ import com.rve.systemmonitor.domain.model.Battery
 import com.rve.systemmonitor.domain.model.BatteryDataPoint
 import com.rve.systemmonitor.domain.repository.BatteryRepository
 import com.rve.systemmonitor.domain.repository.SettingsRepository
+import com.rve.systemmonitor.utils.TemperatureUnit
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
@@ -66,6 +67,13 @@ class BatteryViewModel @Inject constructor(private val batteryRepository: Batter
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = 60,
+        )
+
+    val temperatureUnit: StateFlow<TemperatureUnit> = settingsRepository.temperatureUnit
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = TemperatureUnit.CELSIUS,
         )
 
     private val _historyList = mutableListOf<BatteryDataPoint>()

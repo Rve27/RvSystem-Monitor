@@ -229,6 +229,11 @@
     <string name="language_russian">Русский</string>
     <string name="language_ukrainian">Українська</string>
     <string name="language_chinese_simplified">简体中文</string>
+    <string name="label_units">Units</string>
+    <string name="settings_temperature_unit">Temperature unit</string>
+    <string name="settings_temperature_unit_description">Choose how temperatures are displayed</string>
+    <string name="temperature_celsius">Celsius (°C)</string>
+    <string name="temperature_fahrenheit">Fahrenheit (°F)</string>
     <string name="label_updates">Updates</string>
     <string name="settings_check_for_updates">Check for Updates</string>
     <string name="settings_check_updates_description">Automatically check for updates on startup</string>
@@ -418,8 +423,8 @@
     <string name="overlay_format_ram_gb_percent">RAM: %1$.1f/%2$.1f GB (%3$.0f%%)</string>
     <string name="overlay_format_ram_gb">RAM: %1$.1f/%2$.1f GB</string>
     <string name="overlay_format_ram_percent">RAM: %1$.0f%%</string>
-    <string name="overlay_format_cpu_temp">CPU: %1$.1f°C</string>
-    <string name="overlay_format_battery_temp">BATT: %1$.1f°C</string>
+    <string name="overlay_format_cpu_temp">CPU: %1$.1f%2$s</string>
+    <string name="overlay_format_battery_temp">BATT: %1$.1f%2$s</string>
 
     <!-- BatteryUtils -->
     <string name="battery_health_good">Good</string>

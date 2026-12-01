@@ -43,12 +43,13 @@ import com.rve.systemmonitor.ui.components.layout.ScreenLazyColumn
 import com.rve.systemmonitor.ui.components.row.TwoColumnInfoRow
 import com.rve.systemmonitor.ui.viewmodel.GPUViewModel
 import com.rve.systemmonitor.utils.GpuUtils
-import java.util.Locale
+import com.rve.systemmonitor.utils.TemperatureUnit
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GPUScreen(onNavigateBack: () -> Unit, viewModel: GPUViewModel = hiltViewModel()) {
     val gpuInfo by viewModel.gpuInfo.collectAsStateWithLifecycle()
+    val temperatureUnit by viewModel.temperatureUnit.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     Scaffold(
@@ -63,14 +64,14 @@ fun GPUScreen(onNavigateBack: () -> Unit, viewModel: GPUViewModel = hiltViewMode
         containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding)) {
-            GPUScreenContent(gpuInfo = gpuInfo)
+            GPUScreenContent(gpuInfo = gpuInfo, temperatureUnit = temperatureUnit)
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun GPUScreenContent(gpuInfo: GPU) {
+private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit) {
     var showVulkanExtensions by remember { mutableStateOf(false) }
     var showVulkanInstanceExtensions by remember { mutableStateOf(false) }
     var showOpenGlExtensions by remember { mutableStateOf(false) }
@@ -94,7 +95,7 @@ private fun GPUScreenContent(gpuInfo: GPU) {
                     }
 
                     BadgeChip(
-                        text = String.format(Locale.US, "%.1f °C", gpuInfo.temperature),
+                        text = temperatureUnit.format(gpuInfo.temperature),
                         containerColor = MaterialTheme.colorScheme.primary,
                         textColor = MaterialTheme.colorScheme.onPrimary,
                     )

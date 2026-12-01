@@ -21,10 +21,12 @@ import androidx.core.app.NotificationCompat
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.domain.model.OverlayPosition
 import com.rve.systemmonitor.domain.repository.OverlayRepository
+import com.rve.systemmonitor.domain.repository.SettingsRepository
 import com.rve.systemmonitor.utils.BatteryUtils
 import com.rve.systemmonitor.utils.CpuUtils
 import com.rve.systemmonitor.utils.FpsMonitor
 import com.rve.systemmonitor.utils.MemoryUtils
+import com.rve.systemmonitor.utils.TemperatureUnit
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
@@ -52,6 +54,9 @@ class SystemOverlayService : Service() {
 
     @Inject
     lateinit var overlayRepository: OverlayRepository
+
+    @Inject
+    lateinit var settingsRepository: SettingsRepository
 
     @Inject
     lateinit var fpsMonitor: FpsMonitor
@@ -83,6 +88,7 @@ class SystemOverlayService : Service() {
         val showBatTemp: Boolean = false,
         val showCpuTemp: Boolean = false,
         val isVertical: Boolean = false,
+        val temperatureUnit: TemperatureUnit = TemperatureUnit.CELSIUS,
     )
 
     private fun startDataPipeline() {
@@ -102,9 +108,13 @@ class SystemOverlayService : Service() {
                 showCpuTemp = values[4],
                 isVertical = values[5],
             )
-        }.onStart {
-            emit(VisibilitySettings())
         }
+            .combine(settingsRepository.temperatureUnit) { visibility, unit ->
+                visibility.copy(temperatureUnit = unit)
+            }
+            .onStart {
+                emit(VisibilitySettings())
+            }
 
         val stateFlow = combine(
             fpsMonitor.framesPerSecond,
@@ -159,14 +169,15 @@ class SystemOverlayService : Service() {
                 }
 
                 if (vis.showBatTemp && batteryIntent != null) {
-                    val temp = BatteryUtils.getTemperature(batteryIntent)
-                    metrics.add(getString(R.string.overlay_format_battery_temp, temp))
+                    val temp = vis.temperatureUnit.fromCelsius(BatteryUtils.getTemperature(batteryIntent).toDouble())
+                    metrics.add(getString(R.string.overlay_format_battery_temp, temp, vis.temperatureUnit.symbol))
                 }
 
                 if (vis.showCpuTemp) {
                     val cpuData = CpuUtils.getCpuDynamicData()
                     if (cpuData.isNotEmpty()) {
-                        metrics.add(getString(R.string.overlay_format_cpu_temp, cpuData[0]))
+                        val temp = vis.temperatureUnit.fromCelsius(cpuData[0])
+                        metrics.add(getString(R.string.overlay_format_cpu_temp, temp, vis.temperatureUnit.symbol))
                     }
                 }
 

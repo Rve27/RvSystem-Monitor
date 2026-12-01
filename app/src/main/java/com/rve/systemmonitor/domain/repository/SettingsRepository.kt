@@ -1,6 +1,7 @@
 package com.rve.systemmonitor.domain.repository
 
 import com.rve.systemmonitor.utils.AppLanguage
+import com.rve.systemmonitor.utils.TemperatureUnit
 import com.rve.systemmonitor.utils.ThemeMode
 import com.rve.systemmonitor.utils.VibrationIntensity
 import kotlinx.coroutines.flow.Flow
@@ -17,6 +18,7 @@ interface SettingsRepository {
     val gpuRefreshDelay: Flow<Long>
     val batteryRefreshDelay: Flow<Long>
     val batteryGraphHistorySeconds: Flow<Int>
+    val temperatureUnit: Flow<TemperatureUnit>
     val autoUpdateEnabled: Flow<Boolean>
     val useShizuku: Flow<Boolean>
     val useRoot: Flow<Boolean>
@@ -35,6 +37,7 @@ interface SettingsRepository {
     suspend fun setGpuRefreshDelay(delayMillis: Long)
     suspend fun setBatteryRefreshDelay(delayMillis: Long)
     suspend fun setBatteryGraphHistorySeconds(seconds: Int)
+    suspend fun setTemperatureUnit(unit: TemperatureUnit)
     suspend fun setAutoUpdateEnabled(enabled: Boolean)
     suspend fun setUseShizuku(enabled: Boolean)
     suspend fun setUseRoot(enabled: Boolean)

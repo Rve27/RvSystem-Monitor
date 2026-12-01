@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.domain.model.CPU
 import com.rve.systemmonitor.domain.model.CoreDetail
@@ -46,19 +47,21 @@ import com.rve.systemmonitor.ui.components.layout.ScreenLazyColumn
 import com.rve.systemmonitor.ui.components.row.TwoColumnInfoRow
 import com.rve.systemmonitor.ui.utils.rememberLifecycleAwareState
 import com.rve.systemmonitor.ui.viewmodel.CPUViewModel
+import com.rve.systemmonitor.utils.TemperatureUnit
 import java.util.Locale
 
 @Composable
 fun CPUScreen(isActive: Boolean, viewModel: CPUViewModel = hiltViewModel()) {
     val cpuInfo by rememberLifecycleAwareState(isActive, viewModel.cpuInfo)
-    CPUScreenContent(cpuInfo = cpuInfo)
+    val temperatureUnit by viewModel.temperatureUnit.collectAsStateWithLifecycle()
+    CPUScreenContent(cpuInfo = cpuInfo, temperatureUnit = temperatureUnit)
 }
 
 @Composable
-private fun CPUScreenContent(cpuInfo: CPU) {
+private fun CPUScreenContent(cpuInfo: CPU, temperatureUnit: TemperatureUnit) {
     ScreenLazyColumn {
         item {
-            CPUOverviewCard(cpuInfo)
+            CPUOverviewCard(cpuInfo, temperatureUnit)
         }
 
         item {
@@ -74,13 +77,13 @@ private fun CPUScreenContent(cpuInfo: CPU) {
             items = cpuInfo.coreDetails,
             key = { core -> core.id },
         ) { core ->
-            CoreDetailCard(core, cpuInfo.isLoadAvailable)
+            CoreDetailCard(core, cpuInfo.isLoadAvailable, temperatureUnit)
         }
     }
 }
 
 @Composable
-private fun CPUOverviewCard(cpu: CPU) {
+private fun CPUOverviewCard(cpu: CPU, temperatureUnit: TemperatureUnit) {
     val peakFreqKhz = cpu.coreDetails.maxOfOrNull { it.maxFreqKhz } ?: 0L
     val peakFrequency = if (peakFreqKhz >= 1_000_000) {
         String.format(Locale.US, "%.2f GHz", peakFreqKhz / 1_000_000.0)
@@ -138,7 +141,7 @@ private fun CPUOverviewCard(cpu: CPU) {
                     exit = fadeOut() + scaleOut(),
                 ) {
                     BadgeChip(
-                        text = String.format(Locale.US, "%.1f °C", cpu.temperature),
+                        text = temperatureUnit.format(cpu.temperature),
                         containerColor = MaterialTheme.colorScheme.secondary,
                         textColor = MaterialTheme.colorScheme.onSecondary,
                     )
@@ -180,7 +183,7 @@ private fun CPUOverviewCard(cpu: CPU) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CoreDetailCard(core: CoreDetail, isLoadAvailable: Boolean) {
+private fun CoreDetailCard(core: CoreDetail, isLoadAvailable: Boolean, temperatureUnit: TemperatureUnit) {
     val progress = remember(core.currentFreqKhz, core.minFreqKhz, core.maxFreqKhz, isLoadAvailable, core.load) {
         if (isLoadAvailable && core.load >= 0.0) {
             (core.load / 100.0).toFloat().coerceIn(0f, 1f)
@@ -232,7 +235,7 @@ private fun CoreDetailCard(core: CoreDetail, isLoadAvailable: Boolean) {
                 exit = fadeOut() + scaleOut(),
             ) {
                 BadgeChip(
-                    text = String.format(Locale.US, "%.1f °C", core.temperature),
+                    text = temperatureUnit.format(core.temperature),
                     containerColor = MaterialTheme.colorScheme.primary,
                     textColor = MaterialTheme.colorScheme.onPrimary,
                 )

@@ -1,6 +1,7 @@
 package com.rve.systemmonitor.domain.model
 
 import com.rve.systemmonitor.utils.AppLanguage
+import com.rve.systemmonitor.utils.TemperatureUnit
 import com.rve.systemmonitor.utils.ThemeMode
 import com.rve.systemmonitor.utils.VibrationIntensity
 import kotlinx.serialization.Serializable
@@ -27,6 +28,7 @@ data class AppSettings(
     val blurEffectEnabled: Boolean = true,
     val navBarBlurEffectEnabled: Boolean = true,
     val navBarIsFloating: Boolean = false,
+    val temperatureUnit: TemperatureUnit = TemperatureUnit.CELSIUS,
 )
 
 @Serializable

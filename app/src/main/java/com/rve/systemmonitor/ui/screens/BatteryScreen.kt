@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.domain.model.Battery
 import com.rve.systemmonitor.domain.model.BatteryDataPoint
@@ -72,6 +73,7 @@ import com.rve.systemmonitor.ui.components.layout.ScreenLazyColumn
 import com.rve.systemmonitor.ui.components.row.TwoColumnInfoRow
 import com.rve.systemmonitor.ui.utils.rememberLifecycleAwareState
 import com.rve.systemmonitor.ui.viewmodel.BatteryViewModel
+import com.rve.systemmonitor.utils.TemperatureUnit
 import kotlin.math.abs
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -80,10 +82,12 @@ import kotlinx.collections.immutable.persistentListOf
 fun BatteryScreen(isActive: Boolean, viewModel: BatteryViewModel = hiltViewModel()) {
     val batteryInfo by rememberLifecycleAwareState(isActive, viewModel.batteryInfo)
     val batteryHistory by rememberLifecycleAwareState(isActive, viewModel.batteryHistory)
+    val temperatureUnit by viewModel.temperatureUnit.collectAsStateWithLifecycle()
 
     BatteryScreenContent(
         batteryInfo = batteryInfo,
         batteryHistory = batteryHistory,
+        temperatureUnit = temperatureUnit,
         hasAlreadyAnimated = viewModel.hasAnimated,
         onAnimated = { viewModel.markAsAnimated() },
     )
@@ -94,6 +98,7 @@ fun BatteryScreen(isActive: Boolean, viewModel: BatteryViewModel = hiltViewModel
 private fun BatteryScreenContent(
     batteryInfo: Battery,
     batteryHistory: ImmutableList<BatteryDataPoint>,
+    temperatureUnit: TemperatureUnit,
     hasAlreadyAnimated: Boolean,
     onAnimated: () -> Unit,
 ) {
@@ -127,6 +132,7 @@ private fun BatteryScreenContent(
         item {
             BatteryDetailsCard(
                 battery = batteryInfo,
+                temperatureUnit = temperatureUnit,
                 onHelpClick = { showHelpSheet = true },
             )
         }
@@ -163,7 +169,7 @@ private fun ChargingSpeedCard(battery: Battery, history: ImmutableList<BatteryDa
                         start = 20.dp,
                         top = 20.dp,
                         end = 20.dp,
-                        bottom = if (isGraphVisible) 16.dp else 20.dp
+                        bottom = if (isGraphVisible) 16.dp else 20.dp,
                     ),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
@@ -501,7 +507,7 @@ private fun BatteryOverviewCard(battery: Battery) {
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun BatteryDetailsCard(battery: Battery, onHelpClick: () -> Unit) {
+private fun BatteryDetailsCard(battery: Battery, temperatureUnit: TemperatureUnit, onHelpClick: () -> Unit) {
     val spatialSpec = MaterialTheme.motionScheme.slowSpatialSpec<IntOffset>()
     val scaleSpec = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
 
@@ -538,7 +544,7 @@ private fun BatteryDetailsCard(battery: Battery, onHelpClick: () -> Unit) {
                 )
                 InfoItem(
                     label = stringResource(R.string.battery_label_temperature),
-                    value = "${battery.temperature} °C",
+                    value = temperatureUnit.format(battery.temperature.toDouble()),
                     modifier = Modifier.weight(1f),
                 )
             }

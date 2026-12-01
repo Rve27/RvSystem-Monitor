@@ -8,6 +8,7 @@ import com.rve.systemmonitor.domain.repository.SettingsRepository
 import com.rve.systemmonitor.privileged.PrivilegedAccess
 import com.rve.systemmonitor.shizuku.ShizukuManager
 import com.rve.systemmonitor.utils.AppLanguage
+import com.rve.systemmonitor.utils.TemperatureUnit
 import com.rve.systemmonitor.utils.ThemeMode
 import com.rve.systemmonitor.utils.VibrationIntensity
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -122,6 +123,13 @@ class SettingsViewModel @Inject constructor(
             initialValue = 60,
         )
 
+    val temperatureUnit: StateFlow<TemperatureUnit> = settingsRepository.temperatureUnit
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = TemperatureUnit.CELSIUS,
+        )
+
     val autoUpdateEnabled: StateFlow<Boolean> = settingsRepository.autoUpdateEnabled
         .stateIn(
             scope = viewModelScope,
@@ -220,6 +228,12 @@ class SettingsViewModel @Inject constructor(
     fun setBatteryGraphHistorySeconds(seconds: Int) {
         viewModelScope.launch {
             settingsRepository.setBatteryGraphHistorySeconds(seconds)
+        }
+    }
+
+    fun setTemperatureUnit(unit: TemperatureUnit) {
+        viewModelScope.launch {
+            settingsRepository.setTemperatureUnit(unit)
         }
     }
 

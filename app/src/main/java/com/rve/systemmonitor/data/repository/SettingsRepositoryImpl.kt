@@ -13,6 +13,7 @@ import com.rve.systemmonitor.domain.repository.SettingsRepository
 import com.rve.systemmonitor.utils.AppLanguage
 import com.rve.systemmonitor.utils.OverlayPreferences
 import com.rve.systemmonitor.utils.SettingsPreferences
+import com.rve.systemmonitor.utils.TemperatureUnit
 import com.rve.systemmonitor.utils.ThemeMode
 import com.rve.systemmonitor.utils.VibrationIntensity
 import com.rve.systemmonitor.utils.dataStore
@@ -55,6 +56,8 @@ class SettingsRepositoryImpl @Inject constructor(private val application: Applic
     override val batteryRefreshDelay: Flow<Long> = settingsPreferences.batteryRefreshDelayFlow
 
     override val batteryGraphHistorySeconds: Flow<Int> = settingsPreferences.batteryGraphHistorySecondsFlow
+
+    override val temperatureUnit: Flow<TemperatureUnit> = settingsPreferences.temperatureUnitFlow
 
     override val autoUpdateEnabled: Flow<Boolean> = settingsPreferences.autoUpdateEnabledFlow
 
@@ -114,6 +117,10 @@ class SettingsRepositoryImpl @Inject constructor(private val application: Applic
         settingsPreferences.saveBatteryGraphHistorySeconds(seconds)
     }
 
+    override suspend fun setTemperatureUnit(unit: TemperatureUnit) {
+        settingsPreferences.saveTemperatureUnit(unit)
+    }
+
     override suspend fun setAutoUpdateEnabled(enabled: Boolean) {
         settingsPreferences.saveAutoUpdateEnabled(enabled)
     }
@@ -169,6 +176,11 @@ class SettingsRepositoryImpl @Inject constructor(private val application: Applic
                 blurEffectEnabled = appPrefs[SettingsPreferences.BLUR_EFFECT_ENABLED_KEY] ?: true,
                 navBarBlurEffectEnabled = appPrefs[SettingsPreferences.NAV_BAR_BLUR_EFFECT_ENABLED_KEY] ?: true,
                 navBarIsFloating = appPrefs[SettingsPreferences.NAV_BAR_IS_FLOATING_KEY] ?: false,
+                temperatureUnit =
+                    appPrefs[SettingsPreferences.TEMPERATURE_UNIT_KEY]?.let {
+                        runCatching { TemperatureUnit.valueOf(it) }.getOrNull()
+                    }
+                        ?: TemperatureUnit.CELSIUS,
             ),
             monitoring = MonitoringSettings(
                 cpuRefreshDelay = appPrefs[SettingsPreferences.CPU_REFRESH_DELAY_KEY] ?: 3000L,
@@ -219,6 +231,7 @@ class SettingsRepositoryImpl @Inject constructor(private val application: Applic
             prefs[SettingsPreferences.BLUR_EFFECT_ENABLED_KEY] = backup.app.blurEffectEnabled
             prefs[SettingsPreferences.NAV_BAR_BLUR_EFFECT_ENABLED_KEY] = backup.app.navBarBlurEffectEnabled
             prefs[SettingsPreferences.NAV_BAR_IS_FLOATING_KEY] = backup.app.navBarIsFloating
+            prefs[SettingsPreferences.TEMPERATURE_UNIT_KEY] = backup.app.temperatureUnit.name
 
             prefs[SettingsPreferences.CPU_REFRESH_DELAY_KEY] = backup.monitoring.cpuRefreshDelay
             prefs[SettingsPreferences.MEMORY_REFRESH_DELAY_KEY] = backup.monitoring.memoryRefreshDelay

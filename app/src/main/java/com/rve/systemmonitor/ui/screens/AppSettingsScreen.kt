@@ -35,6 +35,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
@@ -69,8 +72,10 @@ import com.rve.systemmonitor.BuildConfig
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
 import com.rve.systemmonitor.ui.components.haptic.hapticClickable
+import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
 import com.rve.systemmonitor.ui.viewmodel.SettingsViewModel
 import com.rve.systemmonitor.utils.AppLanguage
+import com.rve.systemmonitor.utils.TemperatureUnit
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.launch
@@ -80,6 +85,7 @@ fun AppSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onNavigate
     val context = LocalContext.current
     val autoUpdateEnabled by viewModel.autoUpdateEnabled.collectAsStateWithLifecycle()
     val language by viewModel.language.collectAsStateWithLifecycle()
+    val temperatureUnit by viewModel.temperatureUnit.collectAsStateWithLifecycle()
     val useShizuku by viewModel.useShizuku.collectAsStateWithLifecycle()
     val isShizukuAvailable by viewModel.isShizukuAvailable.collectAsStateWithLifecycle()
     val hasShizukuPermission by viewModel.hasShizukuPermission.collectAsStateWithLifecycle()
@@ -89,6 +95,7 @@ fun AppSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onNavigate
     AppSettingsScreenContent(
         autoUpdateEnabled = autoUpdateEnabled,
         language = language,
+        temperatureUnit = temperatureUnit,
         useShizuku = useShizuku,
         isShizukuAvailable = isShizukuAvailable,
         hasShizukuPermission = hasShizukuPermission,
@@ -96,6 +103,7 @@ fun AppSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onNavigate
         isRootGranted = isRootGranted,
         onAutoUpdateChange = { viewModel.setAutoUpdateEnabled(it) },
         onLanguageChange = { viewModel.setLanguage(it) },
+        onTemperatureUnitChange = { viewModel.setTemperatureUnit(it) },
         onUseShizukuChange = { viewModel.setUseShizuku(it) },
         onRefreshShizukuStatus = { viewModel.refreshShizukuState() },
         onRequestShizukuPermission = { viewModel.requestShizukuPermission() },
@@ -113,6 +121,7 @@ fun AppSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onNavigate
 private fun AppSettingsScreenContent(
     autoUpdateEnabled: Boolean,
     language: AppLanguage,
+    temperatureUnit: TemperatureUnit,
     useShizuku: Boolean,
     isShizukuAvailable: Boolean,
     hasShizukuPermission: Boolean,
@@ -120,6 +129,7 @@ private fun AppSettingsScreenContent(
     isRootGranted: Boolean,
     onAutoUpdateChange: (Boolean) -> Unit,
     onLanguageChange: (AppLanguage) -> Unit,
+    onTemperatureUnitChange: (TemperatureUnit) -> Unit,
     onUseShizukuChange: (Boolean) -> Unit,
     onRefreshShizukuStatus: () -> Unit,
     onRequestShizukuPermission: () -> Unit,
@@ -203,6 +213,13 @@ private fun AppSettingsScreenContent(
                 LanguageSetting(
                     language = language,
                     onLanguageChange = onLanguageChange,
+                )
+            }
+
+            item {
+                TemperatureUnitSetting(
+                    temperatureUnit = temperatureUnit,
+                    onTemperatureUnitChange = onTemperatureUnitChange,
                 )
             }
 
@@ -778,6 +795,98 @@ private fun AppSettingsScreenContent(
                                 contentDescription = stringResource(R.string.cd_open_setup_flow),
                                 modifier = Modifier.size(20.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun TemperatureUnitSetting(temperatureUnit: TemperatureUnit, onTemperatureUnitChange: (TemperatureUnit) -> Unit) {
+    val options = listOf(
+        TemperatureUnit.CELSIUS to R.string.temperature_celsius,
+        TemperatureUnit.FAHRENHEIT to R.string.temperature_fahrenheit,
+    )
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            text = stringResource(R.string.label_units),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(bottom = 12.dp, start = 8.dp),
+        )
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        ) {
+            Column(
+                modifier = Modifier.padding(vertical = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.primary),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.device_thermostat_filled),
+                            contentDescription = stringResource(R.string.settings_temperature_unit),
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                        )
+                    }
+
+                    Column {
+                        Text(
+                            text = stringResource(R.string.settings_temperature_unit),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_temperature_unit_description),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+
+                SingleChoiceSegmentedButtonRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp),
+                ) {
+                    options.forEachIndexed { index, (unit, labelRes) ->
+                        SegmentedButton(
+                            shape = SegmentedButtonDefaults.itemShape(
+                                index = index,
+                                count = options.size,
+                            ),
+                            onClick = rememberHapticOnClick { onTemperatureUnitChange(unit) },
+                            selected = temperatureUnit == unit,
+                        ) {
+                            Text(
+                                text = stringResource(labelRes),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = if (temperatureUnit == unit) FontWeight.Bold else FontWeight.Normal,
                             )
                         }
                     }

@@ -223,6 +223,11 @@
     <string name="language_russian">Русский</string>
     <string name="language_ukrainian">Українська</string>
     <string name="language_chinese_simplified">简体中文</string>
+    <string name="label_units">Одиниці вимірювання</string>
+    <string name="settings_temperature_unit">Одиниця температури</string>
+    <string name="settings_temperature_unit_description">Виберіть, як відображати температуру</string>
+    <string name="temperature_celsius">Цельсій (°C)</string>
+    <string name="temperature_fahrenheit">Фаренгейт (°F)</string>
     <string name="label_updates">Оновлення</string>
     <string name="settings_check_for_updates">Перевірити оновлення</string>
     <string name="settings_check_updates_description">Автоматично перевіряти оновлення під час запуску</string>
@@ -358,8 +363,8 @@
     <string name="overlay_format_ram_gb_percent">RAM: %1$.1f/%2$.1f ГБ (%3$.0f%%)</string>
     <string name="overlay_format_ram_gb">RAM: %1$.1f/%2$.1f ГБ</string>
     <string name="overlay_format_ram_percent">RAM: %1$.0f%%</string>
-    <string name="overlay_format_cpu_temp">CPU: %1$.1f°C</string>
-    <string name="overlay_format_battery_temp">BATT: %1$.1f°C</string>
+    <string name="overlay_format_cpu_temp">CPU: %1$.1f%2$s</string>
+    <string name="overlay_format_battery_temp">BATT: %1$.1f%2$s</string>
 
     <!-- BatteryUtils -->
     <string name="battery_health_good">Чудовий</string>

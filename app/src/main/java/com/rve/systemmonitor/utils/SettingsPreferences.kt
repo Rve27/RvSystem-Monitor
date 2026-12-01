@@ -32,6 +32,7 @@ class SettingsPreferences(private val context: Context) {
         val BLUR_EFFECT_ENABLED_KEY = booleanPreferencesKey("blur_effect_enabled")
         val NAV_BAR_BLUR_EFFECT_ENABLED_KEY = booleanPreferencesKey("nav_bar_blur_effect_enabled")
         val NAV_BAR_IS_FLOATING_KEY = booleanPreferencesKey("nav_bar_is_floating")
+        val TEMPERATURE_UNIT_KEY = stringPreferencesKey("temperature_unit")
     }
 
     val autoUpdateEnabledFlow: Flow<Boolean> = context.dataStore.getValueFlow(AUTO_UPDATE_ENABLED_KEY, true)
@@ -55,6 +56,10 @@ class SettingsPreferences(private val context: Context) {
     val gpuRefreshDelayFlow: Flow<Long> = context.dataStore.getValueFlow(GPU_REFRESH_DELAY_KEY, 3000L)
     val batteryRefreshDelayFlow: Flow<Long> = context.dataStore.getValueFlow(BATTERY_REFRESH_DELAY_KEY, 1000L)
     val batteryGraphHistorySecondsFlow: Flow<Int> = context.dataStore.getValueFlow(BATTERY_GRAPH_HISTORY_KEY, 60)
+    val temperatureUnitFlow: Flow<TemperatureUnit> = context.dataStore.getEnumFlow(
+        TEMPERATURE_UNIT_KEY,
+        TemperatureUnit.CELSIUS,
+    ) { TemperatureUnit.valueOf(it) }
 
     suspend fun saveThemeMode(mode: ThemeMode) = context.dataStore.setEnum(THEME_MODE_KEY, mode)
     suspend fun saveLanguage(language: AppLanguage) = context.dataStore.setEnum(LANGUAGE_KEY, language)
@@ -65,6 +70,7 @@ class SettingsPreferences(private val context: Context) {
     suspend fun saveGpuRefreshDelay(delayMillis: Long) = context.dataStore.setValue(GPU_REFRESH_DELAY_KEY, delayMillis)
     suspend fun saveBatteryRefreshDelay(delayMillis: Long) = context.dataStore.setValue(BATTERY_REFRESH_DELAY_KEY, delayMillis)
     suspend fun saveBatteryGraphHistorySeconds(seconds: Int) = context.dataStore.setValue(BATTERY_GRAPH_HISTORY_KEY, seconds)
+    suspend fun saveTemperatureUnit(unit: TemperatureUnit) = context.dataStore.setEnum(TEMPERATURE_UNIT_KEY, unit)
     suspend fun saveHapticFeedbackEnabled(enabled: Boolean) = context.dataStore.setValue(HAPTIC_FEEDBACK_ENABLED_KEY, enabled)
     suspend fun saveVibrationIntensity(intensity: VibrationIntensity) = context.dataStore.setEnum(VIBRATION_INTENSITY_KEY, intensity)
     suspend fun saveAutoUpdateEnabled(enabled: Boolean) = context.dataStore.setValue(AUTO_UPDATE_ENABLED_KEY, enabled)
