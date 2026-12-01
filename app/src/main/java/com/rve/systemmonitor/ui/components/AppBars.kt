@@ -4,7 +4,9 @@ package com.rve.systemmonitor.ui.components
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
@@ -30,7 +32,10 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -78,10 +83,26 @@ object AppBars {
                     },
                     label = "SubtitleAnimation",
                 ) { targetSubtitle ->
+                    val blurRadius by transition.animateFloat(
+                        transitionSpec = { scaleSpec },
+                        label = "SubtitleMotionBlur",
+                    ) { state ->
+                        when (state) {
+                            EnterExitState.PreEnter -> 8f
+                            EnterExitState.Visible -> 0f
+                            EnterExitState.PostExit -> 8f
+                        }
+                    }
+
                     Text(
                         text = targetSubtitle,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.blur(
+                            radiusX = blurRadius.dp,
+                            radiusY = (blurRadius * 0.25f).dp,
+                            edgeTreatment = BlurredEdgeTreatment.Unbounded,
+                        ),
                     )
                 }
             },
