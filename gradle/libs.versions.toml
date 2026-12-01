@@ -2,7 +2,7 @@
 agp = "9.4.1"
 backdrop = "2.0.1"
 coreKtx = "1.19.0"
-datastorePreferences = "1.2.1"
+datastorePreferences = "1.3.0"
 junit = "4.13.2"
 junitVersion = "1.3.0"
 espressoCore = "3.7.0"
