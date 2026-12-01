@@ -54,7 +54,7 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
     val cpuSliderState = rememberSliderState(
         value = (cpuDelayMillis / 1000).toFloat(),
         steps = 3,
-        valueRange = 1f..5f,
+        trackRange = 1f..5f,
     )
     var cpuCurrentValue by rememberSaveable(cpuDelayMillis) { mutableFloatStateOf((cpuDelayMillis / 1000).toFloat()) }
     var cpuAnimateJob: Job? by remember { mutableStateOf(null) }
@@ -62,7 +62,7 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
     val memorySliderState = rememberSliderState(
         value = (memoryDelayMillis / 1000).toFloat(),
         steps = 3,
-        valueRange = 1f..5f,
+        trackRange = 1f..5f,
     )
     var memoryCurrentValue by rememberSaveable(memoryDelayMillis) { mutableFloatStateOf((memoryDelayMillis / 1000).toFloat()) }
     var memoryAnimateJob: Job? by remember { mutableStateOf(null) }
@@ -70,7 +70,7 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
     val gpuSliderState = rememberSliderState(
         value = (gpuDelayMillis / 1000).toFloat(),
         steps = 3,
-        valueRange = 1f..5f,
+        trackRange = 1f..5f,
     )
     var gpuCurrentValue by rememberSaveable(gpuDelayMillis) { mutableFloatStateOf((gpuDelayMillis / 1000).toFloat()) }
     var gpuAnimateJob: Job? by remember { mutableStateOf(null) }
@@ -78,7 +78,7 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
     val batterySliderState = rememberSliderState(
         value = (batteryDelayMillis / 1000).toFloat(),
         steps = 3,
-        valueRange = 1f..5f,
+        trackRange = 1f..5f,
     )
     var batteryCurrentValue by rememberSaveable(batteryDelayMillis) { mutableFloatStateOf((batteryDelayMillis / 1000).toFloat()) }
     var batteryAnimateJob: Job? by remember { mutableStateOf(null) }
@@ -86,7 +86,7 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
     val historySliderState = rememberSliderState(
         value = batteryGraphHistorySeconds.toFloat().coerceIn(30f, 300f),
         steps = 8,
-        valueRange = 30f..300f,
+        trackRange = 30f..300f,
     )
     var historyCurrentValue by rememberSaveable(batteryGraphHistorySeconds) {
         mutableFloatStateOf(batteryGraphHistorySeconds.toFloat().coerceIn(30f, 300f))
@@ -130,7 +130,7 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
     }
 
     cpuSliderState.shouldAutoSnap = false
-    cpuSliderState.onValueChange = rememberHapticOnValueChange { newValue ->
+    val onCpuValueChange: (Float) -> Unit = rememberHapticOnValueChange { newValue ->
         cpuCurrentValue = newValue
         if (cpuSliderState.isDragging) {
             cpuAnimateJob?.cancel()
@@ -138,7 +138,7 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
         }
     }
 
-    cpuSliderState.onValueChangeFinished = {
+    val onCpuValueChangeFinished: () -> Unit = {
         cpuAnimateJob = coroutineScope.launch {
             animate(
                 initialValue = cpuSliderState.value,
@@ -152,7 +152,7 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
     }
 
     memorySliderState.shouldAutoSnap = false
-    memorySliderState.onValueChange = rememberHapticOnValueChange { newValue ->
+    val onMemoryValueChange: (Float) -> Unit = rememberHapticOnValueChange { newValue ->
         memoryCurrentValue = newValue
         if (memorySliderState.isDragging) {
             memoryAnimateJob?.cancel()
@@ -160,7 +160,7 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
         }
     }
 
-    memorySliderState.onValueChangeFinished = {
+    val onMemoryValueChangeFinished: () -> Unit = {
         memoryAnimateJob = coroutineScope.launch {
             animate(
                 initialValue = memorySliderState.value,
@@ -174,7 +174,7 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
     }
 
     gpuSliderState.shouldAutoSnap = false
-    gpuSliderState.onValueChange = rememberHapticOnValueChange { newValue ->
+    val onGpuValueChange: (Float) -> Unit = rememberHapticOnValueChange { newValue ->
         gpuCurrentValue = newValue
         if (gpuSliderState.isDragging) {
             gpuAnimateJob?.cancel()
@@ -182,7 +182,7 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
         }
     }
 
-    gpuSliderState.onValueChangeFinished = {
+    val onGpuValueChangeFinished: () -> Unit = {
         gpuAnimateJob = coroutineScope.launch {
             animate(
                 initialValue = gpuSliderState.value,
@@ -196,7 +196,7 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
     }
 
     batterySliderState.shouldAutoSnap = false
-    batterySliderState.onValueChange = rememberHapticOnValueChange { newValue ->
+    val onBatteryValueChange: (Float) -> Unit = rememberHapticOnValueChange { newValue ->
         batteryCurrentValue = newValue
         if (batterySliderState.isDragging) {
             batteryAnimateJob?.cancel()
@@ -204,7 +204,7 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
         }
     }
 
-    batterySliderState.onValueChangeFinished = {
+    val onBatteryValueChangeFinished: () -> Unit = {
         batteryAnimateJob = coroutineScope.launch {
             animate(
                 initialValue = batterySliderState.value,
@@ -218,7 +218,7 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
     }
 
     historySliderState.shouldAutoSnap = false
-    historySliderState.onValueChange = rememberHapticOnValueChange { newValue ->
+    val onHistoryValueChange: (Float) -> Unit = rememberHapticOnValueChange { newValue ->
         historyCurrentValue = newValue
         if (historySliderState.isDragging) {
             historyAnimateJob?.cancel()
@@ -226,7 +226,7 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
         }
     }
 
-    historySliderState.onValueChangeFinished = {
+    val onHistoryValueChangeFinished: () -> Unit = {
         historyAnimateJob = coroutineScope.launch {
             animate(
                 initialValue = historySliderState.value,
@@ -278,6 +278,8 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                         description = stringResource(R.string.monitoring_cpu_interval_desc),
                         iconRes = R.drawable.memory_filled,
                         sliderState = cpuSliderState,
+                        onValueChange = onCpuValueChange,
+                        onValueChangeFinished = onCpuValueChangeFinished,
                         currentDisplayValue = cpuCurrentValue,
                         displayValueFormatter = { "${it.toInt()}s" },
                         onReset = { viewModel.setCpuRefreshDelay(3000L) },
@@ -289,6 +291,8 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                         description = stringResource(R.string.monitoring_gpu_interval_desc),
                         iconRes = R.drawable.view_in_ar_filled,
                         sliderState = gpuSliderState,
+                        onValueChange = onGpuValueChange,
+                        onValueChangeFinished = onGpuValueChangeFinished,
                         currentDisplayValue = gpuCurrentValue,
                         displayValueFormatter = { "${it.toInt()}s" },
                         onReset = { viewModel.setGpuRefreshDelay(3000L) },
@@ -300,6 +304,8 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                         description = stringResource(R.string.monitoring_memory_interval_desc),
                         iconRes = R.drawable.memory_alt_filled,
                         sliderState = memorySliderState,
+                        onValueChange = onMemoryValueChange,
+                        onValueChangeFinished = onMemoryValueChangeFinished,
                         currentDisplayValue = memoryCurrentValue,
                         displayValueFormatter = { "${it.toInt()}s" },
                         onReset = { viewModel.setMemoryRefreshDelay(3000L) },
@@ -311,6 +317,8 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                         description = stringResource(R.string.monitoring_battery_interval_desc),
                         iconRes = R.drawable.battery_android_full,
                         sliderState = batterySliderState,
+                        onValueChange = onBatteryValueChange,
+                        onValueChangeFinished = onBatteryValueChangeFinished,
                         currentDisplayValue = batteryCurrentValue,
                         displayValueFormatter = { "${it.toInt()}s" },
                         onReset = { viewModel.setBatteryRefreshDelay(1000L) },
@@ -322,6 +330,8 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                         description = stringResource(R.string.monitoring_battery_graph_desc),
                         iconRes = R.drawable.timeline_rounded,
                         sliderState = historySliderState,
+                        onValueChange = onHistoryValueChange,
+                        onValueChangeFinished = onHistoryValueChangeFinished,
                         currentDisplayValue = historyCurrentValue,
                         displayValueFormatter = { value ->
                             if (value >= 60) {

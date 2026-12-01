@@ -190,7 +190,7 @@ fun OverlaySettingsScreen(
     val delaySliderState = rememberSliderState(
         value = (updateIntervalMillis / 1000f).coerceIn(0.5f, 5f),
         steps = 8,
-        valueRange = 0.5f..5f,
+        trackRange = 0.5f..5f,
     )
     var overlayCurrentValue by rememberSaveable(updateIntervalMillis) { mutableFloatStateOf(updateIntervalMillis / 1000f) }
     var delayAnimateJob: Job? by remember { mutableStateOf(null) }
@@ -203,7 +203,7 @@ fun OverlaySettingsScreen(
     }
 
     delaySliderState.shouldAutoSnap = false
-    delaySliderState.onValueChange = rememberHapticOnValueChange { newValue ->
+    val onDelayValueChange: (Float) -> Unit = rememberHapticOnValueChange { newValue ->
         overlayCurrentValue = newValue
         if (delaySliderState.isDragging) {
             delayAnimateJob?.cancel()
@@ -211,7 +211,7 @@ fun OverlaySettingsScreen(
         }
     }
 
-    delaySliderState.onValueChangeFinished = {
+    val onDelayValueChangeFinished: () -> Unit = {
         delayAnimateJob = coroutineScope.launch {
             animate(
                 initialValue = delaySliderState.value,
@@ -792,6 +792,8 @@ fun OverlaySettingsScreen(
                         description = stringResource(R.string.overlay_update_interval_desc),
                         iconRes = R.drawable.acute_filled,
                         sliderState = delaySliderState,
+                        onValueChange = onDelayValueChange,
+                        onValueChangeFinished = onDelayValueChangeFinished,
                         currentDisplayValue = overlayCurrentValue,
                         displayValueFormatter = { value ->
                             if (value % 1f == 0f) {
@@ -1028,15 +1030,19 @@ private fun AppearanceSlider(
                 }
             }
         }
-        Slider(
+        val sliderState = rememberSliderState(
             value = value,
+            trackRange = valueRange,
+        )
+        sliderState.value = value
+        Slider(
+            state = sliderState,
             onValueChange = onValueChange,
-            valueRange = valueRange,
             enabled = enabled,
             modifier = Modifier.fillMaxWidth(),
-            track = { sliderState ->
+            track = { state ->
                 SliderDefaults.Track(
-                    sliderState = sliderState,
+                    sliderState = state,
                     modifier = Modifier.height(36.dp),
                     trackCornerSize = 12.dp,
                 )

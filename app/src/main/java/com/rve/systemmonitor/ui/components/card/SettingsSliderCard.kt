@@ -51,11 +51,13 @@ fun SettingsSliderCard(
     description: String,
     iconRes: Int,
     sliderState: SliderState,
+    onValueChange: (Float) -> Unit,
     currentDisplayValue: Float,
     displayValueFormatter: (Float) -> String,
     onReset: () -> Unit,
     isResetVisible: Boolean,
     modifier: Modifier = Modifier,
+    onValueChangeFinished: (() -> Unit)? = null,
     valueLabel: String = stringResource(R.string.default_value_label_refresh_rate),
     enabled: Boolean = true,
     alpha: Float = 1f,
@@ -173,11 +175,13 @@ fun SettingsSliderCard(
 
                 Slider(
                     state = sliderState,
+                    onValueChange = onValueChange,
+                    onValueChangeFinished = onValueChangeFinished,
                     enabled = enabled,
                     modifier = Modifier.fillMaxWidth(),
-                    track = {
+                    track = { state ->
                         SliderDefaults.Track(
-                            sliderState = sliderState,
+                            sliderState = state,
                             modifier = Modifier.height(36.dp),
                             trackCornerSize = 12.dp,
                         )
