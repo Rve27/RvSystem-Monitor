@@ -352,6 +352,7 @@ private fun CancelDownloadConfirmationDialog(onDismiss: () -> Unit, onConfirm: (
         properties = DialogProperties(
             dismissOnBackPress = true,
             dismissOnClickOutside = true,
+            blurBehindRadius = 15.dp,
         ),
     ) {
         Surface(
@@ -521,7 +522,10 @@ private fun PauseUpdatesDialog(onDismiss: () -> Unit, onConfirm: (Int) -> Unit) 
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            blurBehindRadius = 15.dp,
+        ),
     ) {
         Surface(
             modifier = Modifier
