@@ -437,13 +437,29 @@ private fun BatteryOverviewCard(battery: Battery) {
                     .align(Alignment.BottomEnd)
                     .offset(y = 30.dp),
             ) { icBattery ->
+                val blurRadius by transition.animateFloat(
+                    transitionSpec = { scaleSpec },
+                    label = "BatteryIconMotionBlur",
+                ) { state ->
+                    when (state) {
+                        EnterExitState.PreEnter -> 8f
+                        EnterExitState.Visible -> 0f
+                        EnterExitState.PostExit -> 8f
+                    }
+                }
+
                 Icon(
                     painter = painterResource(id = icBattery),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier
                         .size(160.dp)
-                        .alpha(0.20f),
+                        .alpha(0.20f)
+                        .blur(
+                            radiusX = (blurRadius * 0.25f).dp,
+                            radiusY = blurRadius.dp,
+                            edgeTreatment = BlurredEdgeTreatment.Unbounded,
+                        ),
                 )
             }
         },
