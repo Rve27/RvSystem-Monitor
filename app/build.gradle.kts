@@ -13,7 +13,7 @@ android {
     namespace = "com.rve.systemmonitor"
     compileSdk {
         version = release(37) {
-            minorApiLevel = 0
+            minorApiLevel = 2
         }
     }
 
