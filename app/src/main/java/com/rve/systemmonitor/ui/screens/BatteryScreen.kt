@@ -2,8 +2,10 @@ package com.rve.systemmonitor.ui.screens
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -43,7 +45,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -473,10 +477,26 @@ private fun BatteryOverviewCard(battery: Battery) {
                     },
                     label = "BatteryStatusAnimation",
                 ) { status ->
+                    val blurRadius by transition.animateFloat(
+                        transitionSpec = { scaleSpec },
+                        label = "BatteryStatusMotionBlur",
+                    ) { state ->
+                        when (state) {
+                            EnterExitState.PreEnter -> 8f
+                            EnterExitState.Visible -> 0f
+                            EnterExitState.PostExit -> 8f
+                        }
+                    }
+
                     Text(
                         text = status,
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.blur(
+                            radiusX = blurRadius.dp,
+                            radiusY = (blurRadius * 0.25f).dp,
+                            edgeTreatment = BlurredEdgeTreatment.Unbounded,
+                        ),
                     )
                 }
             }
