@@ -75,6 +75,7 @@ import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
 import com.rve.systemmonitor.ui.components.item.InfoItem
 import com.rve.systemmonitor.ui.components.layout.ScreenLazyColumn
 import com.rve.systemmonitor.ui.components.row.TwoColumnInfoRow
+import com.rve.systemmonitor.ui.theme.LocalBlurEffectEnabled
 import com.rve.systemmonitor.ui.utils.rememberLifecycleAwareState
 import com.rve.systemmonitor.ui.viewmodel.BatteryViewModel
 import com.rve.systemmonitor.utils.TemperatureUnit
@@ -362,6 +363,7 @@ private fun BatteryOverviewCard(battery: Battery) {
     val spatialSpec = MaterialTheme.motionScheme.slowSpatialSpec<IntOffset>()
     val scaleSpec = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
     val effectsSpec = MaterialTheme.motionScheme.slowEffectsSpec<Float>()
+    val motionBlurRadius = if (LocalBlurEffectEnabled.current) 8f else 0f
 
     val batteryIcon = remember(battery.level, isCharging, battery.wattage) {
         if (isCharging) {
@@ -442,9 +444,9 @@ private fun BatteryOverviewCard(battery: Battery) {
                     label = "BatteryIconMotionBlur",
                 ) { state ->
                     when (state) {
-                        EnterExitState.PreEnter -> 8f
+                        EnterExitState.PreEnter -> motionBlurRadius
                         EnterExitState.Visible -> 0f
-                        EnterExitState.PostExit -> 8f
+                        EnterExitState.PostExit -> motionBlurRadius
                     }
                 }
 
@@ -498,9 +500,9 @@ private fun BatteryOverviewCard(battery: Battery) {
                         label = "BatteryStatusMotionBlur",
                     ) { state ->
                         when (state) {
-                            EnterExitState.PreEnter -> 8f
+                            EnterExitState.PreEnter -> motionBlurRadius
                             EnterExitState.Visible -> 0f
-                            EnterExitState.PostExit -> 8f
+                            EnterExitState.PostExit -> motionBlurRadius
                         }
                     }
 

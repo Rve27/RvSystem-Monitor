@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
+import com.rve.systemmonitor.ui.theme.LocalBlurEffectEnabled
 
 /**
  * A collection of Top App Bars used in the application.
@@ -60,6 +61,7 @@ object AppBars {
     fun SimpleTopAppBar(title: String, subtitle: String, onNavigateToSettings: () -> Unit) {
         val spatialSpec = MaterialTheme.motionScheme.slowSpatialSpec<IntOffset>()
         val scaleSpec = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
+        val motionBlurRadius = if (LocalBlurEffectEnabled.current) 8f else 0f
 
         TopAppBar(
             title = {
@@ -88,9 +90,9 @@ object AppBars {
                         label = "SubtitleMotionBlur",
                     ) { state ->
                         when (state) {
-                            EnterExitState.PreEnter -> 8f
+                            EnterExitState.PreEnter -> motionBlurRadius
                             EnterExitState.Visible -> 0f
-                            EnterExitState.PostExit -> 8f
+                            EnterExitState.PostExit -> motionBlurRadius
                         }
                     }
 
