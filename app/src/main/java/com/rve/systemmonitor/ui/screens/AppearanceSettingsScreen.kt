@@ -3,6 +3,7 @@ package com.rve.systemmonitor.ui.screens
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -74,6 +75,7 @@ import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
 import com.rve.systemmonitor.ui.components.haptic.hapticClickable
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
 import com.rve.systemmonitor.ui.components.shape.LShape
+import com.rve.systemmonitor.ui.theme.LocalBlurEffectEnabled
 import com.rve.systemmonitor.ui.viewmodel.SettingsViewModel
 import com.rve.systemmonitor.utils.ThemeMode
 import com.rve.systemmonitor.utils.VibrationIntensity
@@ -967,10 +969,24 @@ private fun AppearanceHero(hapticEnabled: Boolean, vibrationIntensity: Vibration
                 .padding(end = 16.dp, top = 16.dp)
                 .size(48.dp),
         ) { targetIcon ->
+            val motionBlurRadius = if (LocalBlurEffectEnabled.current) 10f else 0f
+            val iconMotionBlur by transition.animateFloat(
+                transitionSpec = { tween(durationMillis = 220) },
+                label = "Icon motion blur",
+            ) { state ->
+                when (state) {
+                    EnterExitState.PreEnter -> motionBlurRadius
+                    EnterExitState.Visible -> 0f
+                    EnterExitState.PostExit -> motionBlurRadius
+                }
+            }
+
             Icon(
                 painter = painterResource(targetIcon),
                 contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .blur(iconMotionBlur.dp),
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
