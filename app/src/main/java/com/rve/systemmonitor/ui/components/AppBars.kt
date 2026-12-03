@@ -7,7 +7,6 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
@@ -150,14 +149,14 @@ fun ExitUntilCollapsedMediumTopAppBar(title: String, onNavigateBack: () -> Unit,
         title = {
             val titleStartPadding = animateDpAsState(
                 targetValue = if (scrollBehavior.state.collapsedFraction > 0.5f) 6.dp else 0.dp,
-                animationSpec = tween(250),
+                animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
                 label = "titleStartPadding",
             )
             Text(
                 text = title,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = titleStartPadding.value),
+                modifier = Modifier.padding(start = titleStartPadding.value.coerceAtLeast(0.dp)),
             )
         },
         navigationIcon = {
@@ -174,7 +173,7 @@ fun ExitUntilCollapsedMediumTopAppBar(title: String, onNavigateBack: () -> Unit,
             ) {
                 Crossfade(
                     targetState = scrollBehavior.state.collapsedFraction > 0.5f,
-                    animationSpec = tween(500),
+                    animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
                 ) { scrolled ->
                     if (scrolled) {
                         FilledIconButton(

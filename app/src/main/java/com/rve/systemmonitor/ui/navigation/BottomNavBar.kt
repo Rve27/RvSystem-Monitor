@@ -243,6 +243,7 @@ object BottomNavBar {
                 MaterialTheme.colorScheme.onSurfaceVariant
             },
             label = "ContentColorAnimation",
+            animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         )
 
         val animationScope = rememberCoroutineScope()

@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -125,8 +124,10 @@ private fun CPUOverviewCard(cpu: CPU, temperatureUnit: TemperatureUnit) {
                 )
                 CapturedAnimatedVisibility(
                     visible = cpu.isLoadAvailable && cpu.load >= 0.0,
-                    enter = fadeIn() + scaleIn(),
-                    exit = fadeOut() + scaleOut(),
+                    enter = fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                        scaleIn(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
+                    exit = fadeOut(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                        scaleOut(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
                 ) {
                     BadgeChip(
                         text = String.format(Locale.US, "%.1f%%", cpu.load),
@@ -136,8 +137,10 @@ private fun CPUOverviewCard(cpu: CPU, temperatureUnit: TemperatureUnit) {
                 }
                 CapturedAnimatedVisibility(
                     visible = cpu.temperature > 0.0,
-                    enter = fadeIn() + scaleIn(),
-                    exit = fadeOut() + scaleOut(),
+                    enter = fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                        scaleIn(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
+                    exit = fadeOut(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                        scaleOut(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
                 ) {
                     BadgeChip(
                         text = temperatureUnit.format(cpu.temperature),
@@ -195,7 +198,7 @@ private fun CoreDetailCard(core: CoreDetail, isLoadAvailable: Boolean, temperatu
 
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
-        animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
         label = "Progress",
     )
 
@@ -218,8 +221,10 @@ private fun CoreDetailCard(core: CoreDetail, isLoadAvailable: Boolean, temperatu
 
             CapturedAnimatedVisibility(
                 visible = isLoadAvailable && core.load >= 0.0,
-                enter = fadeIn() + scaleIn(),
-                exit = fadeOut() + scaleOut(),
+                enter = fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                    scaleIn(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
+                exit = fadeOut(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                    scaleOut(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
             ) {
                 BadgeChip(
                     text = String.format(Locale.US, "%.1f%%", core.load),
@@ -230,8 +235,10 @@ private fun CoreDetailCard(core: CoreDetail, isLoadAvailable: Boolean, temperatu
 
             CapturedAnimatedVisibility(
                 visible = core.temperature > 0.0,
-                enter = fadeIn() + scaleIn(),
-                exit = fadeOut() + scaleOut(),
+                enter = fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                    scaleIn(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
+                exit = fadeOut(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                    scaleOut(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
             ) {
                 BadgeChip(
                     text = temperatureUnit.format(core.temperature),
@@ -242,8 +249,10 @@ private fun CoreDetailCard(core: CoreDetail, isLoadAvailable: Boolean, temperatu
 
             CapturedAnimatedVisibility(
                 visible = core.governor.isNotBlank() && !core.governor.equals("N/A", ignoreCase = true),
-                enter = fadeIn() + scaleIn(),
-                exit = fadeOut() + scaleOut(),
+                enter = fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                    scaleIn(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
+                exit = fadeOut(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                    scaleOut(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
             ) {
                 BadgeChip(
                     text = core.governor.uppercase(),

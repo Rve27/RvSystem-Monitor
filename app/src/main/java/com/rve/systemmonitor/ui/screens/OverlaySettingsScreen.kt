@@ -124,10 +124,12 @@ fun OverlaySettingsScreen(
 
     val appearanceAlpha by animateFloatAsState(
         targetValue = if (isOverlayActive) 1f else 0.5f,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "Appearance Alpha Animation",
     )
     val cardBgAlpha by animateFloatAsState(
         targetValue = if (isOverlayActive) 0.7f else 0.35f,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "Card BG Alpha Animation",
     )
 
@@ -1130,6 +1132,7 @@ private fun MetricToggleCard(
     val interactionSource = remember { MutableInteractionSource() }
     val cardAlpha by animateFloatAsState(
         targetValue = if (enabled && hasPermission) 1f else 0.5f,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "Metric Card Alpha",
     )
 

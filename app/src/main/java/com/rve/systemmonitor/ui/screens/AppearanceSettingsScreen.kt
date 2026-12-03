@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -778,14 +779,14 @@ private fun AppearanceHero(hapticEnabled: Boolean, vibrationIntensity: Vibration
                 targetValue = 0f,
                 animationSpec = keyframes {
                     durationMillis = duration * 8
-                    amplitude at duration using LinearEasing
-                    amplitude at duration * 2 using LinearEasing
-                    amplitude at duration * 3 using LinearEasing
-                    amplitude at duration * 4 using LinearEasing
-                    amplitude at duration * 5 using LinearEasing
-                    amplitude at duration * 6 using LinearEasing
-                    amplitude at duration * 7 using LinearEasing
-                    0f at duration * 8 using LinearEasing
+                    amplitude at duration using FastOutSlowInEasing
+                    amplitude at duration * 2 using FastOutSlowInEasing
+                    amplitude at duration * 3 using FastOutSlowInEasing
+                    amplitude at duration * 4 using FastOutSlowInEasing
+                    amplitude at duration * 5 using FastOutSlowInEasing
+                    amplitude at duration * 6 using FastOutSlowInEasing
+                    amplitude at duration * 7 using FastOutSlowInEasing
+                    0f at duration * 8 using FastOutSlowInEasing
                 },
             )
         }
@@ -968,7 +969,7 @@ private fun AppearanceHero(hapticEnabled: Boolean, vibrationIntensity: Vibration
         ) { targetIcon ->
             val motionBlurRadius = if (LocalBlurEffectEnabled.current) 10f else 0f
             val iconMotionBlur by transition.animateFloat(
-                transitionSpec = { tween(durationMillis = 220) },
+                transitionSpec = { MaterialTheme.motionScheme.defaultEffectsSpec() },
                 label = "Icon motion blur",
             ) { state ->
                 when (state) {

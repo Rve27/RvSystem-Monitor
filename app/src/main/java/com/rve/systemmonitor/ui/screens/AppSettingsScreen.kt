@@ -140,6 +140,7 @@ private fun AppSettingsScreenContent(
     onNavigateBack: () -> Unit,
     onNavigateToSetup: () -> Unit,
 ) {
+    val statusEffectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -404,8 +405,12 @@ private fun AppSettingsScreenContent(
 
                             AnimatedVisibility(
                                 visible = useShizuku,
-                                enter = expandVertically() + fadeIn(),
-                                exit = shrinkVertically() + fadeOut(),
+                                enter = expandVertically(
+                                    animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                                ) + fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()),
+                                exit = shrinkVertically(
+                                    animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                                ) + fadeOut(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()),
                             ) {
                                 Column {
                                     HorizontalDivider(
@@ -442,7 +447,11 @@ private fun AppSettingsScreenContent(
                                             AnimatedContent(
                                                 targetState = statusText to statusColor,
                                                 transitionSpec = {
-                                                    fadeIn() togetherWith fadeOut()
+                                                    fadeIn(
+                                                        animationSpec = statusEffectsSpec,
+                                                    ) togetherWith fadeOut(
+                                                        animationSpec = statusEffectsSpec,
+                                                    )
                                                 },
                                                 label = "ShizukuStatusAnimation",
                                             ) { (text, color) ->
@@ -557,8 +566,12 @@ private fun AppSettingsScreenContent(
 
                             AnimatedVisibility(
                                 visible = useRoot,
-                                enter = expandVertically() + fadeIn(),
-                                exit = shrinkVertically() + fadeOut(),
+                                enter = expandVertically(
+                                    animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                                ) + fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()),
+                                exit = shrinkVertically(
+                                    animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                                ) + fadeOut(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()),
                             ) {
                                 Column {
                                     HorizontalDivider(

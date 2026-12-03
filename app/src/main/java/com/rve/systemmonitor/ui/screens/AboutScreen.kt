@@ -90,6 +90,7 @@ private fun AboutScreenContent(
 ) {
     val context = LocalContext.current
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val effectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
 
     val openUrl = { url: String ->
         try {
@@ -170,8 +171,8 @@ private fun AboutScreenContent(
                     AnimatedContent(
                         targetState = Triple(isLoading, error, contributors),
                         transitionSpec = {
-                            fadeIn(animationSpec = tween(500)).togetherWith(
-                                fadeOut(animationSpec = tween(500)),
+                            fadeIn(animationSpec = effectsSpec).togetherWith(
+                                fadeOut(animationSpec = effectsSpec),
                             )
                         },
                         label = "ContributorsTransition",

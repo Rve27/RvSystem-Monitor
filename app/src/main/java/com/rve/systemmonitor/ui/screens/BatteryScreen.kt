@@ -6,7 +6,6 @@ import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -211,12 +210,14 @@ private fun ChargingSpeedCard(battery: Battery, history: ImmutableList<BatteryDa
                 if (currentSessionHistory.isNotEmpty()) currentSessionHistory.minOf { abs(it.mA) }.toFloat() else 0f
             }
 
-            val enterTransition = if (hasAnimated) EnterTransition.None else fadeIn(animationSpec = tween(1000))
+            val enterTransition = if (hasAnimated) EnterTransition.None else fadeIn(
+                animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+            )
 
             CapturedAnimatedVisibility(
                 visible = isGraphVisible,
                 enter = enterTransition,
-                exit = fadeOut(),
+                exit = fadeOut(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()),
             ) {
                 LaunchedEffect(Unit) {
                     onAnimated()
