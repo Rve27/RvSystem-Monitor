@@ -81,7 +81,7 @@ The project adheres to **Clean Architecture** principles, ensuring a strict sepa
 - **Android Studio** (Ladybug 2024.2.1 or newer)
 - **Rust Toolchain** ([rustup.rs](https://rustup.rs/)): Edition 2024 (Stable 1.85+ recommended).
   - Add Android targets: `rustup target add aarch64-linux-android armv7-linux-androideabi`
-- **Android NDK** (Version `30.0.14904198` configured)
+- **Android NDK** `30.0.16248370` (NDK r30). This is the version used for builds; it is configured in `app/build.gradle.kts` as `ndkVersion`. Use this exact version when reproducing builds, since another NDK r30 release (for example `30.0.14904198`) can produce different native libraries and APKs.
 - **cargo-ndk**: `cargo install cargo-ndk`
 
 ### Installation & Build
