@@ -781,13 +781,13 @@ private fun AppearanceHero(hapticEnabled: Boolean, vibrationIntensity: Vibration
                 targetValue = 0f,
                 animationSpec = keyframes {
                     durationMillis = duration * 8
-                    -amplitude at duration using LinearEasing
+                    amplitude at duration using LinearEasing
                     amplitude at duration * 2 using LinearEasing
-                    -amplitude at duration * 3 using LinearEasing
+                    amplitude at duration * 3 using LinearEasing
                     amplitude at duration * 4 using LinearEasing
-                    -amplitude at duration * 5 using LinearEasing
+                    amplitude at duration * 5 using LinearEasing
                     amplitude at duration * 6 using LinearEasing
-                    -amplitude at duration * 7 using LinearEasing
+                    amplitude at duration * 7 using LinearEasing
                     0f at duration * 8 using LinearEasing
                 },
             )
