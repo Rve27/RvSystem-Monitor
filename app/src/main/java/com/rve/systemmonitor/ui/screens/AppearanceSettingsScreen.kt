@@ -219,7 +219,6 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                             }
                         }
 
-                        val amoledEnabled = darkTheme
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(8.dp),
@@ -231,7 +230,7 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .hapticClickable(enabled = amoledEnabled) { viewModel.setAmoledMode(!amoledMode) }
+                                    .hapticClickable(enabled = darkTheme) { viewModel.setAmoledMode(!amoledMode) }
                                     .padding(horizontal = 20.dp, vertical = 20.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -246,7 +245,7 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                                             .size(48.dp)
                                             .clip(RoundedCornerShape(12.dp))
                                             .background(
-                                                if (amoledEnabled) MaterialTheme.colorScheme.primary
+                                                if (darkTheme) MaterialTheme.colorScheme.primary
                                                 else MaterialTheme.colorScheme.primary.copy(alpha = 0.38f),
                                             ),
                                         contentAlignment = Alignment.Center,
@@ -254,7 +253,7 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                                         Icon(
                                             painter = painterResource(R.drawable.night_mode_filled),
                                             contentDescription = stringResource(R.string.cd_amoled_icon),
-                                            tint = if (amoledEnabled) MaterialTheme.colorScheme.onPrimary
+                                            tint = if (darkTheme) MaterialTheme.colorScheme.onPrimary
                                             else MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.38f),
                                         )
                                     }
@@ -264,29 +263,29 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                                             text = stringResource(R.string.settings_amoled_mode),
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = if (amoledEnabled) MaterialTheme.colorScheme.onSurface
+                                            color = if (darkTheme) MaterialTheme.colorScheme.onSurface
                                             else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
                                         )
                                         Text(
-                                            text = if (amoledEnabled) stringResource(R.string.settings_amoled_description_enabled)
+                                            text = if (darkTheme) stringResource(R.string.settings_amoled_description_enabled)
                                             else stringResource(R.string.settings_amoled_description_disabled),
                                             style = MaterialTheme.typography.bodyMedium,
-                                            color = if (amoledEnabled) MaterialTheme.colorScheme.onSurfaceVariant
+                                            color = if (darkTheme) MaterialTheme.colorScheme.onSurfaceVariant
                                             else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
                                         )
                                     }
                                 }
 
                                 Switch(
-                                    enabled = amoledEnabled,
-                                    checked = amoledMode && amoledEnabled,
+                                    enabled = darkTheme,
+                                    checked = amoledMode && darkTheme,
                                     onCheckedChange = { viewModel.setAmoledMode(it) },
                                     colors = SwitchDefaults.colors(
                                         checkedIconColor = MaterialTheme.colorScheme.primary,
                                     ),
                                     thumbContent = {
                                         Crossfade(
-                                            targetState = amoledMode && amoledEnabled,
+                                            targetState = amoledMode && darkTheme,
                                             animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
                                             label = "Amoled Switch Icon",
                                         ) { enabled ->
