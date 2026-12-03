@@ -266,6 +266,7 @@
     <!-- Overlay Settings Screen -->
     <string name="title_floating_overlay_settings">Настройки плавающего виджета</string>
     <string name="overlay_enable_title">Включить плавающий виджет</string>
+    <string name="overlay_no_metrics_placeholder">Метрики не выбраны</string>
     <string name="overlay_label_metrics">Метрики</string>
     <string name="overlay_fps">FPS</string>
     <string name="overlay_fps_desc">Показывать кадровую частоту в реальном времени</string>

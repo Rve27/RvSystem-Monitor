@@ -178,8 +178,14 @@ class SystemOverlayService : Service() {
                     }
                 }
 
-                val separator = if (vis.isVertical) "\n" else " | "
-                metrics.joinToString(separator)
+                val hasEnabledMetric =
+                    vis.showFps || vis.showRamGb || vis.showRamPercent || vis.showBatTemp || vis.showCpuTemp
+                if (hasEnabledMetric) {
+                    val separator = if (vis.isVertical) "\n" else " | "
+                    metrics.joinToString(separator)
+                } else {
+                    getString(R.string.overlay_no_metrics_placeholder)
+                }
             }
             .flowOn(Dispatchers.Default)
             .distinctUntilChanged()

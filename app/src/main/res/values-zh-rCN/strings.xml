@@ -293,6 +293,7 @@
     <!-- Overlay Settings Screen -->
     <string name="title_floating_overlay_settings">悬浮窗设置</string>
     <string name="overlay_enable_title">启用悬浮窗</string>
+    <string name="overlay_no_metrics_placeholder">未选择任何指标</string>
     <string name="overlay_label_metrics">指标</string>
     <string name="overlay_fps">FPS</string>
     <string name="overlay_fps_desc">显示实时帧率</string>

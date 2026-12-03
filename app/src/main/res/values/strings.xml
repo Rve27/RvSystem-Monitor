@@ -305,6 +305,7 @@
     <!-- Overlay Settings Screen -->
     <string name="title_floating_overlay_settings">Floating Overlay Settings</string>
     <string name="overlay_enable_title">Enable Floating Overlay</string>
+    <string name="overlay_no_metrics_placeholder">No metrics selected</string>
     <string name="overlay_label_metrics">Metrics</string>
     <string name="overlay_fps">FPS</string>
     <string name="overlay_fps_desc">Show real-time frame rate</string>
