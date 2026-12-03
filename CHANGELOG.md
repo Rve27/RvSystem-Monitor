@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.0] - 2026-12-03
+
+### Added
+- **root**: Add root access support for hardware metrics and privileged operations.
+- **gpu**: Add an OpenGL ES limits card with texture, shader, framebuffer, and rendering limits.
+- **gpu**: Show additional OpenGL ES details, including EGL vendor/version, ES level, GLSL string, and compressed texture formats.
+- **gpu**: Show Vulkan instance API version and instance extensions.
+- **settings**: Add Celsius/Fahrenheit selection and a toggle for motion blur effects.
+- **appearance**: Add motion blur to screen transitions and the appearance hero.
+- **navigation**: Add a floating navigation bar option and predictive back transitions.
+
+### Improved
+- **navigation**: Migrate to Navigation 3 with updated state management and Material 3 motion transitions.
+- **ui**: Add blur behind update dialogs and improve dynamic content animations.
+- **cpu**: Show CPU load in the overview progress bar when available.
+- **battery**: Remove excess graph padding and animate battery status and icon changes with motion blur.
+- **settings**: Enable the floating navigation bar by default.
+- **performance**: Improve Compose recomposition stability.
+
+### Build & CI
+- Add Android CI builds and debug APK uploads; cache Rust builds and streamline SDK setup.
+- Update the Android build toolchain, including Gradle, Android Gradle Plugin, Android SDK, and Rust.
+- Update Kotlin, Compose, Navigation, and other dependencies.
+
 ## [0.9-beta] - 2026-08-12
 
 ### Feat

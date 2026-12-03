@@ -1,0 +1,7 @@
+- Added root access support for privileged hardware monitoring
+- Added detailed OpenGL ES limits and Vulkan instance information
+- Added Celsius/Fahrenheit selection and motion blur controls
+- Improved navigation with Navigation 3 and predictive back transitions
+- Added floating navigation bar customization and UI animations
+- Improved CPU overview and battery graph presentation
+- Updated build tools, dependencies, and Android CI

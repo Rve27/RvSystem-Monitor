@@ -21,8 +21,8 @@ android {
         applicationId = "com.rve.systemmonitor"
         minSdk = 34
         targetSdk = 37
-        versionCode = 9
-        versionName = "0.9-beta"
+        versionCode = 10
+        versionName = "1.0"
         ndkVersion = "30.0.16248370"
         buildToolsVersion = "37.0.0"
 
