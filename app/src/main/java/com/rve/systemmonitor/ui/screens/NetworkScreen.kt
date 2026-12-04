@@ -558,8 +558,13 @@ private fun SpeedTestRunningContent(current: SpeedTestState.Running, onCancel: (
             }
         }
     }
+    val animatedProgress by animateFloatAsState(
+        targetValue = current.progress.coerceIn(0f, 1f),
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "SpeedTestProgress",
+    )
     LinearProgressIndicator(
-        progress = { current.progress },
+        progress = { animatedProgress },
         modifier = Modifier.fillMaxWidth(),
         trackColor = MaterialTheme.colorScheme.surfaceVariant,
         strokeCap = StrokeCap.Round,
