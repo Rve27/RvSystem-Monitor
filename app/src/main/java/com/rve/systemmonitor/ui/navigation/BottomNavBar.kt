@@ -60,19 +60,24 @@ object BottomNavBar {
     @Composable
     fun BottomNavigationBar(pagerState: PagerState, coroutineScope: CoroutineScope, backdrop: BackdropLayerHandle, modifier: Modifier = Modifier) {
         val solidBackgroundColor = MaterialTheme.colorScheme.surfaceContainer
-        val backgroundColor = Color.Transparent
-        val glassStyle = remember(backgroundColor) {
+        val surfaceTint = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
+            Color(0xFFFAFAFA).copy(alpha = 0.4f)
+        } else {
+            Color(0xFF121212).copy(alpha = 0.4f)
+        }
+        val glassStyle = remember(surfaceTint) {
             BackdropStyle {
-                blur = { BackdropBlur.Uniform(4.dp) }
+                blur = { BackdropBlur.Uniform(8.dp) }
                 vibrancy = { 1.5f }
                 lens = {
                     BackdropLens(
-                        refractionHeight = 16.dp,
-                        refractionAmount = 32.dp,
+                        refractionHeight = 24.dp,
+                        refractionAmount = 24.dp,
+                        depthEffect = true,
                         chromaticAberration = true,
                     )
                 }
-                fill = { BackdropFill(backgroundColor) }
+                fill = { BackdropFill(surfaceTint) }
                 highlight = { Highlight.Default }
             }
         }
