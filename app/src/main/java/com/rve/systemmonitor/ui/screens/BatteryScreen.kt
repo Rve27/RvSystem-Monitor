@@ -22,9 +22,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -221,10 +221,11 @@ private fun ChargingSpeedCard(battery: Battery, history: ImmutableList<BatteryDa
                 LaunchedEffect(Unit) {
                     onAnimated()
                 }
+                // Fixed height keeps constraints stable while animateContentSize reveals the graph (avoids per-frame path recompute)
                 BoxWithConstraints(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(110.dp),
+                        .requiredHeight(110.dp),
                 ) {
                     val width = constraints.maxWidth.toFloat()
                     val height = constraints.maxHeight.toFloat()
