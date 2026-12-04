@@ -5,6 +5,7 @@ import com.rve.systemmonitor.domain.model.CPU
 import com.rve.systemmonitor.domain.model.Device
 import com.rve.systemmonitor.domain.model.Display
 import com.rve.systemmonitor.domain.model.GPU
+import com.rve.systemmonitor.domain.model.NetworkData
 import com.rve.systemmonitor.domain.model.OS
 
 @Immutable
@@ -14,4 +15,5 @@ data class HomeUiState(
     val display: Display = Display(),
     val cpu: CPU = CPU(),
     val gpu: GPU = GPU(),
+    val networkData: NetworkData = NetworkData(),
 )

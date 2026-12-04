@@ -47,6 +47,7 @@
     <string name="home_title_display">Екран</string>
     <string name="home_title_processor">Процесор</string>
     <string name="home_title_graphics">Графіка</string>
+    <string name="home_title_network">Мережа</string>
     <string name="home_os_name_version">%1$s %2$s</string>
     <string name="home_badge_api">API %1$s</string>
     <string name="home_badge_patch">Патч: %1$s</string>
@@ -143,6 +144,31 @@
     <string name="memory_slab_description">Пам\'ять, що використовується внутрішніми структурами даних та об\'єктами ядра.</string>
     <string name="memory_label_mount_path">Шлях монтування</string>
     <string name="memory_label_filesystem">Файлова система</string>
+
+    <!-- Network Screen -->
+    <string name="title_network_info">Інфо про мережу</string>
+    <string name="network_overview_title">Мережева активність</string>
+    <string name="network_download">Завантаження</string>
+    <string name="network_upload">Відправлення</string>
+    <string name="network_total_received">Всього отримано</string>
+    <string name="network_total_sent">Всього відправлено</string>
+    <string name="network_section_interfaces">Інтерфейси</string>
+    <string name="network_interfaces_empty">Немає даних про інтерфейси</string>
+    <string name="network_interfaces_empty_hint">Надайте доступ до статистики використання або підключіть Shizuku, щоб бачити дані по кожному інтерфейсу</string>
+    <string name="network_state_up">Активний</string>
+    <string name="network_state_down">Неактивний</string>
+    <string name="network_label_data_received">Отримано даних</string>
+    <string name="network_label_data_sent">Відправлено даних</string>
+    <string name="network_label_packets_received">Отримано пакетів</string>
+    <string name="network_label_packets_sent">Відправлено пакетів</string>
+    <string name="network_label_errors_received">Помилок при отриманні</string>
+    <string name="network_label_errors_sent">Помилок при відправленні</string>
+    <string name="network_label_dropped_received">Втрачено при отриманні</string>
+    <string name="network_label_dropped_sent">Втрачено при відправленні</string>
+    <string name="network_iface_wifi">Wi-Fi</string>
+    <string name="network_iface_mobile">Мобільні дані</string>
+    <string name="network_iface_bluetooth">Bluetooth</string>
+    <string name="network_iface_ethernet">Ethernet</string>
 
     <!-- Battery Screen -->
     <string name="battery_charging_speed">Швидкість заряджання</string>
@@ -257,6 +283,8 @@
     <string name="monitoring_memory_interval_desc">Налаштування частоти оновлення статистики пам\'яті</string>
     <string name="monitoring_battery_interval">Інтервал оновлення батареї</string>
     <string name="monitoring_battery_interval_desc">Налаштування частоти оновлення часу роботи та струму (мА)</string>
+    <string name="monitoring_network_interval">Інтервал оновлення мережі</string>
+    <string name="monitoring_network_interval_desc">Як часто оновлюються дані про мережевий трафік</string>
     <string name="monitoring_battery_graph_history">Історія графіка батареї</string>
     <string name="monitoring_battery_graph_desc">Вкажіть обсяг даних для відображення на графіку</string>
     <string name="monitoring_history_duration">Тривалість історії</string>

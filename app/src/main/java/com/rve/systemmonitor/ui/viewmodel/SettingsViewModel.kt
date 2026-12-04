@@ -116,6 +116,13 @@ class SettingsViewModel @Inject constructor(
             initialValue = 1000L,
         )
 
+    val networkRefreshDelay: StateFlow<Long> = settingsRepository.networkRefreshDelay
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 3000L,
+        )
+
     val batteryGraphHistorySeconds: StateFlow<Int> = settingsRepository.batteryGraphHistorySeconds
         .stateIn(
             scope = viewModelScope,
@@ -222,6 +229,12 @@ class SettingsViewModel @Inject constructor(
     fun setBatteryRefreshDelay(delayMillis: Long) {
         viewModelScope.launch {
             settingsRepository.setBatteryRefreshDelay(delayMillis)
+        }
+    }
+
+    fun setNetworkRefreshDelay(delayMillis: Long) {
+        viewModelScope.launch {
+            settingsRepository.setNetworkRefreshDelay(delayMillis)
         }
     }
 

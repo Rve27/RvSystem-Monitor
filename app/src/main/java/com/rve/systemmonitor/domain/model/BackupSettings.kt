@@ -37,6 +37,7 @@ data class MonitoringSettings(
     val memoryRefreshDelay: Long = 3000L,
     val gpuRefreshDelay: Long = 3000L,
     val batteryRefreshDelay: Long = 1000L,
+    val networkRefreshDelay: Long = 3000L,
     val batteryGraphHistorySeconds: Int = 60,
 )
 

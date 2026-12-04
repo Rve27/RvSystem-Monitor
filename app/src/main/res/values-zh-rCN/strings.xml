@@ -47,6 +47,7 @@
     <string name="home_title_display">显示屏</string>
     <string name="home_title_processor">处理器</string>
     <string name="home_title_graphics">图形</string>
+    <string name="home_title_network">网络</string>
     <string name="home_os_name_version">%1$s %2$s</string>
     <string name="home_badge_api">API %1$s</string>
     <string name="home_badge_patch">补丁：%1$s</string>
@@ -142,6 +143,31 @@
     <string name="memory_slab_description">内核内部数据结构和对象使用的内存。</string>
     <string name="memory_label_mount_path">挂载路径</string>
     <string name="memory_label_filesystem">文件系统</string>
+
+    <!-- Network Screen -->
+    <string name="title_network_info">网络信息</string>
+    <string name="network_overview_title">网络活动</string>
+    <string name="network_download">下载</string>
+    <string name="network_upload">上传</string>
+    <string name="network_total_received">已接收总计</string>
+    <string name="network_total_sent">已发送总计</string>
+    <string name="network_section_interfaces">接口</string>
+    <string name="network_interfaces_empty">暂无接口数据</string>
+    <string name="network_interfaces_empty_hint">授予使用情况访问权限或连接 Shizuku 以查看各接口的统计数据</string>
+    <string name="network_state_up">已启用</string>
+    <string name="network_state_down">已禁用</string>
+    <string name="network_label_data_received">接收数据</string>
+    <string name="network_label_data_sent">发送数据</string>
+    <string name="network_label_packets_received">接收数据包</string>
+    <string name="network_label_packets_sent">发送数据包</string>
+    <string name="network_label_errors_received">接收错误</string>
+    <string name="network_label_errors_sent">发送错误</string>
+    <string name="network_label_dropped_received">接收丢弃</string>
+    <string name="network_label_dropped_sent">发送丢弃</string>
+    <string name="network_iface_wifi">Wi-Fi</string>
+    <string name="network_iface_mobile">移动数据</string>
+    <string name="network_iface_bluetooth">蓝牙</string>
+    <string name="network_iface_ethernet">以太网</string>
 
     <!-- Battery Screen -->
     <string name="battery_charging_speed">充电速度</string>
@@ -284,6 +310,8 @@
     <string name="monitoring_memory_interval_desc">调整内存统计信息的刷新频率</string>
     <string name="monitoring_battery_interval">电池更新间隔</string>
     <string name="monitoring_battery_interval_desc">调整运行时间和电流（mA）的刷新频率</string>
+    <string name="monitoring_network_interval">网络更新间隔</string>
+    <string name="monitoring_network_interval_desc">调整网络流量统计的刷新频率</string>
     <string name="monitoring_battery_graph_history">电池图表历史</string>
     <string name="monitoring_battery_graph_desc">设置图表中显示的数据量</string>
     <string name="monitoring_history_duration">历史时长</string>

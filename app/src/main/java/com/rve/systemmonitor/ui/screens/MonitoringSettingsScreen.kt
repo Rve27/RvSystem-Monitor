@@ -46,6 +46,7 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
     val memoryDelayMillis by viewModel.memoryRefreshDelay.collectAsStateWithLifecycle()
     val gpuDelayMillis by viewModel.gpuRefreshDelay.collectAsStateWithLifecycle()
     val batteryDelayMillis by viewModel.batteryRefreshDelay.collectAsStateWithLifecycle()
+    val networkDelayMillis by viewModel.networkRefreshDelay.collectAsStateWithLifecycle()
     val batteryGraphHistorySeconds by viewModel.batteryGraphHistorySeconds.collectAsStateWithLifecycle()
 
     val coroutineScope = rememberCoroutineScope()
@@ -83,6 +84,14 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
     var batteryCurrentValue by rememberSaveable(batteryDelayMillis) { mutableFloatStateOf((batteryDelayMillis / 1000).toFloat()) }
     var batteryAnimateJob: Job? by remember { mutableStateOf(null) }
 
+    val networkSliderState = rememberSliderState(
+        value = (networkDelayMillis / 1000).toFloat(),
+        steps = 3,
+        trackRange = 1f..5f,
+    )
+    var networkCurrentValue by rememberSaveable(networkDelayMillis) { mutableFloatStateOf((networkDelayMillis / 1000).toFloat()) }
+    var networkAnimateJob: Job? by remember { mutableStateOf(null) }
+
     val historySliderState = rememberSliderState(
         value = batteryGraphHistorySeconds.toFloat().coerceIn(30f, 300f),
         steps = 8,
@@ -118,6 +127,13 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
         if (!batterySliderState.isDragging) {
             batterySliderState.value = (batteryDelayMillis / 1000).toFloat()
             batteryCurrentValue = (batteryDelayMillis / 1000).toFloat()
+        }
+    }
+
+    LaunchedEffect(networkDelayMillis) {
+        if (!networkSliderState.isDragging) {
+            networkSliderState.value = (networkDelayMillis / 1000).toFloat()
+            networkCurrentValue = (networkDelayMillis / 1000).toFloat()
         }
     }
 
@@ -214,6 +230,28 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                 batterySliderState.value = value
             }
             viewModel.setBatteryRefreshDelay(batteryCurrentValue.toLong() * 1000)
+        }
+    }
+
+    networkSliderState.shouldAutoSnap = false
+    val onNetworkValueChange: (Float) -> Unit = rememberHapticOnValueChange { newValue ->
+        networkCurrentValue = newValue
+        if (networkSliderState.isDragging) {
+            networkAnimateJob?.cancel()
+            networkSliderState.value = newValue
+        }
+    }
+
+    val onNetworkValueChangeFinished: () -> Unit = {
+        networkAnimateJob = coroutineScope.launch {
+            animate(
+                initialValue = networkSliderState.value,
+                targetValue = networkCurrentValue,
+                animationSpec = snapAnimationSpec,
+            ) { value, _ ->
+                networkSliderState.value = value
+            }
+            viewModel.setNetworkRefreshDelay(networkCurrentValue.toLong() * 1000)
         }
     }
 
@@ -323,6 +361,19 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                         displayValueFormatter = { "${it.toInt()}s" },
                         onReset = { viewModel.setBatteryRefreshDelay(1000L) },
                         isResetVisible = batteryCurrentValue != 1.0f,
+                    )
+
+                    SettingsSliderCard(
+                        title = stringResource(R.string.monitoring_network_interval),
+                        description = stringResource(R.string.monitoring_network_interval_desc),
+                        iconRes = R.drawable.wifi,
+                        sliderState = networkSliderState,
+                        onValueChange = onNetworkValueChange,
+                        onValueChangeFinished = onNetworkValueChangeFinished,
+                        currentDisplayValue = networkCurrentValue,
+                        displayValueFormatter = { "${it.toInt()}s" },
+                        onReset = { viewModel.setNetworkRefreshDelay(3000L) },
+                        isResetVisible = networkCurrentValue != 3.0f,
                     )
 
                     SettingsSliderCard(

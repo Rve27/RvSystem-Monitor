@@ -4,16 +4,22 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rve.systemmonitor.domain.repository.CpuRepository
 import com.rve.systemmonitor.domain.repository.HardwareRepository
+import com.rve.systemmonitor.domain.repository.NetworkRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 @HiltViewModel
-class HomeViewModel @Inject constructor(private val hardwareRepository: HardwareRepository, private val cpuRepository: CpuRepository) :
-    ViewModel() {
+class HomeViewModel
+@Inject
+constructor(
+    private val hardwareRepository: HardwareRepository,
+    private val cpuRepository: CpuRepository,
+    private val networkRepository: NetworkRepository,
+) : ViewModel() {
 
     private val staticHomeData = HomeUiState(
         device = hardwareRepository.getDeviceInfo(),
@@ -23,10 +29,11 @@ class HomeViewModel @Inject constructor(private val hardwareRepository: Hardware
         gpu = hardwareRepository.getGpuInfo(),
     )
 
-    val uiState: StateFlow<HomeUiState> = flowOf(staticHomeData)
+    val uiState: StateFlow<HomeUiState> = networkRepository.getNetworkData()
+        .map { networkData -> staticHomeData.copy(networkData = networkData) }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = HomeUiState(),
+            initialValue = staticHomeData,
         )
 }

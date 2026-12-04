@@ -28,6 +28,7 @@ import com.rve.systemmonitor.ui.screens.AppearanceSettingsScreen
 import com.rve.systemmonitor.ui.screens.AutoToggleSettingsScreen
 import com.rve.systemmonitor.ui.screens.GPUScreen
 import com.rve.systemmonitor.ui.screens.MonitoringSettingsScreen
+import com.rve.systemmonitor.ui.screens.NetworkScreen
 import com.rve.systemmonitor.ui.screens.OverlaySettingsScreen
 import com.rve.systemmonitor.ui.screens.RustLibraryScreen
 import com.rve.systemmonitor.ui.screens.SettingsScreen
@@ -107,11 +108,18 @@ private fun EntryProviderScope<NavKey>.mainSection(navigator: Navigator) {
         RvSystemMonitorApp(
             onNavigateToSettings = dropUnlessResumed { navigator.navigate(Route.Settings) },
             onNavigateToGPU = dropUnlessResumed { navigator.navigate(Route.GPU) },
+            onNavigateToNetwork = dropUnlessResumed { navigator.navigate(Route.Network) },
         )
     }
 
     entry<Route.GPU> {
         GPUScreen(
+            onNavigateBack = dropUnlessResumed { navigator.goBack() },
+        )
+    }
+
+    entry<Route.Network> {
+        NetworkScreen(
             onNavigateBack = dropUnlessResumed { navigator.goBack() },
         )
     }

@@ -20,6 +20,8 @@ import com.rve.systemmonitor.ui.components.card.InfoCardData
 import com.rve.systemmonitor.ui.components.card.InfoOverviewCard
 import com.rve.systemmonitor.ui.components.dialog.HelpBottomSheetContent
 import com.rve.systemmonitor.ui.components.layout.ScreenLazyColumn
+import com.rve.systemmonitor.ui.utils.formatBytes
+import com.rve.systemmonitor.ui.utils.formatRate
 import com.rve.systemmonitor.ui.utils.rememberLifecycleAwareState
 import com.rve.systemmonitor.ui.viewmodel.HomeUiState
 import com.rve.systemmonitor.ui.viewmodel.HomeViewModel
@@ -27,14 +29,30 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 
 @Composable
-fun HomeScreen(isActive: Boolean, onNavigateToCPU: () -> Unit, onNavigateToGPU: () -> Unit, viewModel: HomeViewModel = hiltViewModel()) {
+fun HomeScreen(
+    isActive: Boolean,
+    onNavigateToCPU: () -> Unit,
+    onNavigateToGPU: () -> Unit,
+    onNavigateToNetwork: () -> Unit,
+    viewModel: HomeViewModel = hiltViewModel(),
+) {
     val uiState by rememberLifecycleAwareState(isActive, viewModel.uiState)
-    HomeScreenContent(uiState = uiState, onNavigateToCPU = onNavigateToCPU, onNavigateToGPU = onNavigateToGPU)
+    HomeScreenContent(
+        uiState = uiState,
+        onNavigateToCPU = onNavigateToCPU,
+        onNavigateToGPU = onNavigateToGPU,
+        onNavigateToNetwork = onNavigateToNetwork,
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HomeScreenContent(uiState: HomeUiState, onNavigateToCPU: () -> Unit, onNavigateToGPU: () -> Unit) {
+private fun HomeScreenContent(
+    uiState: HomeUiState,
+    onNavigateToCPU: () -> Unit,
+    onNavigateToGPU: () -> Unit,
+    onNavigateToNetwork: () -> Unit,
+) {
     var showHelpSheet by remember { mutableStateOf(false) }
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     val context = LocalContext.current
@@ -112,6 +130,20 @@ private fun HomeScreenContent(uiState: HomeUiState, onNavigateToCPU: () -> Unit,
                     context.getString(R.string.home_badge_vulkan, uiState.gpu.vulkanVersion),
                 ).toImmutableList(),
                 onClick = onNavigateToGPU,
+            ),
+            InfoCardData(
+                title = context.getString(R.string.home_title_network),
+                headline = "↓ ${formatRate(uiState.networkData.total.rxRateBps)}   ↑ ${formatRate(uiState.networkData.total.txRateBps)}",
+                subhead = buildString {
+                    append(context.getString(R.string.network_total_received))
+                    append(": ")
+                    appendLine(formatBytes(uiState.networkData.total.rxBytes))
+                    append(context.getString(R.string.network_total_sent))
+                    append(": ")
+                    append(formatBytes(uiState.networkData.total.txBytes))
+                },
+                iconRes = R.drawable.wifi,
+                onClick = onNavigateToNetwork,
             ),
         ).toImmutableList()
     }

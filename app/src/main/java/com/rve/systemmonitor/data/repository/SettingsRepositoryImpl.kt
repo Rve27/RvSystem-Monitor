@@ -54,6 +54,8 @@ class SettingsRepositoryImpl @Inject constructor(private val application: Applic
 
     override val batteryRefreshDelay: Flow<Long> = settingsPreferences.batteryRefreshDelayFlow
 
+    override val networkRefreshDelay: Flow<Long> = settingsPreferences.networkRefreshDelayFlow
+
     override val batteryGraphHistorySeconds: Flow<Int> = settingsPreferences.batteryGraphHistorySecondsFlow
 
     override val temperatureUnit: Flow<TemperatureUnit> = settingsPreferences.temperatureUnitFlow
@@ -110,6 +112,10 @@ class SettingsRepositoryImpl @Inject constructor(private val application: Applic
 
     override suspend fun setBatteryRefreshDelay(delayMillis: Long) {
         settingsPreferences.saveBatteryRefreshDelay(delayMillis)
+    }
+
+    override suspend fun setNetworkRefreshDelay(delayMillis: Long) {
+        settingsPreferences.saveNetworkRefreshDelay(delayMillis)
     }
 
     override suspend fun setBatteryGraphHistorySeconds(seconds: Int) {
@@ -186,6 +192,7 @@ class SettingsRepositoryImpl @Inject constructor(private val application: Applic
                 memoryRefreshDelay = appPrefs[SettingsPreferences.MEMORY_REFRESH_DELAY_KEY] ?: 3000L,
                 gpuRefreshDelay = appPrefs[SettingsPreferences.GPU_REFRESH_DELAY_KEY] ?: 3000L,
                 batteryRefreshDelay = appPrefs[SettingsPreferences.BATTERY_REFRESH_DELAY_KEY] ?: 1000L,
+                networkRefreshDelay = appPrefs[SettingsPreferences.NETWORK_REFRESH_DELAY_KEY] ?: 3000L,
                 batteryGraphHistorySeconds = appPrefs[SettingsPreferences.BATTERY_GRAPH_HISTORY_KEY] ?: 60,
             ),
             overlay = OverlaySettings(
@@ -236,6 +243,7 @@ class SettingsRepositoryImpl @Inject constructor(private val application: Applic
             prefs[SettingsPreferences.MEMORY_REFRESH_DELAY_KEY] = backup.monitoring.memoryRefreshDelay
             prefs[SettingsPreferences.GPU_REFRESH_DELAY_KEY] = backup.monitoring.gpuRefreshDelay
             prefs[SettingsPreferences.BATTERY_REFRESH_DELAY_KEY] = backup.monitoring.batteryRefreshDelay
+            prefs[SettingsPreferences.NETWORK_REFRESH_DELAY_KEY] = backup.monitoring.networkRefreshDelay
             prefs[SettingsPreferences.BATTERY_GRAPH_HISTORY_KEY] = backup.monitoring.batteryGraphHistorySeconds
         }
 

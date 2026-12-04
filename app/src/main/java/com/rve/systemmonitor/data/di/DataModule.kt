@@ -5,6 +5,7 @@ import com.rve.systemmonitor.data.repository.BatteryRepositoryImpl
 import com.rve.systemmonitor.data.repository.CpuRepositoryImpl
 import com.rve.systemmonitor.data.repository.HardwareRepositoryImpl
 import com.rve.systemmonitor.data.repository.MemoryRepositoryImpl
+import com.rve.systemmonitor.data.repository.NetworkRepositoryImpl
 import com.rve.systemmonitor.data.repository.OverlayRepositoryImpl
 import com.rve.systemmonitor.data.repository.SettingsRepositoryImpl
 import com.rve.systemmonitor.data.repository.UpdateRepositoryImpl
@@ -13,6 +14,7 @@ import com.rve.systemmonitor.domain.repository.BatteryRepository
 import com.rve.systemmonitor.domain.repository.CpuRepository
 import com.rve.systemmonitor.domain.repository.HardwareRepository
 import com.rve.systemmonitor.domain.repository.MemoryRepository
+import com.rve.systemmonitor.domain.repository.NetworkRepository
 import com.rve.systemmonitor.domain.repository.OverlayRepository
 import com.rve.systemmonitor.domain.repository.SettingsRepository
 import com.rve.systemmonitor.domain.repository.UpdateRepository
@@ -37,6 +39,10 @@ abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindMemoryRepository(memoryRepositoryImpl: MemoryRepositoryImpl): MemoryRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindNetworkRepository(networkRepositoryImpl: NetworkRepositoryImpl): NetworkRepository
 
     @Binds
     @Singleton

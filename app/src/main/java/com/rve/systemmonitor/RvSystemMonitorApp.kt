@@ -35,7 +35,7 @@ import top.ltfan.m3x.backdrop.captureBackdrop
 import top.ltfan.m3x.backdrop.rememberBackdropLayer
 
 @Composable
-fun RvSystemMonitorApp(onNavigateToSettings: () -> Unit, onNavigateToGPU: () -> Unit) {
+fun RvSystemMonitorApp(onNavigateToSettings: () -> Unit, onNavigateToGPU: () -> Unit, onNavigateToNetwork: () -> Unit) {
     val pagerState = rememberPagerState(pageCount = { 4 })
     val coroutineScope = rememberCoroutineScope()
 
@@ -96,6 +96,7 @@ fun RvSystemMonitorApp(onNavigateToSettings: () -> Unit, onNavigateToGPU: () -> 
                                     }
                                 },
                                 onNavigateToGPU = onNavigateToGPU,
+                                onNavigateToNetwork = onNavigateToNetwork,
                             )
 
                             1 -> CPUScreen(

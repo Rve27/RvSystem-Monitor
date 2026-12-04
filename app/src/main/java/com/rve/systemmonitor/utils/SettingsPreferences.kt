@@ -22,6 +22,7 @@ class SettingsPreferences(private val context: Context) {
         val MEMORY_REFRESH_DELAY_KEY = longPreferencesKey("memory_refresh_delay")
         val GPU_REFRESH_DELAY_KEY = longPreferencesKey("gpu_refresh_delay")
         val BATTERY_REFRESH_DELAY_KEY = longPreferencesKey("battery_refresh_delay")
+        val NETWORK_REFRESH_DELAY_KEY = longPreferencesKey("network_refresh_delay")
         val BATTERY_GRAPH_HISTORY_KEY = intPreferencesKey("battery_graph_history")
         val HAPTIC_FEEDBACK_ENABLED_KEY = booleanPreferencesKey("haptic_feedback_enabled")
         val VIBRATION_INTENSITY_KEY = stringPreferencesKey("vibration_intensity")
@@ -55,6 +56,7 @@ class SettingsPreferences(private val context: Context) {
     val memoryRefreshDelayFlow: Flow<Long> = context.dataStore.getValueFlow(MEMORY_REFRESH_DELAY_KEY, 3000L)
     val gpuRefreshDelayFlow: Flow<Long> = context.dataStore.getValueFlow(GPU_REFRESH_DELAY_KEY, 3000L)
     val batteryRefreshDelayFlow: Flow<Long> = context.dataStore.getValueFlow(BATTERY_REFRESH_DELAY_KEY, 1000L)
+    val networkRefreshDelayFlow: Flow<Long> = context.dataStore.getValueFlow(NETWORK_REFRESH_DELAY_KEY, 3000L)
     val batteryGraphHistorySecondsFlow: Flow<Int> = context.dataStore.getValueFlow(BATTERY_GRAPH_HISTORY_KEY, 60)
     val temperatureUnitFlow: Flow<TemperatureUnit> = context.dataStore.getEnumFlow(
         TEMPERATURE_UNIT_KEY,
@@ -69,6 +71,7 @@ class SettingsPreferences(private val context: Context) {
     suspend fun saveMemoryRefreshDelay(delayMillis: Long) = context.dataStore.setValue(MEMORY_REFRESH_DELAY_KEY, delayMillis)
     suspend fun saveGpuRefreshDelay(delayMillis: Long) = context.dataStore.setValue(GPU_REFRESH_DELAY_KEY, delayMillis)
     suspend fun saveBatteryRefreshDelay(delayMillis: Long) = context.dataStore.setValue(BATTERY_REFRESH_DELAY_KEY, delayMillis)
+    suspend fun saveNetworkRefreshDelay(delayMillis: Long) = context.dataStore.setValue(NETWORK_REFRESH_DELAY_KEY, delayMillis)
     suspend fun saveBatteryGraphHistorySeconds(seconds: Int) = context.dataStore.setValue(BATTERY_GRAPH_HISTORY_KEY, seconds)
     suspend fun saveTemperatureUnit(unit: TemperatureUnit) = context.dataStore.setEnum(TEMPERATURE_UNIT_KEY, unit)
     suspend fun saveHapticFeedbackEnabled(enabled: Boolean) = context.dataStore.setValue(HAPTIC_FEEDBACK_ENABLED_KEY, enabled)

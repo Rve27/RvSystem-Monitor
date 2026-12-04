@@ -47,6 +47,7 @@
     <string name="home_title_display">Display</string>
     <string name="home_title_processor">Processor</string>
     <string name="home_title_graphics">Graphics</string>
+    <string name="home_title_network">Network</string>
     <string name="home_os_name_version">%1$s %2$s</string>
     <string name="home_badge_api">API %1$s</string>
     <string name="home_badge_patch">Patch: %1$s</string>
@@ -145,6 +146,31 @@
     <string name="memory_slab_description">Memory used by the kernel\'s internal data structures and objects.</string>
     <string name="memory_label_mount_path">Mount Path</string>
     <string name="memory_label_filesystem">Filesystem</string>
+
+    <!-- Network Screen -->
+    <string name="title_network_info">Network Info</string>
+    <string name="network_overview_title">Network Activity</string>
+    <string name="network_download">Download</string>
+    <string name="network_upload">Upload</string>
+    <string name="network_total_received">Total received</string>
+    <string name="network_total_sent">Total sent</string>
+    <string name="network_section_interfaces">Interfaces</string>
+    <string name="network_interfaces_empty">No interface data available</string>
+    <string name="network_interfaces_empty_hint">Grant Usage access or connect Shizuku to see per-interface statistics</string>
+    <string name="network_state_up">Up</string>
+    <string name="network_state_down">Down</string>
+    <string name="network_label_data_received">Data received</string>
+    <string name="network_label_data_sent">Data sent</string>
+    <string name="network_label_packets_received">Packets received</string>
+    <string name="network_label_packets_sent">Packets sent</string>
+    <string name="network_label_errors_received">Errors received</string>
+    <string name="network_label_errors_sent">Errors sent</string>
+    <string name="network_label_dropped_received">Dropped received</string>
+    <string name="network_label_dropped_sent">Dropped sent</string>
+    <string name="network_iface_wifi">Wi-Fi</string>
+    <string name="network_iface_mobile">Mobile data</string>
+    <string name="network_iface_bluetooth">Bluetooth</string>
+    <string name="network_iface_ethernet">Ethernet</string>
 
 
     <!-- Battery Screen -->
@@ -298,6 +324,8 @@
     <string name="monitoring_memory_interval_desc">Adjust how often Memory stats are refreshed</string>
     <string name="monitoring_battery_interval">Battery Update Interval</string>
     <string name="monitoring_battery_interval_desc">Adjust how often uptime and current (mA) are refreshed</string>
+    <string name="monitoring_network_interval">Network Update Interval</string>
+    <string name="monitoring_network_interval_desc">Adjust how often network traffic stats are refreshed</string>
     <string name="monitoring_battery_graph_history">Battery Graph History</string>
     <string name="monitoring_battery_graph_desc">Set how much data to show on the graph</string>
     <string name="monitoring_history_duration">History Duration</string>
