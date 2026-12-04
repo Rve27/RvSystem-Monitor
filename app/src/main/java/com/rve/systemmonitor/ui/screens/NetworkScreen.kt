@@ -1,6 +1,13 @@
 package com.rve.systemmonitor.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +60,7 @@ import com.rve.systemmonitor.R
 import com.rve.systemmonitor.domain.model.NetworkInterface
 import com.rve.systemmonitor.domain.model.SpeedTestFailureReason
 import com.rve.systemmonitor.domain.model.SpeedTestPhase
+import com.rve.systemmonitor.domain.model.SpeedTestResult
 import com.rve.systemmonitor.domain.model.SpeedTestState
 import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
 import com.rve.systemmonitor.ui.components.card.OverviewCard
@@ -436,193 +444,240 @@ private fun SpeedTestCard(viewModel: SpeedTestViewModel = hiltViewModel()) {
                 )
             }
 
-            when (val current = state) {
-                is SpeedTestState.Idle -> {
-                    Text(
-                        text = stringResource(R.string.network_speed_test_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    SpeedTestButton(
-                        text = stringResource(R.string.network_speed_start),
-                        onClick = viewModel::startTest,
-                    )
-                }
+            var lastRunning by remember { mutableStateOf<SpeedTestState.Running?>(null) }
+            var lastCompleted by remember { mutableStateOf<SpeedTestResult?>(null) }
+            var lastFailed by remember { mutableStateOf<SpeedTestState.Failed?>(null) }
+            val currentState = state
+            when (currentState) {
+                is SpeedTestState.Running -> lastRunning = currentState
+                is SpeedTestState.Completed -> lastCompleted = currentState.result
+                is SpeedTestState.Failed -> lastFailed = currentState
+                is SpeedTestState.Idle -> Unit
+            }
+            AnimatedContent(
+                targetState = when (currentState) {
+                    SpeedTestState.Idle -> 0
+                    is SpeedTestState.Running -> 1
+                    is SpeedTestState.Completed -> 2
+                    is SpeedTestState.Failed -> 3
+                },
+                transitionSpec = {
+                    (
+                        fadeIn(tween(220)) +
+                            slideInVertically(tween(260)) { it / 20 }
+                        ).togetherWith(
+                        fadeOut(tween(140)),
+                    ).using(SizeTransform(clip = true))
+                },
+                label = "SpeedTestState",
+            ) { key ->
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    when (key) {
+                        0 -> SpeedTestIdleContent(onStart = viewModel::startTest)
 
-                is SpeedTestState.Running -> {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SpeedTestPhase.entries.forEach { phase ->
-                            PhaseChip(
-                                label = stringResource(phase.labelRes()),
-                                active = phase == current.phase,
-                                done = phase.ordinal < current.phase.ordinal,
-                                modifier = Modifier.weight(1f),
-                            )
+                        1 -> lastRunning?.let { current ->
+                            SpeedTestRunningContent(current = current, onCancel = viewModel::cancelTest)
                         }
-                    }
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(64.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (current.phase == SpeedTestPhase.PING) {
-                            Text(
-                                text = stringResource(R.string.network_speed_phase_ping),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        } else {
-                            val speed = current.currentSpeedMBps ?: 0.0
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Row(verticalAlignment = Alignment.Bottom) {
-                                    Text(
-                                        text = String.format(Locale.getDefault(), "%.1f", speed),
-                                        style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
-                                        fontWeight = FontWeight.Bold,
-                                    )
-                                    Text(
-                                        text = " MB/s",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(bottom = 4.dp),
-                                    )
-                                }
-                                Text(
-                                    text = formatMbps(speed),
-                                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    }
-                    LinearProgressIndicator(
-                        progress = { current.progress },
-                        modifier = Modifier.fillMaxWidth(),
-                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                        strokeCap = StrokeCap.Round,
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SpeedStatBox(
-                            label = stringResource(R.string.network_speed_ping),
-                            value = current.pingMs?.let { "$it ms" } ?: "—",
-                            modifier = Modifier.weight(1f),
-                        )
-                        SpeedStatBox(
-                            label = stringResource(R.string.network_speed_jitter),
-                            value = current.jitterMs?.let { "$it ms" } ?: "—",
-                            modifier = Modifier.weight(1f),
-                        )
-                        SpeedStatBox(
-                            label = stringResource(R.string.network_download),
-                            value = current.downloadMBps?.let { formatMBps(it) }
-                                ?: current.currentSpeedMBps?.takeIf { current.phase == SpeedTestPhase.DOWNLOAD }
-                                    ?.let { formatMBps(it) }
-                                ?: "—",
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    OutlinedButton(
-                        onClick = viewModel::cancelTest,
-                        modifier = Modifier.fillMaxWidth(),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        ),
-                    ) {
-                        Text(stringResource(R.string.network_speed_cancel))
-                    }
-                }
 
-                is SpeedTestState.Completed -> {
-                    val result = current.result
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SpeedStatBox(
-                            label = stringResource(R.string.network_speed_ping),
-                            value = "${result.pingMs} ms",
-                            modifier = Modifier.weight(1f),
-                        )
-                        SpeedStatBox(
-                            label = stringResource(R.string.network_speed_jitter),
-                            value = "${result.jitterMs} ms",
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SpeedStatBox(
-                            label = stringResource(R.string.network_download),
-                            value = formatMBps(result.downloadMBps),
-                            subValue = formatMbps(result.downloadMBps),
-                            modifier = Modifier.weight(1f),
-                        )
-                        SpeedStatBox(
-                            label = stringResource(R.string.network_upload),
-                            value = formatMBps(result.uploadMBps),
-                            subValue = formatMbps(result.uploadMBps),
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    SpeedTestButton(
-                        text = stringResource(R.string.network_speed_retry),
-                        onClick = viewModel::startTest,
-                    )
-                }
+                        2 -> lastCompleted?.let { result ->
+                            SpeedTestCompletedContent(result = result, onRetry = viewModel::startTest)
+                        }
 
-                is SpeedTestState.Failed -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f))
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.error),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(20.dp),
-                            )
-                            Text(
-                                text = stringResource(R.string.network_speed_failed),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                        }
-                        Text(
-                            text = stringResource(
-                                if (current.reason == SpeedTestFailureReason.AIRPLANE_MODE) {
-                                    R.string.network_speed_failed_airplane
-                                } else {
-                                    R.string.network_speed_failed_hint
-                                },
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                        )
-                        if (current.message.isNotEmpty()) {
-                            Text(
-                                text = current.message,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.75f),
-                                maxLines = 3,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                        else -> lastFailed?.let { failed ->
+                            SpeedTestFailedContent(failed = failed, onRetry = viewModel::startTest)
                         }
                     }
-                    SpeedTestButton(
-                        text = stringResource(R.string.network_speed_retry),
-                        onClick = viewModel::startTest,
-                    )
                 }
             }
         }
     }
+}
+
+@Composable
+private fun SpeedTestIdleContent(onStart: () -> Unit) {
+    Text(
+        text = stringResource(R.string.network_speed_test_desc),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    SpeedTestButton(
+        text = stringResource(R.string.network_speed_start),
+        onClick = onStart,
+    )
+}
+
+@Composable
+private fun SpeedTestRunningContent(current: SpeedTestState.Running, onCancel: () -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        SpeedTestPhase.entries.forEach { phase ->
+            PhaseChip(
+                label = stringResource(phase.labelRes()),
+                active = phase == current.phase,
+                done = phase.ordinal < current.phase.ordinal,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(64.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (current.phase == SpeedTestPhase.PING) {
+            Text(
+                text = stringResource(R.string.network_speed_phase_ping),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        } else {
+            val speed = current.currentSpeedMBps ?: 0.0
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(
+                        text = String.format(Locale.getDefault(), "%.1f", speed),
+                        style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = " MB/s",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 4.dp),
+                    )
+                }
+                Text(
+                    text = formatMbps(speed),
+                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+    LinearProgressIndicator(
+        progress = { current.progress },
+        modifier = Modifier.fillMaxWidth(),
+        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+        strokeCap = StrokeCap.Round,
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        SpeedStatBox(
+            label = stringResource(R.string.network_speed_ping),
+            value = current.pingMs?.let { "$it ms" } ?: "—",
+            modifier = Modifier.weight(1f),
+        )
+        SpeedStatBox(
+            label = stringResource(R.string.network_speed_jitter),
+            value = current.jitterMs?.let { "$it ms" } ?: "—",
+            modifier = Modifier.weight(1f),
+        )
+        SpeedStatBox(
+            label = stringResource(R.string.network_download),
+            value = current.downloadMBps?.let { formatMBps(it) }
+                ?: current.currentSpeedMBps?.takeIf { current.phase == SpeedTestPhase.DOWNLOAD }
+                    ?.let { formatMBps(it) }
+                ?: "—",
+            modifier = Modifier.weight(1f),
+        )
+    }
+    OutlinedButton(
+        onClick = onCancel,
+        modifier = Modifier.fillMaxWidth(),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = ButtonDefaults.outlinedButtonColors(
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
+    ) {
+        Text(stringResource(R.string.network_speed_cancel))
+    }
+}
+
+@Composable
+private fun SpeedTestCompletedContent(result: SpeedTestResult, onRetry: () -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        SpeedStatBox(
+            label = stringResource(R.string.network_speed_ping),
+            value = "${result.pingMs} ms",
+            modifier = Modifier.weight(1f),
+        )
+        SpeedStatBox(
+            label = stringResource(R.string.network_speed_jitter),
+            value = "${result.jitterMs} ms",
+            modifier = Modifier.weight(1f),
+        )
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        SpeedStatBox(
+            label = stringResource(R.string.network_download),
+            value = formatMBps(result.downloadMBps),
+            subValue = formatMbps(result.downloadMBps),
+            modifier = Modifier.weight(1f),
+        )
+        SpeedStatBox(
+            label = stringResource(R.string.network_upload),
+            value = formatMBps(result.uploadMBps),
+            subValue = formatMbps(result.uploadMBps),
+            modifier = Modifier.weight(1f),
+        )
+    }
+    SpeedTestButton(
+        text = stringResource(R.string.network_speed_retry),
+        onClick = onRetry,
+    )
+}
+
+@Composable
+private fun SpeedTestFailedContent(failed: SpeedTestState.Failed, onRetry: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f))
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.error),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(20.dp),
+            )
+            Text(
+                text = stringResource(R.string.network_speed_failed),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        Text(
+            text = stringResource(
+                if (failed.reason == SpeedTestFailureReason.AIRPLANE_MODE) {
+                    R.string.network_speed_failed_airplane
+                } else {
+                    R.string.network_speed_failed_hint
+                },
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onErrorContainer,
+        )
+        if (failed.message.isNotEmpty()) {
+            Text(
+                text = failed.message,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.75f),
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+    SpeedTestButton(
+        text = stringResource(R.string.network_speed_retry),
+        onClick = onRetry,
+    )
 }
 
 @Composable
