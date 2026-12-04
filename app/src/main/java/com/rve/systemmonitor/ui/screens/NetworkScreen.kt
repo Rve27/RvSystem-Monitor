@@ -592,9 +592,9 @@ private fun SpeedTestRunningContent(current: SpeedTestState.Running, onCancel: (
     OutlinedButton(
         onClick = onCancel,
         modifier = Modifier.fillMaxWidth(),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
         colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            contentColor = MaterialTheme.colorScheme.error,
         ),
     ) {
         Text(stringResource(R.string.network_speed_cancel))
