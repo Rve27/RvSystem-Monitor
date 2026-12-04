@@ -1,14 +1,10 @@
 package com.rve.systemmonitor.ui.navigation
 
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.animation.unveilIn
 import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.EntryProviderScope
@@ -16,7 +12,6 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import androidx.navigationevent.NavigationEvent
 import com.rve.systemmonitor.RvSystemMonitorApp
 import com.rve.systemmonitor.ui.screens.AboutScreen
 import com.rve.systemmonitor.ui.screens.AppSettingsScreen
@@ -28,8 +23,6 @@ import com.rve.systemmonitor.ui.screens.OverlaySettingsScreen
 import com.rve.systemmonitor.ui.screens.RustLibraryScreen
 import com.rve.systemmonitor.ui.screens.SettingsScreen
 import com.rve.systemmonitor.ui.screens.SetupScreen
-
-const val PIVOT_FRACTION_OFFSET = .2f
 
 @Composable
 fun AppNavigation(isSetupCompleted: Boolean) {
@@ -43,24 +36,20 @@ fun AppNavigation(isSetupCompleted: Boolean) {
         settingsSection(navigator)
     }
 
+    val depthLayerDecorator = remember { depthLayerNavEntryDecorator() }
+
     NavDisplay(
         backStack = navigator.backStack,
         onBack = navigator::goBack,
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
+            depthLayerDecorator,
         ),
         entryProvider = entryProvider,
-        predictivePopTransitionSpec = {
-            unveilIn() togetherWith scaleOut(
-                targetScale = .8f,
-                transformOrigin = when (it) {
-                    NavigationEvent.EDGE_LEFT -> TransformOrigin(1 - PIVOT_FRACTION_OFFSET, .5f)
-                    NavigationEvent.EDGE_RIGHT -> TransformOrigin(PIVOT_FRACTION_OFFSET, .5f)
-                    else -> TransformOrigin.Center
-                },
-            )
-        },
+        transitionSpec = NavTransitions.enterTransition(),
+        popTransitionSpec = NavTransitions.popTransition(),
+        predictivePopTransitionSpec = NavTransitions.predictivePopTransition(),
         modifier = Modifier.background(MaterialTheme.colorScheme.background),
     )
 }
