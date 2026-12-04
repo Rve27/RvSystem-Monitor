@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -769,7 +768,6 @@ private fun ExpandableLimitsSection(title: String, expanded: Boolean, onToggle: 
             modifier = Modifier
                 .fillMaxWidth()
                 .hapticClickable(onClick = onToggle, ripple = false)
-                .heightIn(min = 48.dp)
                 .padding(bottom = bottomPadding.coerceAtLeast(0.dp)),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
