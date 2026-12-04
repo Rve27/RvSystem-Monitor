@@ -21,3 +21,7 @@ fun formatBytes(bytes: Long): String {
         else -> "$bytes B"
     }
 }
+
+fun formatMBps(mbPerSec: Double): String = "${String.format(Locale.getDefault(), "%.1f", mbPerSec)} MB/s"
+
+fun formatMbps(mbPerSec: Double): String = "${String.format(Locale.getDefault(), "%.1f", mbPerSec * 8.0)} Mbps"

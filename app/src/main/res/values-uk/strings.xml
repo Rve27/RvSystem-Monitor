@@ -169,6 +169,17 @@
     <string name="network_iface_mobile">Мобільні дані</string>
     <string name="network_iface_bluetooth">Bluetooth</string>
     <string name="network_iface_ethernet">Ethernet</string>
+    <string name="network_speed_test_title">Тест швидкості інтернету</string>
+    <string name="network_speed_test_desc">Вимірювання затримки, швидкості завантаження та віддачі через сервери Cloudflare</string>
+    <string name="network_speed_start">Почати тест</string>
+    <string name="network_speed_cancel">Скасувати</string>
+    <string name="network_speed_retry">Повторити тест</string>
+    <string name="network_speed_failed">Тест не вдався</string>
+    <string name="network_speed_failed_hint">Перевірте підключення до інтернету та спробуйте ще раз.</string>
+    <string name="network_speed_failed_airplane">Увімкнено режим польоту. Вимкніть його та спробуйте ще раз.</string>
+    <string name="network_speed_phase_ping">Вимірюємо затримку…</string>
+    <string name="network_speed_ping">Пінг</string>
+    <string name="network_speed_jitter">Джиттер</string>
 
     <!-- Battery Screen -->
     <string name="battery_charging_speed">Швидкість заряджання</string>

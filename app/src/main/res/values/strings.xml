@@ -171,6 +171,17 @@
     <string name="network_iface_mobile">Mobile data</string>
     <string name="network_iface_bluetooth">Bluetooth</string>
     <string name="network_iface_ethernet">Ethernet</string>
+    <string name="network_speed_test_title">Internet Speed Test</string>
+    <string name="network_speed_test_desc">Measure latency, download and upload speed via Cloudflare servers</string>
+    <string name="network_speed_start">Start test</string>
+    <string name="network_speed_cancel">Cancel</string>
+    <string name="network_speed_retry">Test again</string>
+    <string name="network_speed_failed">Test failed</string>
+    <string name="network_speed_failed_hint">Check your internet connection and try again.</string>
+    <string name="network_speed_failed_airplane">Airplane mode is on. Turn it off and try again.</string>
+    <string name="network_speed_phase_ping">Measuring latency…</string>
+    <string name="network_speed_ping">Ping</string>
+    <string name="network_speed_jitter">Jitter</string>
 
 
     <!-- Battery Screen -->
