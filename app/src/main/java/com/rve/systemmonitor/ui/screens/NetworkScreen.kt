@@ -531,11 +531,15 @@ private fun SpeedTestRunningContent(current: SpeedTestState.Running, onCancel: (
                 color = MaterialTheme.colorScheme.primary,
             )
         } else {
-            val speed = current.currentSpeedMBps ?: 0.0
+            val animatedSpeed by animateFloatAsState(
+                targetValue = (current.currentSpeedMBps ?: 0.0).toFloat(),
+                animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                label = "SpeedTestSpeed",
+            )
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
-                        text = String.format(Locale.getDefault(), "%.1f", speed),
+                        text = String.format(Locale.getDefault(), "%.1f", animatedSpeed),
                         style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
                         fontWeight = FontWeight.Bold,
                     )
@@ -547,7 +551,7 @@ private fun SpeedTestRunningContent(current: SpeedTestState.Running, onCancel: (
                     )
                 }
                 Text(
-                    text = formatMbps(speed),
+                    text = formatMbps(animatedSpeed.toDouble()),
                     style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
