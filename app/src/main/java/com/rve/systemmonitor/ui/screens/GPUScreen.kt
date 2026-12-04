@@ -1,17 +1,28 @@
 package com.rve.systemmonitor.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -24,8 +35,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -37,6 +51,7 @@ import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
 import com.rve.systemmonitor.ui.components.card.OverviewCard
 import com.rve.systemmonitor.ui.components.card.StandardCard
 import com.rve.systemmonitor.ui.components.chip.BadgeChip
+import com.rve.systemmonitor.ui.components.haptic.hapticClickable
 import com.rve.systemmonitor.ui.components.item.InfoItem
 import com.rve.systemmonitor.ui.components.layout.ScreenLazyColumn
 import com.rve.systemmonitor.ui.components.row.TwoColumnInfoRow
@@ -74,6 +89,8 @@ private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit) {
     var showVulkanExtensions by remember { mutableStateOf(false) }
     var showVulkanInstanceExtensions by remember { mutableStateOf(false) }
     var showOpenGlExtensions by remember { mutableStateOf(false) }
+    var showOpenGlLimits by remember { mutableStateOf(false) }
+    var showVulkanLimits by remember { mutableStateOf(false) }
 
     ScreenLazyColumn {
         item {
@@ -171,15 +188,11 @@ private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit) {
         }
 
         item {
-            StandardCard {
-                Text(
-                    text = "OpenGL ES Limits",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 16.dp),
-                )
-
+            ExpandableLimitsSection(
+                title = stringResource(R.string.gpu_opengl_limits),
+                expanded = showOpenGlLimits,
+                onToggle = { showOpenGlLimits = !showOpenGlLimits },
+            ) {
                 TwoColumnInfoRow(modifier = Modifier.padding(bottom = 16.dp)) {
                     InfoItem(
                         label = stringResource(R.string.gpu_label_max_texture_size),
@@ -527,15 +540,11 @@ private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit) {
         }
 
         item {
-            StandardCard {
-                Text(
-                    text = "Vulkan Limits",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 16.dp),
-                )
-
+            ExpandableLimitsSection(
+                title = stringResource(R.string.gpu_vulkan_limits),
+                expanded = showVulkanLimits,
+                onToggle = { showVulkanLimits = !showVulkanLimits },
+            ) {
                 TwoColumnInfoRow(modifier = Modifier.padding(bottom = 16.dp)) {
                     InfoItem(
                         label = "Max 1D Image",
@@ -743,6 +752,59 @@ private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit) {
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExpandableLimitsSection(title: String, expanded: Boolean, onToggle: () -> Unit, content: @Composable () -> Unit) {
+    StandardCard {
+        val bottomPadding by animateDpAsState(
+            targetValue = if (expanded) 16.dp else 0.dp,
+            animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
+            label = "Section Header Bottom Padding",
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .hapticClickable(onClick = onToggle, ripple = false)
+                .heightIn(min = 48.dp)
+                .padding(bottom = bottomPadding.coerceAtLeast(0.dp)),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            val rotation by animateFloatAsState(
+                targetValue = if (expanded) -90f else 90f,
+                animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                label = "Section Chevron Rotation",
+            )
+            Icon(
+                painter = painterResource(R.drawable.arrow_forward_ios_new),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .size(20.dp)
+                    .graphicsLayer { rotationZ = rotation },
+            )
+        }
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically(
+                animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
+            ) + fadeIn(animationSpec = MaterialTheme.motionScheme.slowEffectsSpec()),
+            exit = shrinkVertically(
+                animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
+            ) + fadeOut(animationSpec = MaterialTheme.motionScheme.slowEffectsSpec()),
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                content()
             }
         }
     }
