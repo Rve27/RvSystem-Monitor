@@ -36,12 +36,15 @@ fun AppNavigation(isSetupCompleted: Boolean) {
         settingsSection(navigator)
     }
 
+    val depthLayerDecorator = remember { depthLayerNavEntryDecorator() }
+
     NavDisplay(
         backStack = navigator.backStack,
         onBack = navigator::goBack,
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
+            depthLayerDecorator,
         ),
         entryProvider = entryProvider,
         transitionSpec = NavTransitions.enterTransition(),
