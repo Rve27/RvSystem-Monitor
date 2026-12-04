@@ -3,6 +3,9 @@ package com.rve.systemmonitor.ui.navigation
 import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -10,8 +13,14 @@ import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDe
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.scene.NavigationBackHandler
+import androidx.navigation3.scene.SinglePaneSceneStrategy
+import androidx.navigation3.scene.rememberNavigationEventState
+import androidx.navigation3.scene.rememberSceneState
 import androidx.navigation3.ui.NavDisplay
+import androidx.navigationevent.NavigationEventTransitionState.InProgress
 import com.rve.systemmonitor.RvSystemMonitorApp
 import com.rve.systemmonitor.ui.screens.AboutScreen
 import com.rve.systemmonitor.ui.screens.AppSettingsScreen
@@ -36,17 +45,41 @@ fun AppNavigation(isSetupCompleted: Boolean) {
         settingsSection(navigator)
     }
 
-    val depthLayerDecorator = remember { depthLayerNavEntryDecorator() }
+    val isPopState = remember { mutableStateOf(false) }
+    val depthLayerDecorator = remember { depthLayerNavEntryDecorator(isPop = { isPopState.value }) }
+
+    val entries =
+        rememberDecoratedNavEntries(
+            backStack = navigator.backStack,
+            entryDecorators =
+                listOf(
+                    rememberSaveableStateHolderNavEntryDecorator(),
+                    rememberViewModelStoreNavEntryDecorator(),
+                    depthLayerDecorator,
+                ),
+            entryProvider = entryProvider,
+        )
+
+    val sceneState =
+        rememberSceneState(
+            entries = entries,
+            sceneStrategies = listOf(SinglePaneSceneStrategy()),
+            onBack = navigator::goBack,
+        )
+    val navigationEventState = rememberNavigationEventState(sceneState)
+    NavigationBackHandler(sceneState, navigationEventState, onBackCompleted = navigator::goBack)
+
+    // Direction of the active transition: a pop when the back stack shrank or a predictive back
+    // gesture is in progress. The depth decorator latches it per transition segment.
+    val previousSize = remember { mutableIntStateOf(navigator.backStack.size) }
+    isPopState.value =
+        navigationEventState.transitionState is InProgress ||
+            navigator.backStack.size < previousSize.intValue
+    SideEffect { previousSize.intValue = navigator.backStack.size }
 
     NavDisplay(
-        backStack = navigator.backStack,
-        onBack = navigator::goBack,
-        entryDecorators = listOf(
-            rememberSaveableStateHolderNavEntryDecorator(),
-            rememberViewModelStoreNavEntryDecorator(),
-            depthLayerDecorator,
-        ),
-        entryProvider = entryProvider,
+        sceneState = sceneState,
+        navigationEventState = navigationEventState,
         transitionSpec = NavTransitions.enterTransition(),
         popTransitionSpec = NavTransitions.popTransition(),
         predictivePopTransitionSpec = NavTransitions.predictivePopTransition(),

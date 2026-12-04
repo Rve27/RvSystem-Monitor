@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
@@ -38,34 +39,49 @@ fun depthRootMetadata(): Map<String, Any> = mapOf(DEPTH_ROOT_METADATA_KEY to tru
  * The animation is driven by the [EnterExitState] of the [LocalNavAnimatedContentScope]
  * transition. `NavDisplay` seeks that transition with the gesture progress via
  * `SeekableTransitionState`, so the depth layer follows the finger and resets on cancel, exactly
- * like 0.9. The state gate (`PostExit`/`PreEnter`) and the dim/blur/corner values are lifted
- * verbatim from the old `ScreenWrapper`.
+ * like 0.9. The dim/blur/corner values are lifted verbatim from the old `ScreenWrapper`.
+ *
+ * The depth layer only ever applies to the screen behind the top one: on a push that is the
+ * screen being covered (`PostExit`), on a pop or predictive-back gesture it is the screen being
+ * revealed (`PreEnter`). The top screen itself stays sharp in both directions. [isPop] reports
+ * the transition direction (including an in-progress predictive back) and is latched per
+ * transition segment, so a cancelled gesture cannot flip the gate mid-animation.
+ *
+ * The card treatment (rounded corners + dim) still applies to both screens in transition, so the
+ * dragged top screen keeps the 0.9 rounded-card look during predictive back; only the blur is
+ * reserved for the screen behind the top one.
  *
  * Root screens ([Route.Main], [Route.Setup]) are exempt so top-level tab switches keep the flat
  * cross-fade and skip the offscreen layer, matching 0.9's `shouldRunDepthEffects` gate. Since
  * `NavEntry.key` is not public, the entry providers mark root entries via [DEPTH_ROOT_METADATA_KEY]
  * in the entry metadata instead.
  */
-fun depthLayerNavEntryDecorator(): NavEntryDecorator<NavKey> = NavEntryDecorator { entry ->
+fun depthLayerNavEntryDecorator(isPop: () -> Boolean): NavEntryDecorator<NavKey> = NavEntryDecorator { entry ->
     val blurEnabled = LocalBlurEffectEnabled.current
     val scope = LocalNavAnimatedContentScope.current
     val transition = scope.transition
 
+    val isPopLatched = remember(transition.segment) { isPop() }
+
     val isRoot = entry.metadata[DEPTH_ROOT_METADATA_KEY] == true
-    val isDepthState: (EnterExitState) -> Boolean = { state ->
+    val isCardState: (EnterExitState) -> Boolean = { state ->
         !isRoot && (state == EnterExitState.PostExit || state == EnterExitState.PreEnter)
+    }
+    val isBlurState: (EnterExitState) -> Boolean = { state ->
+        isCardState(state) &&
+            (if (isPopLatched) state == EnterExitState.PreEnter else state == EnterExitState.PostExit)
     }
 
     val cornerRadius by transition.animateFloat(
         transitionSpec = { MotionTokens.depthCornerSpec() },
         label = "depthCornerRadius",
-    ) { state -> if (isDepthState(state)) MotionTokens.DEPTH_CORNER_RADIUS.value else 0f }
+    ) { state -> if (isCardState(state)) MotionTokens.DEPTH_CORNER_RADIUS.value else 0f }
 
     val dimAlpha by transition.animateFloat(
         transitionSpec = { MotionTokens.depthSpec() },
         label = "depthDimAlpha",
     ) { state ->
-        if (isDepthState(state)) {
+        if (isCardState(state)) {
             if (blurEnabled) MotionTokens.DEPTH_DIM_ALPHA else MotionTokens.DEPTH_DIM_ALPHA_NO_BLUR
         } else {
             0f
@@ -75,7 +91,7 @@ fun depthLayerNavEntryDecorator(): NavEntryDecorator<NavKey> = NavEntryDecorator
     val blurRadius by transition.animateDp(
         transitionSpec = { MotionTokens.depthSpec() },
         label = "depthBlurRadius",
-    ) { state -> if (isDepthState(state) && blurEnabled) MotionTokens.DEPTH_BLUR_RADIUS else 0.dp }
+    ) { state -> if (isBlurState(state) && blurEnabled) MotionTokens.DEPTH_BLUR_RADIUS else 0.dp }
 
     // Keep the compositing strategy stable across the whole lifecycle; flipping it mid-transition
     // causes the one-frame flash that 0.9 had explicitly fixed.
