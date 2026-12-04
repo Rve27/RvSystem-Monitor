@@ -77,7 +77,7 @@ fun depthLayerNavEntryDecorator(): NavEntryDecorator<NavKey> = NavEntryDecorator
             .graphicsLayer {
                 compositingStrategy = CompositingStrategy.Offscreen
                 if (cornerRadius > 0.5f) {
-                    shape = RoundedCornerShape(cornerRadius)
+                    shape = RoundedCornerShape(cornerRadius.dp)
                     clip = true
                 } else {
                     clip = false
