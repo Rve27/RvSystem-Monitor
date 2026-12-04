@@ -55,7 +55,7 @@ fun AppNavigation(isSetupCompleted: Boolean) {
 }
 
 private fun EntryProviderScope<NavKey>.mainSection(navigator: Navigator) {
-    entry<Route.Setup> { setup ->
+    entry<Route.Setup>(metadata = depthRootMetadata()) { setup ->
         SetupScreen(
             onSetupCompleted = dropUnlessResumed {
                 navigator.completeSetup(isTestFlow = setup.isTestFlow)
@@ -63,7 +63,7 @@ private fun EntryProviderScope<NavKey>.mainSection(navigator: Navigator) {
         )
     }
 
-    entry<Route.Main> {
+    entry<Route.Main>(metadata = depthRootMetadata()) {
         RvSystemMonitorApp(
             onNavigateToSettings = dropUnlessResumed { navigator.navigate(Route.Settings) },
             onNavigateToGPU = dropUnlessResumed { navigator.navigate(Route.GPU) },

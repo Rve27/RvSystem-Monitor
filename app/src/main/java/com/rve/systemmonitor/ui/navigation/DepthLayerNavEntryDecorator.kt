@@ -21,6 +21,12 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import com.rve.systemmonitor.ui.theme.LocalBlurEffectEnabled
 
+/** Entry metadata key that marks root entries ([Route.Main], [Route.Setup]) exempt from the depth layer. */
+internal const val DEPTH_ROOT_METADATA_KEY = "depthRoot"
+
+/** Metadata for entry providers that marks an entry as a root screen. */
+fun depthRootMetadata(): Map<String, Any> = mapOf(DEPTH_ROOT_METADATA_KEY to true)
+
 /**
  * Restores the 0.9-beta predictive-back depth layer on Navigation 3.
  *
@@ -36,14 +42,16 @@ import com.rve.systemmonitor.ui.theme.LocalBlurEffectEnabled
  * verbatim from the old `ScreenWrapper`.
  *
  * Root screens ([Route.Main], [Route.Setup]) are exempt so top-level tab switches keep the flat
- * cross-fade and skip the offscreen layer, matching 0.9's `shouldRunDepthEffects` gate.
+ * cross-fade and skip the offscreen layer, matching 0.9's `shouldRunDepthEffects` gate. Since
+ * `NavEntry.key` is not public, the entry providers mark root entries via [DEPTH_ROOT_METADATA_KEY]
+ * in the entry metadata instead.
  */
 fun depthLayerNavEntryDecorator(): NavEntryDecorator<NavKey> = NavEntryDecorator { entry ->
     val blurEnabled = LocalBlurEffectEnabled.current
     val scope = LocalNavAnimatedContentScope.current
     val transition = scope.transition
 
-    val isRoot = entry.key is Route.Main || entry.key is Route.Setup
+    val isRoot = entry.metadata[DEPTH_ROOT_METADATA_KEY] == true
     val isDepthState: (EnterExitState) -> Boolean = { state ->
         !isRoot && (state == EnterExitState.PostExit || state == EnterExitState.PreEnter)
     }
