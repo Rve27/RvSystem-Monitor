@@ -39,11 +39,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import top.ltfan.m3x.backdrop.BackdropBlur
+import top.ltfan.m3x.backdrop.BackdropFill
+import top.ltfan.m3x.backdrop.BackdropLens
 import top.ltfan.m3x.backdrop.BackdropLayerHandle
+import top.ltfan.m3x.backdrop.BackdropStyle
 import top.ltfan.m3x.backdrop.drawBackdrop
-import top.ltfan.m3x.backdrop.effects.blur
-import top.ltfan.m3x.backdrop.effects.lens
-import top.ltfan.m3x.backdrop.effects.vibrancy
+import top.ltfan.m3x.backdrop.highlight.Highlight
+import top.ltfan.m3x.backdrop.styledSurface
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.ui.components.haptic.hapticClickable
 import com.rve.systemmonitor.ui.theme.LocalNavBarBlurEffectEnabled
@@ -58,6 +61,21 @@ object BottomNavBar {
     fun BottomNavigationBar(pagerState: PagerState, coroutineScope: CoroutineScope, backdrop: BackdropLayerHandle, modifier: Modifier = Modifier) {
         val solidBackgroundColor = MaterialTheme.colorScheme.surfaceContainer
         val backgroundColor = Color.Transparent
+        val glassStyle = remember(backgroundColor) {
+            BackdropStyle {
+                blur = { BackdropBlur.Uniform(4.dp) }
+                vibrancy = { 1.5f }
+                lens = {
+                    BackdropLens(
+                        refractionHeight = 16.dp,
+                        refractionAmount = 32.dp,
+                        chromaticAberration = true,
+                    )
+                }
+                fill = { BackdropFill(backgroundColor) }
+                highlight = { Highlight.Default }
+            }
+        }
         val navBarBlurEffectEnabled = LocalNavBarBlurEffectEnabled.current
         val indicatorColor = if (navBarBlurEffectEnabled) {
             if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
@@ -133,14 +151,7 @@ object BottomNavBar {
                         Modifier.drawBackdrop(
                             backdrop = backdrop.backdrop,
                             shape = { barShape },
-                            render = {
-                                effects {
-                                    vibrancy()
-                                    blur(4f.dp.toPx())
-                                    lens(16f.dp.toPx(), 32f.dp.toPx(), chromaticAberration = true)
-                                }
-                                fill(backgroundColor)
-                            },
+                            render = { styledSurface(glassStyle) },
                         )
                     } else {
                         Modifier.background(solidBackgroundColor)
