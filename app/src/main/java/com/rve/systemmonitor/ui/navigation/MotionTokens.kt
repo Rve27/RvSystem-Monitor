@@ -24,8 +24,8 @@ object MotionTokens {
 
     /** Shared-axis durations (ms). */
     const val DURATION_EMPHASIZED: Int = 350
-    const val DURATION_SCREEN: Int = 450
-    const val DURATION_DEPTH: Int = 350
+    const val DURATION_SCREEN: Int = 300
+    const val DURATION_DEPTH: Int = 250
 
     /** Material 3 emphasized easing: cubic-bezier(0.2, 0, 0, 1). */
     val EmphasizedEasing: Easing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f)

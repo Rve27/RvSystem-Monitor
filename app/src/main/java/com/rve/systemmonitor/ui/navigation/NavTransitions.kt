@@ -80,6 +80,9 @@ object NavTransitions {
      * including the `@NavigationEvent.SwipeEdge Int` parameter.
      */
     fun <T : Any> predictivePopTransition(): AnimatedContentTransitionScope<Scene<T>>.(Int) -> ContentTransform = { swipeEdge ->
+        // +1: exits right, previous screen enters from the left (left-edge gesture); mirrored
+        // for a right-edge gesture. EDGE_NONE falls back to the left-edge layout.
+        val direction = if (swipeEdge == NavigationEvent.EDGE_RIGHT) -1 else 1
         val pivot = when (swipeEdge) {
             NavigationEvent.EDGE_LEFT ->
                 TransformOrigin(1f - MotionTokens.PIVOT_FRACTION_OFFSET, 0.5f)
@@ -91,7 +94,7 @@ object NavTransitions {
         }
         slideInHorizontally(
             animationSpec = MotionTokens.predictiveBackSpec(),
-            initialOffsetX = { -(it * MotionTokens.PARALLAX_POP_ENTER).toInt() },
+            initialOffsetX = { -(direction * it * MotionTokens.PARALLAX_POP_ENTER).toInt() },
         ) + scaleIn(
             animationSpec = MotionTokens.predictiveBackSpec(),
             initialScale = MotionTokens.SCALE_POP_ENTER,
@@ -99,7 +102,7 @@ object NavTransitions {
             animationSpec = MotionTokens.predictiveBackSpec(),
         ) togetherWith slideOutHorizontally(
             animationSpec = MotionTokens.predictiveBackSpec(),
-            targetOffsetX = { (it * MotionTokens.PARALLAX_POP_EXIT).toInt() },
+            targetOffsetX = { (direction * it * MotionTokens.PARALLAX_POP_EXIT).toInt() },
         ) + scaleOut(
             animationSpec = MotionTokens.predictiveBackSpec(),
             targetScale = MotionTokens.SCALE_PREDICTIVE_EXIT,
