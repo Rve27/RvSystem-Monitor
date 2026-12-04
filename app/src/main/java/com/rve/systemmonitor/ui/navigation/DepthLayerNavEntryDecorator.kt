@@ -51,72 +51,110 @@ fun depthRootMetadata(): Map<String, Any> = mapOf(DEPTH_ROOT_METADATA_KEY to tru
  * dragged top screen keeps the 0.9 rounded-card look during predictive back; only the blur is
  * reserved for the screen behind the top one.
  *
+ * During a predictive-back gesture the dim and blur swap their specs for
+ * [MotionTokens.predictiveBackSpec], which maps the gesture progress 1:1 onto the value, so they
+ * follow the finger exactly. The card corners instead jump to their full radius as soon as the
+ * gesture starts and keep growing past it as the swipe travels, so the dragged screen is rounded
+ * from the first pixel and its corners round further the deeper the swipe goes. Regular push/pop
+ * transitions keep the 0.9 depth easings. [isGestureBack] reports an in-progress predictive back
+ * and is latched per transition segment like [isPop], so the spec choice and the corner override
+ * cannot flip mid-gesture.
+ *
  * Root screens ([Route.Main], [Route.Setup]) are exempt so top-level tab switches keep the flat
  * cross-fade and skip the offscreen layer, matching 0.9's `shouldRunDepthEffects` gate. Since
  * `NavEntry.key` is not public, the entry providers mark root entries via [DEPTH_ROOT_METADATA_KEY]
  * in the entry metadata instead.
  */
-fun depthLayerNavEntryDecorator(isPop: () -> Boolean): NavEntryDecorator<NavKey> = NavEntryDecorator { entry ->
-    val blurEnabled = LocalBlurEffectEnabled.current
-    val scope = LocalNavAnimatedContentScope.current
-    val transition = scope.transition
+fun depthLayerNavEntryDecorator(isPop: () -> Boolean, isGestureBack: () -> Boolean): NavEntryDecorator<NavKey> =
+    NavEntryDecorator { entry ->
+        val blurEnabled = LocalBlurEffectEnabled.current
+        val scope = LocalNavAnimatedContentScope.current
+        val transition = scope.transition
 
-    val isPopLatched = remember(transition.segment) { isPop() }
+        val (isPopLatched, isGestureLatched) = remember(transition.segment) { isPop() to isGestureBack() }
 
-    val isRoot = entry.metadata[DEPTH_ROOT_METADATA_KEY] == true
-    val isCardState: (EnterExitState) -> Boolean = { state ->
-        !isRoot && (state == EnterExitState.PostExit || state == EnterExitState.PreEnter)
-    }
-    val isBlurState: (EnterExitState) -> Boolean = { state ->
-        isCardState(state) &&
-            (if (isPopLatched) state == EnterExitState.PreEnter else state == EnterExitState.PostExit)
-    }
-
-    val cornerRadius by transition.animateFloat(
-        transitionSpec = { MotionTokens.depthCornerSpec() },
-        label = "depthCornerRadius",
-    ) { state -> if (isCardState(state)) MotionTokens.DEPTH_CORNER_RADIUS.value else 0f }
-
-    val dimAlpha by transition.animateFloat(
-        transitionSpec = { MotionTokens.depthSpec() },
-        label = "depthDimAlpha",
-    ) { state ->
-        if (isCardState(state)) {
-            if (blurEnabled) MotionTokens.DEPTH_DIM_ALPHA else MotionTokens.DEPTH_DIM_ALPHA_NO_BLUR
-        } else {
-            0f
+        val isRoot = entry.metadata[DEPTH_ROOT_METADATA_KEY] == true
+        val isCardState: (EnterExitState) -> Boolean = { state ->
+            !isRoot && (state == EnterExitState.PostExit || state == EnterExitState.PreEnter)
         }
-    }
+        val isBlurState: (EnterExitState) -> Boolean = { state ->
+            isCardState(state) &&
+                (if (isPopLatched) state == EnterExitState.PreEnter else state == EnterExitState.PostExit)
+        }
 
-    val blurRadius by transition.animateDp(
-        transitionSpec = { MotionTokens.depthSpec() },
-        label = "depthBlurRadius",
-    ) { state -> if (isBlurState(state) && blurEnabled) MotionTokens.DEPTH_BLUR_RADIUS else 0.dp }
+        val cornerRadius by transition.animateFloat(
+            transitionSpec = { MotionTokens.depthCornerSpec() },
+            label = "depthCornerRadius",
+        ) { state -> if (isCardState(state)) MotionTokens.DEPTH_CORNER_RADIUS.value else 0f }
 
-    // Keep the compositing strategy stable across the whole lifecycle; flipping it mid-transition
-    // causes the one-frame flash that 0.9 had explicitly fixed.
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .graphicsLayer {
-                compositingStrategy = CompositingStrategy.Offscreen
-                if (cornerRadius > 0.5f) {
-                    shape = RoundedCornerShape(cornerRadius.dp)
-                    clip = true
-                } else {
-                    clip = false
-                }
+        val dimAlpha by transition.animateFloat(
+            transitionSpec = {
+                if (isGestureLatched) MotionTokens.predictiveBackSpec() else MotionTokens.depthSpec()
+            },
+            label = "depthDimAlpha",
+        ) { state ->
+            if (isCardState(state)) {
+                if (blurEnabled) MotionTokens.DEPTH_DIM_ALPHA else MotionTokens.DEPTH_DIM_ALPHA_NO_BLUR
+            } else {
+                0f
             }
-            .blur(radius = blurRadius)
-            .background(MaterialTheme.colorScheme.background),
-    ) {
-        entry.Content()
+        }
 
+        val blurRadius by transition.animateDp(
+            transitionSpec = {
+                if (isGestureLatched) MotionTokens.predictiveBackSpec() else MotionTokens.depthSpec()
+            },
+            label = "depthBlurRadius",
+        ) { state -> if (isBlurState(state) && blurEnabled) MotionTokens.DEPTH_BLUR_RADIUS else 0.dp }
+
+        // Raw fraction of the current transition segment, 1:1 with the gesture. It only feeds
+        // the corner override below, which ignores it outside gesture-driven segments.
+        val gestureProgress by transition.animateFloat(
+            transitionSpec = { MotionTokens.predictiveBackSpec() },
+            label = "depthGestureProgress",
+        ) { state -> if (state == EnterExitState.PostExit) 1f else 0f }
+
+        // During a predictive back the card corners jump to their full radius as soon as the
+        // gesture starts and grow past it the further the swipe travels — no cap. Regular
+        // push/pop transitions keep the animated cornerRadius ramp above.
+        val effectiveCornerRadius =
+            when {
+                isGestureLatched &&
+                    transition.targetState == EnterExitState.PostExit &&
+                    isCardState(transition.targetState) ->
+                    MotionTokens.DEPTH_CORNER_RADIUS.value * (1f + MotionTokens.DEPTH_CORNER_GROWTH * gestureProgress)
+
+                isGestureLatched &&
+                    (isCardState(transition.targetState) || isCardState(transition.currentState)) ->
+                    MotionTokens.DEPTH_CORNER_RADIUS.value
+
+                else -> cornerRadius
+            }
+
+        // Keep the compositing strategy stable across the whole lifecycle; flipping it mid-transition
+        // causes the one-frame flash that 0.9 had explicitly fixed.
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .graphicsLayer { alpha = dimAlpha }
-                .background(Color.Black),
-        )
+                .graphicsLayer {
+                    compositingStrategy = CompositingStrategy.Offscreen
+                    if (effectiveCornerRadius > 0.5f) {
+                        shape = RoundedCornerShape(effectiveCornerRadius.dp)
+                        clip = true
+                    } else {
+                        clip = false
+                    }
+                }
+                .blur(radius = blurRadius)
+                .background(MaterialTheme.colorScheme.background),
+        ) {
+            entry.Content()
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { alpha = dimAlpha }
+                    .background(Color.Black),
+            )
+        }
     }
-}

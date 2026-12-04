@@ -46,7 +46,14 @@ fun AppNavigation(isSetupCompleted: Boolean) {
     }
 
     val isPopState = remember { mutableStateOf(false) }
-    val depthLayerDecorator = remember { depthLayerNavEntryDecorator(isPop = { isPopState.value }) }
+    val isGestureBackState = remember { mutableStateOf(false) }
+    val depthLayerDecorator =
+        remember {
+            depthLayerNavEntryDecorator(
+                isPop = { isPopState.value },
+                isGestureBack = { isGestureBackState.value },
+            )
+        }
 
     val entries =
         rememberDecoratedNavEntries(
@@ -70,11 +77,11 @@ fun AppNavigation(isSetupCompleted: Boolean) {
     NavigationBackHandler(sceneState, navigationEventState, onBackCompleted = navigator::goBack)
 
     // Direction of the active transition: a pop when the back stack shrank or a predictive back
-    // gesture is in progress. The depth decorator latches it per transition segment.
+    // gesture is in progress. The depth decorator latches both flags per transition segment.
     val previousSize = remember { mutableIntStateOf(navigator.backStack.size) }
-    isPopState.value =
-        navigationEventState.transitionState is InProgress ||
-            navigator.backStack.size < previousSize.intValue
+    val gestureInProgress = navigationEventState.transitionState is InProgress
+    isPopState.value = gestureInProgress || navigator.backStack.size < previousSize.intValue
+    isGestureBackState.value = gestureInProgress
     SideEffect { previousSize.intValue = navigator.backStack.size }
 
     NavDisplay(

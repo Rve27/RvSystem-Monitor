@@ -3,6 +3,7 @@ package com.rve.systemmonitor.ui.navigation
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -42,10 +43,18 @@ object MotionTokens {
      */
     val GestureFollowEasing: Easing = Easing { f -> f * f * f }
 
+    /**
+     * Identity curve for gesture-driven animations: maps the predictive-back progress 1:1 onto
+     * the animated value, so dim/blur/scale/fade all follow the finger exactly instead of racing
+     * ahead of or lagging behind it. The card corners are exempt — they start at their full
+     * radius and grow past it with the swipe (see [depthLayerNavEntryDecorator]).
+     */
+    val PredictiveBackEasing: Easing = LinearEasing
+
     /** Depth-layer easing for dim/blur, restored from 0.9's ScreenWrapper. */
     val DepthEasing: Easing = CubicBezierEasing(0.5f, 0.0f, 0.8f, 0.2f)
 
-    /** Generic depth easing used for corner growth. */
+    /** Generic depth easing used for the corner ramp on regular push/pop transitions. */
     val DepthCornerEasing: Easing = FastOutSlowInEasing
 
     /** Scale tokens shared by push/pop/predictive transitions. */
@@ -69,22 +78,25 @@ object MotionTokens {
     const val DEPTH_DIM_ALPHA: Float = 0.4f
     const val DEPTH_DIM_ALPHA_NO_BLUR: Float = 0.75f
 
+    /**
+     * How much the card corner radius grows over a full predictive-back swipe, as a multiple of
+     * [DEPTH_CORNER_RADIUS]. The radius starts at the base value when the gesture begins and
+     * grows past it the further the finger travels — there is no cap.
+     */
+    const val DEPTH_CORNER_GROWTH: Float = 1f
+
     /** Finite tween helpers, re-used everywhere a spec is required. */
-    fun <T> emphasizedSpec() =
-        tween<T>(durationMillis = DURATION_EMPHASIZED, easing = EmphasizedEasing)
+    fun <T> emphasizedSpec() = tween<T>(durationMillis = DURATION_EMPHASIZED, easing = EmphasizedEasing)
 
-    fun <T> screenSpec() =
-        tween<T>(durationMillis = DURATION_SCREEN, easing = EmphasizedDecelerateEasing)
+    fun <T> screenSpec() = tween<T>(durationMillis = DURATION_SCREEN, easing = EmphasizedDecelerateEasing)
 
-    fun <T> screenAccelerateSpec() =
-        tween<T>(durationMillis = DURATION_SCREEN, easing = EmphasizedAccelerateEasing)
+    fun <T> screenAccelerateSpec() = tween<T>(durationMillis = DURATION_SCREEN, easing = EmphasizedAccelerateEasing)
 
-    fun <T> gestureFollowSpec() =
-        tween<T>(durationMillis = DURATION_SCREEN, easing = GestureFollowEasing)
+    fun <T> gestureFollowSpec() = tween<T>(durationMillis = DURATION_SCREEN, easing = GestureFollowEasing)
 
-    fun <T> depthSpec() =
-        tween<T>(durationMillis = DURATION_DEPTH, easing = DepthEasing)
+    fun <T> predictiveBackSpec() = tween<T>(durationMillis = DURATION_SCREEN, easing = PredictiveBackEasing)
 
-    fun <T> depthCornerSpec() =
-        tween<T>(durationMillis = DURATION_DEPTH, easing = DepthCornerEasing)
+    fun <T> depthSpec() = tween<T>(durationMillis = DURATION_DEPTH, easing = DepthEasing)
+
+    fun <T> depthCornerSpec() = tween<T>(durationMillis = DURATION_DEPTH, easing = DepthCornerEasing)
 }

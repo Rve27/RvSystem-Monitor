@@ -7,8 +7,10 @@ import org.junit.Test
 /**
  * Guards the invariants that make the restored transitions follow the predictive-back gesture:
  *
- * - the follow-the-finger curve must actually be non-linear (f³), otherwise the drag and the
- *   release move at the same rate, which is the flat behaviour users reported in 1.0,
+ * - the gesture-driven animations must map the progress 1:1 (linear), otherwise dim/blur
+ *   and the screen transform race ahead of or lag behind the finger,
+ * - the non-gesture pop slide-out curve must stay non-linear (f³), so the regular back-button
+ *   pop keeps the 0.9 slow-fast slide instead of moving at a constant rate,
  * - the shared parameters must stay in sync with the values the 0.9 transition layer used.
  *
  * Note: we deliberately do not assert on `TweenSpec.durationMillis` here — that property's
@@ -16,6 +18,14 @@ import org.junit.Test
  * by construction: every helper in [MotionTokens] delegates to `tween`.
  */
 class MotionTokensTest {
+
+    @Test
+    fun predictiveBackEasing_isLinear() {
+        val easing = MotionTokens.PredictiveBackEasing
+        assertEquals(0f, easing.transform(0f), 0.001f)
+        assertEquals(0.5f, easing.transform(0.5f), 0.001f)
+        assertEquals(1f, easing.transform(1f), 0.001f)
+    }
 
     @Test
     fun gestureFollowEasing_isNonLinear() {
@@ -43,5 +53,6 @@ class MotionTokensTest {
         assertEquals(0.8f, MotionTokens.SCALE_PREDICTIVE_EXIT)
         assertEquals(0.4f, MotionTokens.DEPTH_DIM_ALPHA)
         assertEquals(0.75f, MotionTokens.DEPTH_DIM_ALPHA_NO_BLUR)
+        assertEquals(1f, MotionTokens.DEPTH_CORNER_GROWTH)
     }
 }

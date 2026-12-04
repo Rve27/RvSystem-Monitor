@@ -26,8 +26,7 @@ import androidx.navigationevent.NavigationEvent
 object NavTransitions {
 
     /** Push: enter from the right with slight scale-up; fade catches up late. */
-    fun <T : Any> enterTransition():
-        AnimatedContentTransitionScope<Scene<T>>.() -> ContentTransform = {
+    fun <T : Any> enterTransition(): AnimatedContentTransitionScope<Scene<T>>.() -> ContentTransform = {
         slideInHorizontally(
             animationSpec = MotionTokens.screenSpec(),
             initialOffsetX = { (it * MotionTokens.PARALLAX_PUSH_ENTER).toInt() },
@@ -48,8 +47,7 @@ object NavTransitions {
     }
 
     /** Pop: incoming screen reappears from the left, outgoing slides right. */
-    fun <T : Any> popTransition():
-        AnimatedContentTransitionScope<Scene<T>>.() -> ContentTransform = {
+    fun <T : Any> popTransition(): AnimatedContentTransitionScope<Scene<T>>.() -> ContentTransform = {
         slideInHorizontally(
             animationSpec = MotionTokens.screenSpec(),
             initialOffsetX = { -(it * MotionTokens.PARALLAX_POP_ENTER).toInt() },
@@ -73,39 +71,41 @@ object NavTransitions {
     }
 
     /**
-     * Predictive pop: the leaving screen scales toward the gesture edge while the incoming
-     * screen is revealed. The `f³` easing on the exit slide keeps motion minimal early in the
-     * drag and completes it on release — the exact behaviour 0.9 tuned for.
+     * Predictive pop: every animation maps the gesture progress 1:1 via [MotionTokens.predictiveBackSpec],
+     * so the leaving screen, the revealed screen and the depth layer all follow the finger in
+     * lockstep instead of each animating at its own rate. The leaving screen scales toward the
+     * gesture edge while the incoming screen is revealed.
      *
      * The returned function matches `NavDisplay`'s `predictivePopTransitionSpec` signature,
      * including the `@NavigationEvent.SwipeEdge Int` parameter.
      */
-    fun <T : Any> predictivePopTransition():
-        AnimatedContentTransitionScope<Scene<T>>.(Int) -> ContentTransform = { swipeEdge ->
+    fun <T : Any> predictivePopTransition(): AnimatedContentTransitionScope<Scene<T>>.(Int) -> ContentTransform = { swipeEdge ->
         val pivot = when (swipeEdge) {
             NavigationEvent.EDGE_LEFT ->
                 TransformOrigin(1f - MotionTokens.PIVOT_FRACTION_OFFSET, 0.5f)
+
             NavigationEvent.EDGE_RIGHT ->
                 TransformOrigin(MotionTokens.PIVOT_FRACTION_OFFSET, 0.5f)
+
             else -> TransformOrigin.Center
         }
         slideInHorizontally(
-            animationSpec = MotionTokens.screenSpec(),
+            animationSpec = MotionTokens.predictiveBackSpec(),
             initialOffsetX = { -(it * MotionTokens.PARALLAX_POP_ENTER).toInt() },
         ) + scaleIn(
-            animationSpec = MotionTokens.screenSpec(),
+            animationSpec = MotionTokens.predictiveBackSpec(),
             initialScale = MotionTokens.SCALE_POP_ENTER,
         ) + fadeIn(
-            animationSpec = MotionTokens.screenSpec(),
+            animationSpec = MotionTokens.predictiveBackSpec(),
         ) togetherWith slideOutHorizontally(
-            animationSpec = MotionTokens.gestureFollowSpec(),
+            animationSpec = MotionTokens.predictiveBackSpec(),
             targetOffsetX = { (it * MotionTokens.PARALLAX_POP_EXIT).toInt() },
         ) + scaleOut(
-            animationSpec = MotionTokens.screenAccelerateSpec(),
+            animationSpec = MotionTokens.predictiveBackSpec(),
             targetScale = MotionTokens.SCALE_PREDICTIVE_EXIT,
             transformOrigin = pivot,
         ) + fadeOut(
-            animationSpec = MotionTokens.screenAccelerateSpec(),
+            animationSpec = MotionTokens.predictiveBackSpec(),
         )
     }
 }
