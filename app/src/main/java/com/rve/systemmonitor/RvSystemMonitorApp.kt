@@ -5,8 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -20,15 +22,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.kyant.backdrop.backdrops.layerBackdrop
-import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.rve.systemmonitor.ui.components.AppBars.SimpleTopAppBar
 import com.rve.systemmonitor.ui.navigation.BottomNavBar.BottomNavigationBar
 import com.rve.systemmonitor.ui.screens.BatteryScreen
 import com.rve.systemmonitor.ui.screens.CPUScreen
 import com.rve.systemmonitor.ui.screens.HomeScreen
 import com.rve.systemmonitor.ui.screens.MemoryScreen
+import com.rve.systemmonitor.ui.theme.LocalNavBarIsFloating
 import kotlinx.coroutines.launch
+import top.ltfan.m3x.backdrop.BackdropHost
+import top.ltfan.m3x.backdrop.captureBackdrop
+import top.ltfan.m3x.backdrop.rememberBackdropLayer
 
 @Composable
 fun RvSystemMonitorApp(onNavigateToSettings: () -> Unit, onNavigateToGPU: () -> Unit) {
@@ -42,11 +46,7 @@ fun RvSystemMonitorApp(onNavigateToSettings: () -> Unit, onNavigateToGPU: () -> 
     }
 
     val backgroundColor = MaterialTheme.colorScheme.surfaceContainer
-    val backdropBackgroundColor = MaterialTheme.colorScheme.background
-    val backdrop = rememberLayerBackdrop {
-        drawRect(backdropBackgroundColor)
-        drawContent()
-    }
+    val backdrop = rememberBackdropLayer()
 
     val subtitle = when (pagerState.currentPage) {
         0 -> stringResource(R.string.nav_label_home)
@@ -66,68 +66,76 @@ fun RvSystemMonitorApp(onNavigateToSettings: () -> Unit, onNavigateToGPU: () -> 
         },
         containerColor = backgroundColor,
     ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(top = innerPadding.calculateTopPadding())
-                .background(backgroundColor),
-        ) {
-            Surface(
-                modifier = Modifier.fillMaxSize(),
-                shape = RoundedCornerShape(
-                    topStart = 32.dp,
-                    topEnd = 32.dp,
-                ),
+        BackdropHost(backdrop) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = innerPadding.calculateTopPadding())
+                    .background(backgroundColor),
             ) {
-                HorizontalPager(
-                    state = pagerState,
-                    modifier = Modifier.layerBackdrop(backdrop),
-                    beyondViewportPageCount = 1,
-                ) { page ->
-                    when (page) {
-                        0 -> HomeScreen(
-                            isActive = pagerState.settledPage == 0,
-                            onNavigateToCPU = {
-                                coroutineScope.launch {
-                                    pagerState.animateScrollToPage(1)
-                                }
-                            },
-                            onNavigateToGPU = onNavigateToGPU,
-                        )
+                Surface(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .captureBackdrop(backdrop),
+                    shape = RoundedCornerShape(
+                        topStart = 32.dp,
+                        topEnd = 32.dp,
+                    ),
+                ) {
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier.fillMaxSize(),
+                        beyondViewportPageCount = 1,
+                    ) { page ->
+                        when (page) {
+                            0 -> HomeScreen(
+                                isActive = pagerState.settledPage == 0,
+                                onNavigateToCPU = {
+                                    coroutineScope.launch {
+                                        pagerState.animateScrollToPage(1)
+                                    }
+                                },
+                                onNavigateToGPU = onNavigateToGPU,
+                            )
 
-                        1 -> CPUScreen(
-                            isActive = pagerState.settledPage == 1,
-                        )
+                            1 -> CPUScreen(
+                                isActive = pagerState.settledPage == 1,
+                            )
 
-                        2 -> MemoryScreen(
-                            isActive = pagerState.settledPage == 2,
-                        )
+                            2 -> MemoryScreen(
+                                isActive = pagerState.settledPage == 2,
+                            )
 
-                        3 -> BatteryScreen(
-                            isActive = pagerState.settledPage == 3,
-                        )
+                            3 -> BatteryScreen(
+                                isActive = pagerState.settledPage == 3,
+                            )
+                        }
                     }
                 }
+
+                val navBarIsFloating = LocalNavBarIsFloating.current
+
+                BottomNavigationBar(
+                    pagerState = pagerState,
+                    coroutineScope = coroutineScope,
+                    backdrop = backdrop,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .then(
+                            if (navBarIsFloating) {
+                                Modifier
+                                    .windowInsetsPadding(
+                                        WindowInsets.navigationBars.union(WindowInsets(bottom = 15.dp)),
+                                    )
+                                    .padding(horizontal = 19.dp)
+                                    .padding(bottom = 6.dp)
+                                    .fillMaxWidth()
+                            } else {
+                                Modifier
+                            },
+                        ),
+                )
             }
-
-            val navBarIsFloating = com.rve.systemmonitor.ui.theme.LocalNavBarIsFloating.current
-
-            BottomNavigationBar(
-                pagerState = pagerState,
-                coroutineScope = coroutineScope,
-                backdrop = backdrop,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .then(
-                        if (navBarIsFloating) {
-                            Modifier
-                                .padding(16.dp)
-                                .windowInsetsPadding(WindowInsets.navigationBars)
-                        } else {
-                            Modifier
-                        },
-                    ),
-            )
         }
     }
 }

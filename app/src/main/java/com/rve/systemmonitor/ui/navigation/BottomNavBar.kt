@@ -1,8 +1,8 @@
 package com.rve.systemmonitor.ui.navigation
 
+import androidx.annotation.OptIn
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -10,11 +10,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,12 +27,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
@@ -36,11 +38,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import com.kyant.backdrop.Backdrop
-import com.kyant.backdrop.drawBackdrop
-import com.kyant.backdrop.effects.blur
-import com.kyant.backdrop.effects.lens
-import com.kyant.backdrop.effects.vibrancy
+import androidx.compose.ui.unit.sp
+import top.ltfan.m3x.backdrop.BackdropLayerHandle
+import top.ltfan.m3x.backdrop.drawBackdrop
+import top.ltfan.m3x.backdrop.effects.blur
+import top.ltfan.m3x.backdrop.effects.lens
+import top.ltfan.m3x.backdrop.effects.vibrancy
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.ui.components.haptic.hapticClickable
 import com.rve.systemmonitor.ui.theme.LocalNavBarBlurEffectEnabled
@@ -50,13 +53,21 @@ import kotlinx.coroutines.launch
 object BottomNavBar {
     data class NavItem(val label: String, val iconUnselected: Int, val iconSelected: Int)
 
-    @androidx.annotation.OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     @Composable
-    fun BottomNavigationBar(pagerState: PagerState, coroutineScope: CoroutineScope, backdrop: Backdrop, modifier: Modifier = Modifier) {
-        val backgroundColor = MaterialTheme.colorScheme.background.copy(alpha = 0.5f)
+    fun BottomNavigationBar(pagerState: PagerState, coroutineScope: CoroutineScope, backdrop: BackdropLayerHandle, modifier: Modifier = Modifier) {
         val solidBackgroundColor = MaterialTheme.colorScheme.surfaceContainer
-        val solidIndicatorColor = MaterialTheme.colorScheme.secondaryContainer
+        val backgroundColor = Color.Transparent
         val navBarBlurEffectEnabled = LocalNavBarBlurEffectEnabled.current
+        val indicatorColor = if (navBarBlurEffectEnabled) {
+            if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
+                Color.White.copy(alpha = 0.5f)
+            } else {
+                Color.White.copy(alpha = 0.14f)
+            }
+        } else {
+            MaterialTheme.colorScheme.secondaryContainer
+        }
         val context = LocalContext.current
 
         val items = remember(context) {
@@ -120,14 +131,16 @@ object BottomNavBar {
                 .then(
                     if (navBarBlurEffectEnabled) {
                         Modifier.drawBackdrop(
-                            backdrop = backdrop,
+                            backdrop = backdrop.backdrop,
                             shape = { barShape },
-                            effects = {
-                                vibrancy()
-                                blur(4f.dp.toPx())
-                                lens(16f.dp.toPx(), 32f.dp.toPx(), chromaticAberration = true)
+                            render = {
+                                effects {
+                                    vibrancy()
+                                    blur(4f.dp.toPx())
+                                    lens(16f.dp.toPx(), 32f.dp.toPx(), chromaticAberration = true)
+                                }
+                                fill(backgroundColor)
                             },
-                            onDrawSurface = { drawRect(backgroundColor) },
                         )
                     } else {
                         Modifier.background(solidBackgroundColor)
@@ -137,16 +150,8 @@ object BottomNavBar {
             Box(
                 modifier = Modifier.padding(4.dp),
             ) {
-                val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-                val baseSurface = MaterialTheme.colorScheme.surface
-                val indicatorBackgroundColor = if (isDark) {
-                    androidx.compose.ui.graphics.lerp(baseSurface, Color.White, 0.16f)
-                } else {
-                    androidx.compose.ui.graphics.lerp(baseSurface, Color.Black, 0.08f)
-                }
-
                 BoxWithConstraints(modifier = Modifier.matchParentSize()) {
-                    val spacing = 4.dp
+                    val spacing = 6.dp
                     val itemWidth = (maxWidth - spacing * (items.size - 1)) / items.size
 
                     Box(
@@ -160,24 +165,7 @@ object BottomNavBar {
                                 translationX = offset * (itemWidthPx + spacingPx)
                             }
                             .clip(CircleShape)
-                            .then(
-                                if (navBarBlurEffectEnabled) {
-                                    Modifier.drawBackdrop(
-                                        backdrop = backdrop,
-                                        shape = { CircleShape },
-                                        effects = {
-                                            blur(4f.dp.toPx())
-                                            lens(10f.dp.toPx(), 14f.dp.toPx(), chromaticAberration = true)
-                                        },
-                                        onDrawSurface = {
-                                            drawRect(indicatorBackgroundColor, blendMode = BlendMode.Hue)
-                                            drawRect(indicatorBackgroundColor.copy(alpha = 0.75f))
-                                        },
-                                    )
-                                } else {
-                                    Modifier.background(solidIndicatorColor)
-                                },
-                            ),
+                            .background(indicatorColor),
                     )
                 }
 
@@ -207,7 +195,7 @@ object BottomNavBar {
                         )
                     },
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     items.forEachIndexed { index, item ->
                         val isSelected = pagerState.currentPage == index
@@ -235,7 +223,7 @@ object BottomNavBar {
         val contentColor by animateColorAsState(
             targetValue = if (isSelected) {
                 if (navBarBlurEffectEnabled) {
-                    MaterialTheme.colorScheme.primary
+                    if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color.White else Color.Black
                 } else {
                     MaterialTheme.colorScheme.onSecondaryContainer
                 }
@@ -246,16 +234,13 @@ object BottomNavBar {
             animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         )
 
-        val animationScope = rememberCoroutineScope()
-        val progressAnimation = remember { Animatable(0f) }
-
         Box(
             modifier = modifier.hapticClickable(onClick = onClick, ripple = false),
             contentAlignment = Alignment.Center,
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                modifier = Modifier.padding(vertical = 6.5.dp),
             ) {
                 Crossfade(
                     targetState = isSelected,
@@ -266,8 +251,11 @@ object BottomNavBar {
                         painter = painterResource(if (it) item.iconSelected else item.iconUnselected),
                         contentDescription = item.label,
                         tint = contentColor,
+                        modifier = Modifier.size(28.dp),
                     )
                 }
+
+                Spacer(Modifier.height(1.dp))
 
                 Text(
                     text = item.label,
@@ -275,7 +263,7 @@ object BottomNavBar {
                     maxLines = 1,
                     softWrap = false,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 0.5.sp),
                 )
             }
         }
