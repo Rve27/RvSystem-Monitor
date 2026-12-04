@@ -70,10 +70,21 @@ object MotionTokens {
     const val DEPTH_DIM_ALPHA_NO_BLUR: Float = 0.75f
 
     /** Finite tween helpers, re-used everywhere a spec is required. */
-    fun <T> emphasizedSpec() = tween<T>(durationMillis = DURATION_EMPHASIZED, easing = EmphasizedEasing)
-    fun <T> screenSpec() = tween<T>(durationMillis = DURATION_SCREEN, easing = EmphasizedDecelerateEasing)
-    fun <T> screenAccelerateSpec() = tween<T>(durationMillis = DURATION_SCREEN, easing = EmphasizedAccelerateEasing)
-    fun <T> gestureFollowSpec() = tween<T>(durationMillis = DURATION_SCREEN, easing = GestureFollowEasing)
-    fun <T> depthSpec() = tween<T>(durationMillis = DURATION_DEPTH, easing = DepthEasing)
-    fun <T> depthCornerSpec() = tween<T>(durationMillis = DURATION_DEPTH, easing = DepthCornerEasing)
+    fun <T> emphasizedSpec() =
+        tween<T>(durationMillis = DURATION_EMPHASIZED, easing = EmphasizedEasing)
+
+    fun <T> screenSpec() =
+        tween<T>(durationMillis = DURATION_SCREEN, easing = EmphasizedDecelerateEasing)
+
+    fun <T> screenAccelerateSpec() =
+        tween<T>(durationMillis = DURATION_SCREEN, easing = EmphasizedAccelerateEasing)
+
+    fun <T> gestureFollowSpec() =
+        tween<T>(durationMillis = DURATION_SCREEN, easing = GestureFollowEasing)
+
+    fun <T> depthSpec() =
+        tween<T>(durationMillis = DURATION_DEPTH, easing = DepthEasing)
+
+    fun <T> depthCornerSpec() =
+        tween<T>(durationMillis = DURATION_DEPTH, easing = DepthCornerEasing)
 }

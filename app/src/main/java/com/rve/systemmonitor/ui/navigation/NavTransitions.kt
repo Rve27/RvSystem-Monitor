@@ -25,7 +25,8 @@ import androidx.navigationevent.NavigationEvent
 object NavTransitions {
 
     /** Push: enter from the right with slight scale-up; fade catches up late. */
-    fun <T : Any> enterTransition(): AnimatedContentTransitionScope<Scene<T>>.() -> ContentTransform = {
+    fun <T : Any> enterTransition():
+        AnimatedContentTransitionScope<Scene<T>>.() -> ContentTransform = {
         slideInHorizontally(
             animationSpec = MotionTokens.screenSpec(),
             initialOffsetX = { (it * MotionTokens.PARALLAX_PUSH_ENTER).toInt() },
@@ -45,8 +46,9 @@ object NavTransitions {
         )
     }
 
-    /** Pop (button / non-gesture): incoming screen reappears from the left, outgoing slides right. */
-    fun <T : Any> popTransition(): AnimatedContentTransitionScope<Scene<T>>.() -> ContentTransform = {
+    /** Pop: incoming screen reappears from the left, outgoing slides right. */
+    fun <T : Any> popTransition():
+        AnimatedContentTransitionScope<Scene<T>>.() -> ContentTransform = {
         slideInHorizontally(
             animationSpec = MotionTokens.screenSpec(),
             initialOffsetX = { -(it * MotionTokens.PARALLAX_POP_ENTER).toInt() },
