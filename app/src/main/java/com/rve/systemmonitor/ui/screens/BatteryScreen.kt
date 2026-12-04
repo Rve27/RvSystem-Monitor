@@ -60,7 +60,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rve.systemmonitor.R
@@ -312,43 +311,6 @@ private fun ChargingSpeedCard(battery: Battery, history: ImmutableList<BatteryDa
                                 .align(Alignment.BottomStart)
                                 .padding(bottom = 4.dp, start = 20.dp),
                         )
-
-                        currentSessionHistory.forEachIndexed { index, point ->
-                            if (index > 0 && point.status != currentSessionHistory[index - 1].status) {
-                                val xRatio = index.toFloat() / (currentSessionHistory.size - 1)
-                                val yRatio = (abs(point.mA).toFloat() / renderMax).coerceIn(0f, 1f)
-
-                                val statusLabel = when (point.status) {
-                                    "Charging",
-                                    -> stringResource(R.string.battery_status_charging_label)
-
-                                    "Discharging",
-                                    -> stringResource(R.string.battery_status_discharging_label)
-
-                                    else -> point.status.uppercase()
-                                }
-                                val statusColor = if (point.status ==
-                                    "Charging"
-                                ) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-
-                                val xOffset = with(density) { (width * xRatio).toDp() }
-                                val yOffset = with(density) { (height * (1f - yRatio)).toDp() }
-
-                                Text(
-                                    text = statusLabel,
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        fontWeight = FontWeight.Black,
-                                        fontSize = 8.sp,
-                                    ),
-                                    color = statusColor.copy(alpha = 0.8f),
-                                    modifier = Modifier
-                                        .offset(
-                                            x = xOffset - 20.dp,
-                                            y = yOffset - 14.dp,
-                                        ),
-                                )
-                            }
-                        }
                     }
                 }
             }

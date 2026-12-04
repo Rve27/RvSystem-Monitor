@@ -164,8 +164,6 @@
     <string name="battery_label_deep_sleep">Deep Sleep</string>
     <string name="battery_graph_max">MAX: %1$s mA</string>
     <string name="battery_graph_min">MIN: %1$s mA</string>
-    <string name="battery_status_charging_label">CHARGING</string>
-    <string name="battery_status_discharging_label">DISCHARGING</string>
     <!-- Battery Screen Help -->
     <string name="battery_help_voltage_temp_title">Voltage &amp; Temperature</string>
     <string name="battery_help_voltage_temp_desc">Sourced from real-time system broadcasts via the Android BatteryManager API.</string>

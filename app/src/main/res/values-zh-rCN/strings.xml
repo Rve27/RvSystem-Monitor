@@ -160,8 +160,6 @@
     <string name="battery_label_deep_sleep">深度睡眠</string>
     <string name="battery_graph_max">最大：%1$s mA</string>
     <string name="battery_graph_min">最小：%1$s mA</string>
-    <string name="battery_status_charging_label">充电中</string>
-    <string name="battery_status_discharging_label">放电中</string>
     <!-- Battery Screen Help -->
     <string name="battery_help_voltage_temp_title">电压与温度</string>
     <string name="battery_help_voltage_temp_desc">数据通过 Android BatteryManager API 从实时系统广播中获取。</string>

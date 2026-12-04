@@ -161,8 +161,6 @@
     <string name="battery_label_deep_sleep">Глибокий сон</string>
     <string name="battery_graph_max">МАКС: %1$s мА</string>
     <string name="battery_graph_min">МІН: %1$s мА</string>
-    <string name="battery_status_charging_label">ЗАРЯДЖАННЯ</string>
-    <string name="battery_status_discharging_label">РОЗРЯДЖАННЯ</string>
     <!-- Battery Screen Help -->
     <string name="battery_help_voltage_temp_title">Напруга та температура</string>
     <string name="battery_help_voltage_temp_desc">Отримано з системних трансляцій у реальному часі через Android BatteryManager API.</string>
