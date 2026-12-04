@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
@@ -39,26 +40,34 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import top.ltfan.m3x.backdrop.BackdropBlur
-import top.ltfan.m3x.backdrop.BackdropFill
-import top.ltfan.m3x.backdrop.BackdropLens
-import top.ltfan.m3x.backdrop.BackdropLayerHandle
-import top.ltfan.m3x.backdrop.BackdropStyle
-import top.ltfan.m3x.backdrop.drawBackdrop
-import top.ltfan.m3x.backdrop.highlight.Highlight
-import top.ltfan.m3x.backdrop.styledSurface
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.ui.components.haptic.hapticClickable
 import com.rve.systemmonitor.ui.theme.LocalNavBarBlurEffectEnabled
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import top.ltfan.m3x.backdrop.BackdropBlur
+import top.ltfan.m3x.backdrop.BackdropFill
+import top.ltfan.m3x.backdrop.BackdropLayerHandle
+import top.ltfan.m3x.backdrop.BackdropLens
+import top.ltfan.m3x.backdrop.BackdropStyle
+import top.ltfan.m3x.backdrop.drawBackdrop
+import top.ltfan.m3x.backdrop.highlight.Highlight
+import top.ltfan.m3x.backdrop.highlight.HighlightDirection
+import top.ltfan.m3x.backdrop.highlight.HighlightResponse
+import top.ltfan.m3x.backdrop.highlight.highlight
+import top.ltfan.m3x.backdrop.styledSurface
 
 object BottomNavBar {
     data class NavItem(val label: String, val iconUnselected: Int, val iconSelected: Int)
 
     @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     @Composable
-    fun BottomNavigationBar(pagerState: PagerState, coroutineScope: CoroutineScope, backdrop: BackdropLayerHandle, modifier: Modifier = Modifier) {
+    fun BottomNavigationBar(
+        pagerState: PagerState,
+        coroutineScope: CoroutineScope,
+        backdrop: BackdropLayerHandle,
+        modifier: Modifier = Modifier,
+    ) {
         val solidBackgroundColor = MaterialTheme.colorScheme.surfaceContainer
         val surfaceTint = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
             Color(0xFFFAFAFA).copy(alpha = 0.4f)
@@ -78,7 +87,7 @@ object BottomNavBar {
                     )
                 }
                 fill = { BackdropFill(surfaceTint) }
-                highlight = { Highlight.Default }
+                highlight = { Highlight.None }
             }
         }
         val navBarBlurEffectEnabled = LocalNavBarBlurEffectEnabled.current
@@ -156,7 +165,23 @@ object BottomNavBar {
                         Modifier.drawBackdrop(
                             backdrop = backdrop.backdrop,
                             shape = { barShape },
-                            render = { styledSurface(glassStyle) },
+                            render = {
+                                styledSurface(glassStyle)
+                                // Fixed-color rim; avoids the expensive environment reflection path.
+                                highlight(
+                                    Highlight.Contour(
+                                        width = 1.360.dp,
+                                        colorGain = .494f,
+                                        direction = HighlightDirection.Incidence(
+                                            angle = 45f,
+                                            mode = HighlightDirection.Mode.Double,
+                                            strength = HighlightResponse(0f, 1f),
+                                            widthScale = HighlightResponse(1f, 1f),
+                                        ),
+                                    ),
+                                    blendMode = BlendMode.Plus,
+                                )
+                            },
                         )
                     } else {
                         Modifier.background(solidBackgroundColor)
