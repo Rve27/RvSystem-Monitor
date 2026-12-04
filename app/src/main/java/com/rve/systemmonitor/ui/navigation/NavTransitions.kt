@@ -78,9 +78,7 @@ object NavTransitions {
      * including the `@NavigationEvent.SwipeEdge Int` parameter.
      */
     fun <T : Any> predictivePopTransition():
-        AnimatedContentTransitionScope<Scene<T>>.(
-            @NavigationEvent.SwipeEdge Int,
-        ) -> ContentTransform = { swipeEdge ->
+        AnimatedContentTransitionScope<Scene<T>>.(Int) -> ContentTransform = { swipeEdge ->
         val pivot = when (swipeEdge) {
             NavigationEvent.EDGE_LEFT ->
                 TransformOrigin(1f - MotionTokens.PIVOT_FRACTION_OFFSET, 0.5f)
