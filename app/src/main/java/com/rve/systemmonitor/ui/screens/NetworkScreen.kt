@@ -291,7 +291,7 @@ private fun NetworkOverviewCard(total: NetworkInterface, internetProvider: Inter
     val totalSent = remember(total.txBytes) { formatBytes(total.txBytes) }
 
     OverviewCard(
-        iconResId = R.drawable.wifi,
+        iconResId = R.drawable.ic_public,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(
