@@ -60,13 +60,15 @@
     <string name="home_badge_vulkan">Vulkan %1$s</string>
     <!-- Home Screen Help -->
     <string name="home_help_device_os_title">Устройство и ОС</string>
-    <string name="home_help_device_os_desc">Информация о модели, производителе и версии Android извлекается из свойств сборки (Build) системы и уровней патчей безопасности.</string>
+    <string name="home_help_device_os_desc">Модель, производитель, кодовое имя и версия Android берутся из системных свойств Build. Уровень SDK, патч безопасности и версия HyperOS также считываются из системы.</string>
     <string name="home_help_display_title">Экран</string>
-    <string name="home_help_display_desc">Разрешение экрана, частота обновления и плотность пикселей запрашиваются через Android API WindowManager и Display.</string>
+    <string name="home_help_display_desc">Размер экрана, разрешение, поддерживаемые частоты обновления, плотность пикселей и поддержка HDR запрашиваются через Android API WindowManager и Display.</string>
     <string name="home_help_processor_title">Процессор (CPU)</string>
-    <string name="home_help_processor_desc">Подробные данные о железе, включая количество ядер и архитектуру, считываются из файлов ядра Linux (/proc/cpuinfo) с помощью высокопроизводительного бэкенда на Rust.</string>
+    <string name="home_help_processor_desc">Модель, производитель, количество ядер и архитектура ЦП считываются из файлов ядра Linux (/proc/cpuinfo) с помощью высокопроизводительного бэкенда на Rust.</string>
     <string name="home_help_graphics_title">Графика (GPU)</string>
-    <string name="home_help_graphics_desc">Рендерер графики, производитель и версия OpenGL ES запрашиваются напрямую у GPU устройства через EGL-контекст.</string>
+    <string name="home_help_graphics_desc">Рендерер, производитель и версия OpenGL ES запрашиваются через EGL-контекст. Подробности Vulkan — версия API, драйвер, тип устройства, аппаратные ограничения и поддерживаемые расширения — считываются путём динамической загрузки libvulkan.so.</string>
+    <string name="home_help_network_title">Сеть</string>
+    <string name="home_help_network_desc">Текущие скорости и общий объём трафика берутся из /proc/net. Параметры Wi-Fi поступают из API Android, а публичный IP-адрес и примерное местоположение описывают точку выхода в интернет — при активном VPN они могут относиться к VPN-серверу.</string>
 
     <!-- CPU Screen -->
     <string name="cpu_cores_section_title">Ядра</string>

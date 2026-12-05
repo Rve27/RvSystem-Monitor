@@ -60,13 +60,15 @@
     <string name="home_badge_vulkan">Vulkan %1$s</string>
     <!-- Home Screen Help -->
     <string name="home_help_device_os_title">设备与操作系统</string>
-    <string name="home_help_device_os_desc">设备型号、制造商和 Android 版本等信息取自系统的 Build 属性和安全补丁级别。</string>
+    <string name="home_help_device_os_desc">设备型号、制造商、代号和 Android 版本取自系统 Build 属性；SDK 级别、安全补丁和 HyperOS 版本同样读取自系统。</string>
     <string name="home_help_display_title">显示屏</string>
-    <string name="home_help_display_desc">屏幕分辨率、刷新率和密度指标通过 Android WindowManager 和 Display API 获取。</string>
+    <string name="home_help_display_desc">屏幕尺寸、分辨率、支持的刷新率、像素密度和 HDR 能力通过 Android 的 WindowManager 与 Display API 查询。</string>
     <string name="home_help_processor_title">处理器（CPU）</string>
-    <string name="home_help_processor_desc">包括核心数量和架构在内的详细硬件信息，会通过高性能 Rust 后端从 Linux 内核文件（/proc/cpuinfo）中解析。</string>
+    <string name="home_help_processor_desc">CPU 型号、制造商、核心数量和架构通过高性能 Rust 后端从 Linux 内核文件（/proc/cpuinfo）解析。</string>
     <string name="home_help_graphics_title">图形（GPU）</string>
-    <string name="home_help_graphics_desc">图形渲染器、供应商和 OpenGL ES 版本通过 EGL 上下文直接从设备 GPU 获取。</string>
+    <string name="home_help_graphics_desc">图形渲染器、供应商和 OpenGL ES 版本通过 EGL 上下文从设备 GPU 获取。Vulkan 详情（API 版本、驱动、设备类型、硬件限制和支持的扩展）通过动态加载 libvulkan.so 读取。</string>
+    <string name="home_help_network_title">网络</string>
+    <string name="home_help_network_desc">实时传输速率和总流量解析自 /proc/net；Wi-Fi 链路详情来自 Android API，公网 IP 地址和大致位置描述互联网出口——启用 VPN 时可能指向 VPN 服务器。</string>
 
     <!-- CPU Screen -->
     <string name="cpu_cores_section_title">核心</string>

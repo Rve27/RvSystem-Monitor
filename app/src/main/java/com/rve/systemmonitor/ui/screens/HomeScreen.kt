@@ -165,6 +165,7 @@ private fun HomeHelpContent() {
         stringResource(R.string.home_help_display_title) to stringResource(R.string.home_help_display_desc),
         stringResource(R.string.home_help_processor_title) to stringResource(R.string.home_help_processor_desc),
         stringResource(R.string.home_help_graphics_title) to stringResource(R.string.home_help_graphics_desc),
+        stringResource(R.string.home_help_network_title) to stringResource(R.string.home_help_network_desc),
     )
 
     HelpBottomSheetContent(helpItems = helpItems)

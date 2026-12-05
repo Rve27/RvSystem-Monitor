@@ -60,13 +60,15 @@
     <string name="home_badge_vulkan">Vulkan %1$s</string>
     <!-- Home Screen Help -->
     <string name="home_help_device_os_title">Device &amp; Operating System</string>
-    <string name="home_help_device_os_desc">Information such as model, manufacturer, and Android version is extracted from the system\'s Build properties and secure patch levels.</string>
+    <string name="home_help_device_os_desc">Device model, manufacturer, codename, and Android version come from system Build properties. SDK level, security patch, and HyperOS version are also read from the system.</string>
     <string name="home_help_display_title">Display</string>
-    <string name="home_help_display_desc">Screen resolution, refresh rate, and density metrics are obtained via the Android WindowManager and Display APIs.</string>
+    <string name="home_help_display_desc">Screen size, resolution, supported refresh rates, pixel density, and HDR capabilities are queried through the Android WindowManager and Display APIs.</string>
     <string name="home_help_processor_title">Processor (CPU)</string>
-    <string name="home_help_processor_desc">Detailed hardware info, including core count and architecture, is parsed from Linux kernel files (/proc/cpuinfo) using the high-performance Rust backend.</string>
+    <string name="home_help_processor_desc">The CPU model, manufacturer, core count, and architecture are parsed from Linux kernel files (/proc/cpuinfo) using the high-performance Rust backend.</string>
     <string name="home_help_graphics_title">Graphics (GPU)</string>
-    <string name="home_help_graphics_desc">The graphics renderer, vendor, and OpenGL ES version are retrieved directly from the device\'s GPU through the EGL context. For Vulkan, detailed hardware specifications—including API version, driver, device type, hardware limits, and supported extensions—are extracted by dynamically loading the native libvulkan.so shared library and directly invoking Vulkan C APIs.</string>
+    <string name="home_help_graphics_desc">The graphics renderer, vendor, and OpenGL ES version are retrieved from the device GPU through the EGL context. Vulkan details — API version, driver, device type, hardware limits, and supported extensions — are read by dynamically loading libvulkan.so.</string>
+    <string name="home_help_network_title">Network</string>
+    <string name="home_help_network_desc">Real-time transfer rates and total data usage are parsed from /proc/net. Wi-Fi link details come from Android APIs, while the public IP address and approximate location describe the internet exit point — with an active VPN they may reflect the VPN server.</string>
 
     <!-- CPU Screen -->
     <string name="cpu_cores_section_title">Cores</string>
