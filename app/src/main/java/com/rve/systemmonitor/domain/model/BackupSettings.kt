@@ -35,7 +35,7 @@ internal object AppSettingsMigrationSerializer : JsonTransformingSerializer<AppS
 @Serializable
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val language: AppLanguage = AppLanguage.SYSTEM,
+    val language: AppLanguage = AppLanguage.ENGLISH,
     val amoledMode: Boolean = false,
     val isSetupCompleted: Boolean = false,
     val hapticFeedbackEnabled: Boolean = true,

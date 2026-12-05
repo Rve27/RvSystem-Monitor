@@ -56,7 +56,7 @@ class SettingsViewModel @Inject constructor(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = AppLanguage.SYSTEM,
+            initialValue = AppLanguage.ENGLISH,
         )
 
     val amoledMode: StateFlow<Boolean> = settingsRepository.amoledMode

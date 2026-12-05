@@ -166,7 +166,7 @@ class SettingsRepositoryImpl @Inject constructor(private val application: Applic
                         ?: ThemeMode.SYSTEM,
                 language =
                     appPrefs[SettingsPreferences.LANGUAGE_KEY]?.let { runCatching { AppLanguage.valueOf(it) }.getOrNull() }
-                        ?: AppLanguage.SYSTEM,
+                        ?: AppLanguage.ENGLISH,
                 amoledMode = appPrefs[SettingsPreferences.AMOLED_MODE_KEY] ?: false,
                 isSetupCompleted = appPrefs[SettingsPreferences.IS_SETUP_COMPLETED_KEY] ?: false,
                 hapticFeedbackEnabled = appPrefs[SettingsPreferences.HAPTIC_FEEDBACK_ENABLED_KEY] ?: true,
