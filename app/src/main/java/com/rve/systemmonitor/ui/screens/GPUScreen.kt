@@ -11,6 +11,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -91,7 +92,7 @@ private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit) {
     var showOpenGlLimits by remember { mutableStateOf(false) }
     var showVulkanLimits by remember { mutableStateOf(false) }
 
-    ScreenLazyColumn {
+    ScreenLazyColumn(contentPadding = PaddingValues(vertical = 16.dp)) {
         item {
             OverviewCard(
                 iconResId = R.drawable.view_in_ar_filled,
