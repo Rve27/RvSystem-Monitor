@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -115,25 +117,19 @@ private fun AboutScreenContent(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
-                top = innerPadding.calculateTopPadding() + 16.dp,
+                top = innerPadding.calculateTopPadding() + 20.dp,
                 bottom = innerPadding.calculateBottomPadding() + 32.dp,
                 start = 16.dp,
                 end = 16.dp,
             ),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
+            verticalArrangement = Arrangement.spacedBy(28.dp),
         ) {
             item {
                 HeroCard()
             }
             item {
                 Column {
-                    Text(
-                        text = stringResource(R.string.label_project_owner),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(bottom = 12.dp, start = 8.dp),
-                    )
+                    SectionHeader(title = stringResource(R.string.label_project_owner))
                     ProfileCard(
                         name = stringResource(R.string.about_owner_name),
                         role = stringResource(R.string.about_owner_role),
@@ -145,13 +141,7 @@ private fun AboutScreenContent(
 
             item {
                 Column {
-                    Text(
-                        text = stringResource(R.string.label_support),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(bottom = 12.dp, start = 8.dp),
-                    )
+                    SectionHeader(title = stringResource(R.string.label_support))
                     SponsorCard(
                         onClick = { openUrl("https://ko-fi.com/rve27") },
                     )
@@ -160,13 +150,7 @@ private fun AboutScreenContent(
 
             item {
                 Column {
-                    Text(
-                        text = stringResource(R.string.label_contributors),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(bottom = 12.dp, start = 8.dp),
-                    )
+                    SectionHeader(title = stringResource(R.string.label_contributors))
 
                     AnimatedContent(
                         targetState = Triple(isLoading, error, contributors),
@@ -204,30 +188,7 @@ private fun AboutScreenContent(
                             }
 
                             err != null && list.isEmpty() -> {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.globe_2_cancel_rounded),
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.error,
-                                        modifier = Modifier.size(48.dp),
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.error_no_internet),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.error,
-                                        textAlign = TextAlign.Center,
-                                    )
-                                    Button(
-                                        onClick = onRetry,
-                                        shapes = ButtonDefaults.shapes(),
-                                    ) {
-                                        Text(stringResource(R.string.action_try_again))
-                                    }
-                                }
+                                ContributorsErrorCard(onRetry = onRetry)
                             }
 
                             else -> {
@@ -286,6 +247,65 @@ private fun AboutScreenContent(
         }
     }
 }
+
+@Composable
+private fun SectionHeader(title: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(start = 8.dp, bottom = 12.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(width = 4.dp, height = 18.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(MaterialTheme.colorScheme.primary),
+        )
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
+@Composable
+private fun ContributorsErrorCard(onRetry: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f),
+        ),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.globe_2_cancel_rounded),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(48.dp),
+            )
+            Text(
+                text = stringResource(R.string.error_no_internet),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center,
+            )
+            Button(
+                onClick = onRetry,
+                shapes = ButtonDefaults.shapes(),
+            ) {
+                Text(stringResource(R.string.action_try_again))
+            }
+        }
+    }
+}
+
 @Composable
 fun ContributorSkeleton(shape: RoundedCornerShape) {
     val transition = rememberInfiniteTransition(label = "SkeletonTransition")
@@ -359,31 +379,38 @@ fun HeroCard() {
         ),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Box(
                     modifier = Modifier
-                        .size(64.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.primary),
+                        .size(72.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(
+                            Brush.linearGradient(
+                                colors = listOf(
+                                    MaterialTheme.colorScheme.primary,
+                                    MaterialTheme.colorScheme.tertiary,
+                                ),
+                            ),
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.rvsystem_monitor),
                         tint = MaterialTheme.colorScheme.onPrimary,
                         contentDescription = null,
-                        modifier = Modifier.padding(12.dp),
+                        modifier = Modifier.padding(16.dp),
                     )
                 }
-                Column {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = stringResource(R.string.app_title),
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                         fontWeight = FontWeight.ExtraBold,
                     )
@@ -394,6 +421,7 @@ fun HeroCard() {
                     )
                 }
             }
+
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(16.dp))
@@ -453,7 +481,7 @@ fun ProfileCard(name: String, role: String, githubUsername: String, onClick: () 
         Row(
             modifier = Modifier
                 .hapticClickable(onClick = onClick)
-                .padding(20.dp)
+                .padding(horizontal = 20.dp, vertical = 16.dp)
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -467,7 +495,7 @@ fun ProfileCard(name: String, role: String, githubUsername: String, onClick: () 
                 contentScale = ContentScale.Crop,
             )
 
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = githubUsername,
@@ -490,6 +518,13 @@ fun ProfileCard(name: String, role: String, githubUsername: String, onClick: () 
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+
+            Icon(
+                painter = painterResource(R.drawable.arrow_forward_ios_new),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                modifier = Modifier.size(18.dp),
+            )
         }
     }
 }
@@ -525,7 +560,7 @@ fun ContributorRow(contributor: GitHubContributor, onClick: () -> Unit) {
             contentScale = ContentScale.Crop,
         )
 
-        Column {
+        Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = contributor.login,
@@ -543,6 +578,13 @@ fun ContributorRow(contributor: GitHubContributor, onClick: () -> Unit) {
                 }
             }
         }
+
+        Icon(
+            painter = painterResource(R.drawable.arrow_forward_ios_new),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+            modifier = Modifier.size(16.dp),
+        )
     }
 }
 
@@ -577,7 +619,7 @@ fun SponsorCard(onClick: () -> Unit) {
                     modifier = Modifier.size(28.dp),
                 )
             }
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.about_sponsor_title),
                     style = MaterialTheme.typography.titleLarge,
@@ -590,6 +632,13 @@ fun SponsorCard(onClick: () -> Unit) {
                     color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f),
                 )
             }
+
+            Icon(
+                painter = painterResource(R.drawable.arrow_forward_ios_new),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.6f),
+                modifier = Modifier.size(18.dp),
+            )
         }
     }
 }
