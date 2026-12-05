@@ -1,6 +1,6 @@
 package com.rve.systemmonitor.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.CapturedAnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -792,7 +792,7 @@ private fun ExpandableLimitsSection(title: String, expanded: Boolean, onToggle: 
                     .graphicsLayer { rotationZ = rotation },
             )
         }
-        AnimatedVisibility(
+        CapturedAnimatedVisibility(
             visible = expanded,
             enter = expandVertically(
                 animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
