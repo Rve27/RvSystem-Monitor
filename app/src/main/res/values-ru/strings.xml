@@ -152,6 +152,10 @@
     <string name="network_provider_loading">Определение провайдера…</string>
     <string name="network_provider_unavailable">Недоступно</string>
     <string name="network_provider_vpn_hint">VPN активен. Здесь может отображаться VPN-провайдер.</string>
+    <string name="wifi_specs_link_speed">Скорость соединения</string>
+    <string name="wifi_specs_frequency">Частота</string>
+    <string name="wifi_specs_signal">Сигнал</string>
+    <string name="wifi_specs_standard">Стандарт</string>
     <string name="network_download">Загрузка</string>
     <string name="network_upload">Отправка</string>
     <string name="network_total_received">Всего получено</string>

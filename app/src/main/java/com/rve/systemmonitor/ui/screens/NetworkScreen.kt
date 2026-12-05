@@ -1,5 +1,6 @@
 package com.rve.systemmonitor.ui.screens
 
+import android.net.wifi.ScanResult
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.animateFloatAsState
@@ -76,6 +77,7 @@ import com.rve.systemmonitor.domain.model.SpeedTestFailureReason
 import com.rve.systemmonitor.domain.model.SpeedTestPhase
 import com.rve.systemmonitor.domain.model.SpeedTestResult
 import com.rve.systemmonitor.domain.model.SpeedTestState
+import com.rve.systemmonitor.domain.model.WifiSpecs
 import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
 import com.rve.systemmonitor.ui.components.card.OverviewCard
 import com.rve.systemmonitor.ui.components.dialog.InfoDialog
@@ -145,6 +147,12 @@ private fun NetworkScreenContent(uiState: NetworkUiState) {
     val totalTraffic = interfaces.sumOf { it.rxBytes + it.txBytes }.coerceAtLeast(1L)
 
     ScreenLazyColumn {
+        uiState.wifiSpecs?.let { specs ->
+            item(key = "wifi_specs") {
+                WifiSpecsCard(specs = specs)
+            }
+        }
+
         item {
             NetworkOverviewCard(
                 total = uiState.networkData.total,
@@ -179,6 +187,75 @@ private fun NetworkScreenContent(uiState: NetworkUiState) {
             }
         }
     }
+}
+
+@Composable
+private fun WifiSpecsCard(specs: WifiSpecs) {
+    OverviewCard(
+        iconResId = R.drawable.wifi,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.wifi),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    text = stringResource(R.string.network_iface_wifi),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SpeedStatBox(
+                    label = stringResource(R.string.wifi_specs_link_speed),
+                    value = specs.linkSpeedMbps?.let { "$it Mbps" } ?: "—",
+                    modifier = Modifier.weight(1f),
+                )
+                SpeedStatBox(
+                    label = stringResource(R.string.wifi_specs_frequency),
+                    value = specs.frequencyMHz?.let { wifiBandLabel(it) } ?: "—",
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SpeedStatBox(
+                    label = stringResource(R.string.wifi_specs_signal),
+                    value = specs.rssiDbm?.let { "$it dBm" } ?: "—",
+                    modifier = Modifier.weight(1f),
+                )
+                SpeedStatBox(
+                    label = stringResource(R.string.wifi_specs_standard),
+                    value = specs.standard?.let { wifiStandardLabel(it) } ?: "—",
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+private fun wifiBandLabel(frequencyMHz: Int): String = when {
+    frequencyMHz < 3_000 -> "2.4 GHz"
+    frequencyMHz < 6_000 -> "5 GHz"
+    else -> "6 GHz"
+}
+
+private fun wifiStandardLabel(standard: Int): String = when (standard) {
+    ScanResult.WIFI_STANDARD_11BE -> "Wi-Fi 7"
+    ScanResult.WIFI_STANDARD_11AX -> "Wi-Fi 6"
+    ScanResult.WIFI_STANDARD_11AC -> "Wi-Fi 5"
+    ScanResult.WIFI_STANDARD_11N -> "Wi-Fi 4"
+    ScanResult.WIFI_STANDARD_11AD -> "WiGig"
+    else -> "802.11"
 }
 
 @Composable

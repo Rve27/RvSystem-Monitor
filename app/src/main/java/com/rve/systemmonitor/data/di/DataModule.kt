@@ -11,6 +11,7 @@ import com.rve.systemmonitor.data.repository.OverlayRepositoryImpl
 import com.rve.systemmonitor.data.repository.SettingsRepositoryImpl
 import com.rve.systemmonitor.data.repository.SpeedTestRepositoryImpl
 import com.rve.systemmonitor.data.repository.UpdateRepositoryImpl
+import com.rve.systemmonitor.data.repository.WifiRepositoryImpl
 import com.rve.systemmonitor.domain.repository.AboutRepository
 import com.rve.systemmonitor.domain.repository.BatteryRepository
 import com.rve.systemmonitor.domain.repository.CpuRepository
@@ -22,6 +23,7 @@ import com.rve.systemmonitor.domain.repository.OverlayRepository
 import com.rve.systemmonitor.domain.repository.SettingsRepository
 import com.rve.systemmonitor.domain.repository.SpeedTestRepository
 import com.rve.systemmonitor.domain.repository.UpdateRepository
+import com.rve.systemmonitor.domain.repository.WifiRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -51,6 +53,10 @@ abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindSpeedTestRepository(speedTestRepositoryImpl: SpeedTestRepositoryImpl): SpeedTestRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindWifiRepository(wifiRepositoryImpl: WifiRepositoryImpl): WifiRepository
 
     @Binds
     @Singleton

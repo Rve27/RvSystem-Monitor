@@ -151,6 +151,10 @@
     <string name="network_provider_loading">正在检测服务提供商…</string>
     <string name="network_provider_unavailable">不可用</string>
     <string name="network_provider_vpn_hint">VPN 已启用。此处可能显示 VPN 服务提供商。</string>
+    <string name="wifi_specs_link_speed">连接速率</string>
+    <string name="wifi_specs_frequency">频率</string>
+    <string name="wifi_specs_signal">信号</string>
+    <string name="wifi_specs_standard">标准</string>
     <string name="network_download">下载</string>
     <string name="network_upload">上传</string>
     <string name="network_total_received">已接收总计</string>
