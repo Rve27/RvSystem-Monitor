@@ -1,6 +1,7 @@
 package com.rve.systemmonitor.utils
 
 import android.content.Context
+import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -10,7 +11,26 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 
-val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "settings",
+    produceMigrations = { listOf(BlurEffectModeMigration) },
+)
+
+internal object BlurEffectModeMigration : DataMigration<Preferences> {
+    private val legacyKey = booleanPreferencesKey("blur_effect_enabled")
+
+    override suspend fun shouldMigrate(currentData: Preferences): Boolean = currentData[legacyKey] != null
+
+    override suspend fun migrate(currentData: Preferences): Preferences = currentData.toMutablePreferences().apply {
+        if (this[SettingsPreferences.BLUR_EFFECT_MODE_KEY] == null) {
+            this[SettingsPreferences.BLUR_EFFECT_MODE_KEY] =
+                if (this[legacyKey] == false) BlurEffectMode.DISABLED.name else BlurEffectMode.ENABLED.name
+        }
+        remove(legacyKey)
+    }
+
+    override suspend fun cleanUp() = Unit
+}
 
 class SettingsPreferences(private val context: Context) {
     companion object {
@@ -30,7 +50,7 @@ class SettingsPreferences(private val context: Context) {
         val USE_SHIZUKU_KEY = booleanPreferencesKey("use_shizuku")
         val USE_ROOT_KEY = booleanPreferencesKey("use_root")
         val UPDATES_PAUSED_UNTIL_KEY = longPreferencesKey("updates_paused_until")
-        val BLUR_EFFECT_ENABLED_KEY = booleanPreferencesKey("blur_effect_enabled")
+        val BLUR_EFFECT_MODE_KEY = stringPreferencesKey("blur_effect_mode")
         val NAV_BAR_BLUR_EFFECT_ENABLED_KEY = booleanPreferencesKey("nav_bar_blur_effect_enabled")
         val NAV_BAR_IS_FLOATING_KEY = booleanPreferencesKey("nav_bar_is_floating")
         val TEMPERATURE_UNIT_KEY = stringPreferencesKey("temperature_unit")
@@ -40,7 +60,10 @@ class SettingsPreferences(private val context: Context) {
     val useShizukuFlow: Flow<Boolean> = context.dataStore.getValueFlow(USE_SHIZUKU_KEY, false)
     val useRootFlow: Flow<Boolean> = context.dataStore.getValueFlow(USE_ROOT_KEY, false)
     val updatesPausedUntilFlow: Flow<Long> = context.dataStore.getValueFlow(UPDATES_PAUSED_UNTIL_KEY, 0L)
-    val blurEffectEnabledFlow: Flow<Boolean> = context.dataStore.getValueFlow(BLUR_EFFECT_ENABLED_KEY, true)
+    val blurEffectModeFlow: Flow<BlurEffectMode> = context.dataStore.getEnumFlow(
+        BLUR_EFFECT_MODE_KEY,
+        BlurEffectMode.ENABLED,
+    ) { BlurEffectMode.valueOf(it) }
     val navBarBlurEffectEnabledFlow: Flow<Boolean> = context.dataStore.getValueFlow(NAV_BAR_BLUR_EFFECT_ENABLED_KEY, true)
     val navBarIsFloatingFlow: Flow<Boolean> = context.dataStore.getValueFlow(NAV_BAR_IS_FLOATING_KEY, true)
     val themeModeFlow: Flow<ThemeMode> = context.dataStore.getEnumFlow(THEME_MODE_KEY, ThemeMode.SYSTEM) { ThemeMode.valueOf(it) }
@@ -80,7 +103,7 @@ class SettingsPreferences(private val context: Context) {
     suspend fun saveUseShizuku(enabled: Boolean) = context.dataStore.setValue(USE_SHIZUKU_KEY, enabled)
     suspend fun saveUseRoot(enabled: Boolean) = context.dataStore.setValue(USE_ROOT_KEY, enabled)
     suspend fun saveUpdatesPausedUntil(timestamp: Long) = context.dataStore.setValue(UPDATES_PAUSED_UNTIL_KEY, timestamp)
-    suspend fun saveBlurEffectEnabled(enabled: Boolean) = context.dataStore.setValue(BLUR_EFFECT_ENABLED_KEY, enabled)
+    suspend fun saveBlurEffectMode(mode: BlurEffectMode) = context.dataStore.setEnum(BLUR_EFFECT_MODE_KEY, mode)
     suspend fun saveNavBarBlurEffectEnabled(enabled: Boolean) = context.dataStore.setValue(NAV_BAR_BLUR_EFFECT_ENABLED_KEY, enabled)
     suspend fun saveNavBarIsFloating(enabled: Boolean) = context.dataStore.setValue(NAV_BAR_IS_FLOATING_KEY, enabled)
 }

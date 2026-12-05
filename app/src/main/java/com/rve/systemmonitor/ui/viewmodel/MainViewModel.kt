@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rve.systemmonitor.domain.repository.SettingsRepository
+import com.rve.systemmonitor.utils.BlurEffectMode
 import com.rve.systemmonitor.utils.ThemeMode
 import com.rve.systemmonitor.utils.VibrationIntensity
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -22,7 +23,7 @@ class MainViewModel @Inject constructor(settingsRepository: SettingsRepository) 
         settingsRepository.hapticFeedbackEnabled,
         settingsRepository.vibrationIntensity,
         settingsRepository.autoUpdateEnabled,
-        settingsRepository.blurEffectEnabled,
+        settingsRepository.blurEffectMode,
         settingsRepository.navBarBlurEffectEnabled,
         settingsRepository.navBarIsFloating,
     ) { args ->
@@ -33,7 +34,7 @@ class MainViewModel @Inject constructor(settingsRepository: SettingsRepository) 
             hapticFeedbackEnabled = args[3] as Boolean,
             vibrationIntensity = args[4] as VibrationIntensity,
             autoUpdateEnabled = args[5] as Boolean,
-            blurEffectEnabled = args[6] as Boolean,
+            blurEffectMode = args[6] as BlurEffectMode,
             navBarBlurEffectEnabled = args[7] as Boolean,
             navBarIsFloating = args[8] as Boolean,
         )
@@ -55,7 +56,7 @@ sealed interface MainUiState {
         val hapticFeedbackEnabled: Boolean,
         val vibrationIntensity: VibrationIntensity,
         val autoUpdateEnabled: Boolean,
-        val blurEffectEnabled: Boolean,
+        val blurEffectMode: BlurEffectMode,
         val navBarBlurEffectEnabled: Boolean,
         val navBarIsFloating: Boolean,
     ) : MainUiState

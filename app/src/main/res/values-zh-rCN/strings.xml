@@ -314,8 +314,11 @@
     <string name="settings_haptic_feedback">触感反馈</string>
     <string name="settings_haptic_description">交互时提供轻微振动</string>
     <string name="settings_vibration_intensity">振动强度</string>
-    <string name="settings_blur_effect">动态模糊</string>
-    <string name="settings_blur_description">在过渡期间为动画元素应用模糊效果</string>
+    <string name="settings_blur_effect">模糊效果</string>
+    <string name="settings_blur_description">选择过渡期间模糊效果的强度</string>
+    <string name="blur_effect_enabled">启用</string>
+    <string name="blur_effect_disabled">禁用</string>
+    <string name="blur_effect_reduced">减弱</string>
     <string name="appearance_hero_subtitle">让界面漂亮到足以放进截图炫耀。</string>
 
     <!-- Monitoring Settings Screen -->

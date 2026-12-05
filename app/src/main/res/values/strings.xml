@@ -323,8 +323,11 @@
     <string name="settings_haptic_feedback">Haptic Feedback</string>
     <string name="settings_haptic_description">Subtle vibrations on interaction</string>
     <string name="settings_vibration_intensity">Vibration Intensity</string>
-    <string name="settings_blur_effect">Motion Blur</string>
-    <string name="settings_blur_description">Applies blur to animated elements during transitions</string>
+    <string name="settings_blur_effect">Blur Effect</string>
+    <string name="settings_blur_description">Choose the strength of blur effects during transitions</string>
+    <string name="blur_effect_enabled">Enabled</string>
+    <string name="blur_effect_disabled">Disabled</string>
+    <string name="blur_effect_reduced">Reduced</string>
     <string name="settings_nav_bar_blur_effect">NavBar Blur Effect</string>
     <string name="settings_nav_bar_blur_description">Applies a transparent/blur effect to the bottom navigation bar</string>
     <string name="settings_nav_bar_floating">Floating NavBar</string>

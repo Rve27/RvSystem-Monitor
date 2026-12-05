@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
-import com.rve.systemmonitor.ui.theme.LocalBlurEffectEnabled
+import com.rve.systemmonitor.ui.theme.LocalBlurEffectMode
 
 /** Entry metadata key that marks root entries ([Route.Main], [Route.Setup]) exempt from the depth layer. */
 internal const val DEPTH_ROOT_METADATA_KEY = "depthRoot"
@@ -67,7 +67,7 @@ fun depthRootMetadata(): Map<String, Any> = mapOf(DEPTH_ROOT_METADATA_KEY to tru
  */
 fun depthLayerNavEntryDecorator(isPop: () -> Boolean, isGestureBack: () -> Boolean): NavEntryDecorator<NavKey> =
     NavEntryDecorator { entry ->
-        val blurEnabled = LocalBlurEffectEnabled.current
+        val radiusScale = LocalBlurEffectMode.current.radiusScale
         val scope = LocalNavAnimatedContentScope.current
         val transition = scope.transition
 
@@ -94,7 +94,7 @@ fun depthLayerNavEntryDecorator(isPop: () -> Boolean, isGestureBack: () -> Boole
             label = "depthDimAlpha",
         ) { state ->
             if (isCardState(state)) {
-                if (blurEnabled) MotionTokens.DEPTH_DIM_ALPHA else MotionTokens.DEPTH_DIM_ALPHA_NO_BLUR
+                if (radiusScale > 0f) MotionTokens.DEPTH_DIM_ALPHA else MotionTokens.DEPTH_DIM_ALPHA_NO_BLUR
             } else {
                 0f
             }
@@ -105,7 +105,7 @@ fun depthLayerNavEntryDecorator(isPop: () -> Boolean, isGestureBack: () -> Boole
                 if (isGestureLatched) MotionTokens.predictiveBackSpec() else MotionTokens.depthSpec()
             },
             label = "depthBlurRadius",
-        ) { state -> if (isBlurState(state) && blurEnabled) MotionTokens.DEPTH_BLUR_RADIUS else 0.dp }
+        ) { state -> if (isBlurState(state)) MotionTokens.DEPTH_BLUR_RADIUS * radiusScale else 0.dp }
 
         // Raw fraction of the current transition segment, 1:1 with the gesture. It only feeds
         // the corner override below, which ignores it outside gesture-driven segments.

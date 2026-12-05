@@ -1,17 +1,36 @@
 package com.rve.systemmonitor.domain.model
 
 import com.rve.systemmonitor.utils.AppLanguage
+import com.rve.systemmonitor.utils.BlurEffectMode
 import com.rve.systemmonitor.utils.TemperatureUnit
 import com.rve.systemmonitor.utils.ThemeMode
 import com.rve.systemmonitor.utils.VibrationIntensity
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.JsonTransformingSerializer
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 @Serializable
 data class BackupSettings(
+    @Serializable(with = AppSettingsMigrationSerializer::class)
     val app: AppSettings = AppSettings(),
     val monitoring: MonitoringSettings = MonitoringSettings(),
     val overlay: OverlaySettings = OverlaySettings(),
 )
+
+internal object AppSettingsMigrationSerializer : JsonTransformingSerializer<AppSettings>(AppSettings.serializer()) {
+    override fun transformDeserialize(element: JsonElement): JsonElement {
+        val settings = element.jsonObject
+        if ("blurEffectMode" in settings) return element
+        val enabled = settings["blurEffectEnabled"]?.jsonPrimitive?.boolean ?: return element
+        val mode = if (enabled) BlurEffectMode.ENABLED else BlurEffectMode.DISABLED
+        return JsonObject((settings - "blurEffectEnabled") + ("blurEffectMode" to JsonPrimitive(mode.name)))
+    }
+}
 
 @Serializable
 data class AppSettings(
@@ -25,7 +44,7 @@ data class AppSettings(
     val useShizuku: Boolean = false,
     val useRoot: Boolean = false,
     val updatesPausedUntil: Long = 0L,
-    val blurEffectEnabled: Boolean = true,
+    val blurEffectMode: BlurEffectMode = BlurEffectMode.ENABLED,
     val navBarBlurEffectEnabled: Boolean = true,
     val navBarIsFloating: Boolean = true,
     val temperatureUnit: TemperatureUnit = TemperatureUnit.CELSIUS,

@@ -73,7 +73,7 @@ import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
 import com.rve.systemmonitor.ui.components.item.InfoItem
 import com.rve.systemmonitor.ui.components.layout.ScreenLazyColumn
 import com.rve.systemmonitor.ui.components.row.TwoColumnInfoRow
-import com.rve.systemmonitor.ui.theme.LocalBlurEffectEnabled
+import com.rve.systemmonitor.ui.theme.LocalBlurEffectMode
 import com.rve.systemmonitor.ui.utils.rememberLifecycleAwareState
 import com.rve.systemmonitor.ui.viewmodel.BatteryViewModel
 import com.rve.systemmonitor.utils.TemperatureUnit
@@ -327,7 +327,7 @@ private fun BatteryOverviewCard(battery: Battery) {
     val spatialSpec = MaterialTheme.motionScheme.slowSpatialSpec<IntOffset>()
     val scaleSpec = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
     val effectsSpec = MaterialTheme.motionScheme.slowEffectsSpec<Float>()
-    val motionBlurRadius = if (LocalBlurEffectEnabled.current) 8f else 0f
+    val motionBlurRadius = 8f * LocalBlurEffectMode.current.radiusScale
 
     val batteryIcon = remember(battery.level, isCharging, battery.wattage) {
         if (isCharging) {

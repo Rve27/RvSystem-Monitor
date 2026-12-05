@@ -8,6 +8,7 @@ import com.rve.systemmonitor.domain.repository.SettingsRepository
 import com.rve.systemmonitor.privileged.PrivilegedAccess
 import com.rve.systemmonitor.shizuku.ShizukuManager
 import com.rve.systemmonitor.utils.AppLanguage
+import com.rve.systemmonitor.utils.BlurEffectMode
 import com.rve.systemmonitor.utils.TemperatureUnit
 import com.rve.systemmonitor.utils.ThemeMode
 import com.rve.systemmonitor.utils.VibrationIntensity
@@ -79,8 +80,8 @@ class SettingsViewModel @Inject constructor(
             initialValue = VibrationIntensity.LIGHT,
         )
 
-    val blurEffectEnabled: StateFlow<Boolean> = settingsRepository.blurEffectEnabled
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+    val blurEffectMode: StateFlow<BlurEffectMode> = settingsRepository.blurEffectMode
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), BlurEffectMode.ENABLED)
 
     val navBarBlurEffectEnabled: StateFlow<Boolean> = settingsRepository.navBarBlurEffectEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
@@ -187,9 +188,9 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun setBlurEffectEnabled(enabled: Boolean) {
+    fun setBlurEffectMode(mode: BlurEffectMode) {
         viewModelScope.launch {
-            settingsRepository.setBlurEffectEnabled(enabled)
+            settingsRepository.setBlurEffectMode(mode)
         }
     }
 

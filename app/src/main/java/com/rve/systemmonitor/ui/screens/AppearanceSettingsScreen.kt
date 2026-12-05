@@ -75,8 +75,9 @@ import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
 import com.rve.systemmonitor.ui.components.haptic.hapticClickable
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
 import com.rve.systemmonitor.ui.components.shape.LShape
-import com.rve.systemmonitor.ui.theme.LocalBlurEffectEnabled
+import com.rve.systemmonitor.ui.theme.LocalBlurEffectMode
 import com.rve.systemmonitor.ui.viewmodel.SettingsViewModel
+import com.rve.systemmonitor.utils.BlurEffectMode
 import com.rve.systemmonitor.utils.ThemeMode
 import com.rve.systemmonitor.utils.VibrationIntensity
 import kotlin.math.abs
@@ -86,7 +87,7 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val currentTheme by viewModel.themeMode.collectAsStateWithLifecycle()
     val amoledMode by viewModel.amoledMode.collectAsStateWithLifecycle()
-    val blurEffectEnabled by viewModel.blurEffectEnabled.collectAsStateWithLifecycle()
+    val blurEffectMode by viewModel.blurEffectMode.collectAsStateWithLifecycle()
     val navBarBlurEffectEnabled by viewModel.navBarBlurEffectEnabled.collectAsStateWithLifecycle()
     val navBarIsFloating by viewModel.navBarIsFloating.collectAsStateWithLifecycle()
     val hapticEnabled by viewModel.hapticFeedbackEnabled.collectAsStateWithLifecycle()
@@ -311,18 +312,13 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                             ),
                             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                         ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .hapticClickable { viewModel.setBlurEffectEnabled(!blurEffectEnabled) }
-                                    .padding(horizontal = 20.dp, vertical = 20.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                            Column(
+                                modifier = Modifier.padding(20.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                    modifier = Modifier.weight(1f),
                                 ) {
                                     Box(
                                         modifier = Modifier
@@ -353,28 +349,32 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                                     }
                                 }
 
-                                Switch(
-                                    checked = blurEffectEnabled,
-                                    onCheckedChange = { viewModel.setBlurEffectEnabled(it) },
-                                    colors = SwitchDefaults.colors(
-                                        checkedIconColor = MaterialTheme.colorScheme.primary,
-                                    ),
-                                    thumbContent = {
-                                        Crossfade(
-                                            targetState = blurEffectEnabled,
-                                            animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
-                                            label = "Blur Switch Icon",
-                                        ) { enabled ->
-                                            Icon(
-                                                painter = painterResource(
-                                                    if (enabled) R.drawable.check_rounded else R.drawable.close_rounded,
-                                                ),
-                                                contentDescription = null,
-                                                modifier = Modifier.size(SwitchDefaults.IconSize),
+                                val blurOptions = listOf(
+                                    BlurEffectMode.ENABLED to R.string.blur_effect_enabled,
+                                    BlurEffectMode.DISABLED to R.string.blur_effect_disabled,
+                                    BlurEffectMode.REDUCED to R.string.blur_effect_reduced,
+                                )
+
+                                SingleChoiceSegmentedButtonRow(
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    blurOptions.forEachIndexed { index, (mode, labelRes) ->
+                                        SegmentedButton(
+                                            shape = SegmentedButtonDefaults.itemShape(
+                                                index = index,
+                                                count = blurOptions.size,
+                                            ),
+                                            onClick = rememberHapticOnClick { viewModel.setBlurEffectMode(mode) },
+                                            selected = blurEffectMode == mode,
+                                        ) {
+                                            Text(
+                                                text = stringResource(labelRes),
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = if (blurEffectMode == mode) FontWeight.Bold else FontWeight.Normal,
                                             )
                                         }
-                                    },
-                                )
+                                    }
+                                }
                             }
                         }
 
@@ -760,7 +760,7 @@ private fun AppearanceHero(hapticEnabled: Boolean, vibrationIntensity: Vibration
     }
 
     val shakeOffset = remember { Animatable(0f) }
-    val blurRadius = abs(shakeOffset.value).dp / 2f
+    val blurRadius = abs(shakeOffset.value).dp / 2f * LocalBlurEffectMode.current.radiusScale
 
     LaunchedEffect(hapticEnabled, vibrationIntensity) {
         if (hapticEnabled) {
@@ -967,7 +967,7 @@ private fun AppearanceHero(hapticEnabled: Boolean, vibrationIntensity: Vibration
                 .padding(end = 16.dp, top = 16.dp)
                 .size(48.dp),
         ) { targetIcon ->
-            val motionBlurRadius = if (LocalBlurEffectEnabled.current) 10f else 0f
+            val motionBlurRadius = 10f * LocalBlurEffectMode.current.radiusScale
             val iconMotionBlur by transition.animateFloat(
                 transitionSpec = { MaterialTheme.motionScheme.defaultEffectsSpec() },
                 label = "Icon motion blur",

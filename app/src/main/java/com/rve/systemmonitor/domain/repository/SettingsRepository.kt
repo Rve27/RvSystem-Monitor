@@ -1,6 +1,7 @@
 package com.rve.systemmonitor.domain.repository
 
 import com.rve.systemmonitor.utils.AppLanguage
+import com.rve.systemmonitor.utils.BlurEffectMode
 import com.rve.systemmonitor.utils.TemperatureUnit
 import com.rve.systemmonitor.utils.ThemeMode
 import com.rve.systemmonitor.utils.VibrationIntensity
@@ -24,7 +25,7 @@ interface SettingsRepository {
     val useShizuku: Flow<Boolean>
     val useRoot: Flow<Boolean>
     val updatesPausedUntil: Flow<Long>
-    val blurEffectEnabled: Flow<Boolean>
+    val blurEffectMode: Flow<BlurEffectMode>
     val navBarBlurEffectEnabled: Flow<Boolean>
     val navBarIsFloating: Flow<Boolean>
     suspend fun setThemeMode(mode: ThemeMode)
@@ -44,7 +45,7 @@ interface SettingsRepository {
     suspend fun setUseShizuku(enabled: Boolean)
     suspend fun setUseRoot(enabled: Boolean)
     suspend fun setUpdatesPausedUntil(timestampMillis: Long)
-    suspend fun setBlurEffectEnabled(enabled: Boolean)
+    suspend fun setBlurEffectMode(mode: BlurEffectMode)
     suspend fun setNavBarBlurEffectEnabled(enabled: Boolean)
     suspend fun setNavBarIsFloating(enabled: Boolean)
     suspend fun exportSettings(): String

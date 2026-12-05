@@ -11,6 +11,7 @@ import com.rve.systemmonitor.domain.model.OverlayPosition
 import com.rve.systemmonitor.domain.model.OverlaySettings
 import com.rve.systemmonitor.domain.repository.SettingsRepository
 import com.rve.systemmonitor.utils.AppLanguage
+import com.rve.systemmonitor.utils.BlurEffectMode
 import com.rve.systemmonitor.utils.OverlayPreferences
 import com.rve.systemmonitor.utils.SettingsPreferences
 import com.rve.systemmonitor.utils.TemperatureUnit
@@ -68,7 +69,7 @@ class SettingsRepositoryImpl @Inject constructor(private val application: Applic
 
     override val updatesPausedUntil: Flow<Long> = settingsPreferences.updatesPausedUntilFlow
 
-    override val blurEffectEnabled: Flow<Boolean> = settingsPreferences.blurEffectEnabledFlow
+    override val blurEffectMode: Flow<BlurEffectMode> = settingsPreferences.blurEffectModeFlow
     override val navBarBlurEffectEnabled: Flow<Boolean> = settingsPreferences.navBarBlurEffectEnabledFlow
     override val navBarIsFloating: Flow<Boolean> = settingsPreferences.navBarIsFloatingFlow
 
@@ -142,8 +143,8 @@ class SettingsRepositoryImpl @Inject constructor(private val application: Applic
         settingsPreferences.saveUpdatesPausedUntil(timestampMillis)
     }
 
-    override suspend fun setBlurEffectEnabled(enabled: Boolean) {
-        settingsPreferences.saveBlurEffectEnabled(enabled)
+    override suspend fun setBlurEffectMode(mode: BlurEffectMode) {
+        settingsPreferences.saveBlurEffectMode(mode)
     }
 
     override suspend fun setNavBarBlurEffectEnabled(enabled: Boolean) {
@@ -178,7 +179,9 @@ class SettingsRepositoryImpl @Inject constructor(private val application: Applic
                 useShizuku = appPrefs[SettingsPreferences.USE_SHIZUKU_KEY] ?: false,
                 useRoot = appPrefs[SettingsPreferences.USE_ROOT_KEY] ?: false,
                 updatesPausedUntil = appPrefs[SettingsPreferences.UPDATES_PAUSED_UNTIL_KEY] ?: 0L,
-                blurEffectEnabled = appPrefs[SettingsPreferences.BLUR_EFFECT_ENABLED_KEY] ?: true,
+                blurEffectMode = appPrefs[SettingsPreferences.BLUR_EFFECT_MODE_KEY]?.let {
+                    runCatching { BlurEffectMode.valueOf(it) }.getOrNull()
+                } ?: BlurEffectMode.ENABLED,
                 navBarBlurEffectEnabled = appPrefs[SettingsPreferences.NAV_BAR_BLUR_EFFECT_ENABLED_KEY] ?: true,
                 navBarIsFloating = appPrefs[SettingsPreferences.NAV_BAR_IS_FLOATING_KEY] ?: true,
                 temperatureUnit =
@@ -234,7 +237,7 @@ class SettingsRepositoryImpl @Inject constructor(private val application: Applic
             prefs[SettingsPreferences.USE_SHIZUKU_KEY] = backup.app.useShizuku
             prefs[SettingsPreferences.USE_ROOT_KEY] = backup.app.useRoot && !backup.app.useShizuku
             prefs[SettingsPreferences.UPDATES_PAUSED_UNTIL_KEY] = backup.app.updatesPausedUntil
-            prefs[SettingsPreferences.BLUR_EFFECT_ENABLED_KEY] = backup.app.blurEffectEnabled
+            prefs[SettingsPreferences.BLUR_EFFECT_MODE_KEY] = backup.app.blurEffectMode.name
             prefs[SettingsPreferences.NAV_BAR_BLUR_EFFECT_ENABLED_KEY] = backup.app.navBarBlurEffectEnabled
             prefs[SettingsPreferences.NAV_BAR_IS_FLOATING_KEY] = backup.app.navBarIsFloating
             prefs[SettingsPreferences.TEMPERATURE_UNIT_KEY] = backup.app.temperatureUnit.name

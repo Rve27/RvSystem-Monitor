@@ -57,7 +57,7 @@ class MainActivity : ComponentActivity() {
                 val isSetupCompleted = successState.isSetupCompleted
                 val hapticEnabled = successState.hapticFeedbackEnabled
                 val vibrationIntensity = successState.vibrationIntensity
-                val blurEffectEnabled = successState.blurEffectEnabled
+                val blurEffectMode = successState.blurEffectMode
                 val navBarBlurEffectEnabled = successState.navBarBlurEffectEnabled
                 val navBarIsFloating = successState.navBarIsFloating
                 val darkTheme = when (themeMode) {
@@ -71,7 +71,7 @@ class MainActivity : ComponentActivity() {
                     amoledMode,
                     hapticEnabled,
                     vibrationIntensity,
-                    blurEffectEnabled,
+                    blurEffectMode,
                     navBarBlurEffectEnabled,
                     navBarIsFloating,
                 ) {

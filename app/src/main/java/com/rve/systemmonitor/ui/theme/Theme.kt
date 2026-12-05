@@ -21,9 +21,10 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.rve.systemmonitor.ui.components.haptic.LocalHapticEnabled
 import com.rve.systemmonitor.ui.components.haptic.LocalVibrationIntensity
+import com.rve.systemmonitor.utils.BlurEffectMode
 import com.rve.systemmonitor.utils.VibrationIntensity
 
-val LocalBlurEffectEnabled = compositionLocalOf { true }
+val LocalBlurEffectMode = compositionLocalOf { BlurEffectMode.ENABLED }
 val LocalNavBarBlurEffectEnabled = compositionLocalOf { true }
 val LocalNavBarIsFloating = compositionLocalOf { true }
 
@@ -33,7 +34,7 @@ fun RvSystemMonitorTheme(
     amoledMode: Boolean = false,
     hapticEnabled: Boolean = true,
     vibrationIntensity: VibrationIntensity = VibrationIntensity.LIGHT,
-    blurEffectEnabled: Boolean = true,
+    blurEffectMode: BlurEffectMode = BlurEffectMode.ENABLED,
     navBarBlurEffectEnabled: Boolean = true,
     navBarIsFloating: Boolean = true,
     content: @Composable () -> Unit,
@@ -68,7 +69,7 @@ fun RvSystemMonitorTheme(
             CompositionLocalProvider(
                 LocalHapticEnabled provides hapticEnabled,
                 LocalVibrationIntensity provides vibrationIntensity,
-                LocalBlurEffectEnabled provides blurEffectEnabled,
+                LocalBlurEffectMode provides blurEffectMode,
                 LocalNavBarBlurEffectEnabled provides navBarBlurEffectEnabled,
                 LocalNavBarIsFloating provides navBarIsFloating,
             ) {
