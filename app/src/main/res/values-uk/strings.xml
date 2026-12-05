@@ -149,9 +149,12 @@
     <string name="title_network_info">Інфо про мережу</string>
     <string name="network_overview_title">Мережева активність</string>
     <string name="network_provider_title">Інтернет-провайдер</string>
+    <string name="network_provider_ip_label">Публічна IP-адреса</string>
+    <string name="network_provider_location_label">Приблизне місцезнаходження (за IP)</string>
     <string name="network_provider_loading">Визначення провайдера…</string>
+    <string name="network_lookup_loading">Визначення…</string>
     <string name="network_provider_unavailable">Недоступно</string>
-    <string name="network_provider_vpn_hint">VPN активний. Тут може відображатися VPN-провайдер.</string>
+    <string name="network_provider_vpn_hint">VPN активний. Провайдер, IP-адреса та місцезнаходження можуть стосуватися VPN-сервера.</string>
     <string name="wifi_specs_link_speed">Швидкість з\'єднання</string>
     <string name="wifi_specs_frequency">Частота</string>
     <string name="wifi_specs_signal">Сигнал</string>

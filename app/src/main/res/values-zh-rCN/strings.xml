@@ -148,9 +148,12 @@
     <string name="title_network_info">网络信息</string>
     <string name="network_overview_title">网络活动</string>
     <string name="network_provider_title">互联网服务提供商</string>
+    <string name="network_provider_ip_label">公网 IP 地址</string>
+    <string name="network_provider_location_label">大致位置（按 IP）</string>
     <string name="network_provider_loading">正在检测服务提供商…</string>
+    <string name="network_lookup_loading">正在检测…</string>
     <string name="network_provider_unavailable">不可用</string>
-    <string name="network_provider_vpn_hint">VPN 已启用。此处可能显示 VPN 服务提供商。</string>
+    <string name="network_provider_vpn_hint">VPN 已启用。服务提供商、IP 地址和位置可能指向 VPN 服务器。</string>
     <string name="wifi_specs_link_speed">连接速率</string>
     <string name="wifi_specs_frequency">频率</string>
     <string name="wifi_specs_signal">信号</string>

@@ -8,12 +8,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.rve.systemmonitor.R
+import com.rve.systemmonitor.domain.model.InternetProviderState
 import com.rve.systemmonitor.domain.model.WifiSpecs
 import com.rve.systemmonitor.ui.theme.RvSystemMonitorTheme
 import com.rve.systemmonitor.ui.viewmodel.NetworkUiState
@@ -146,8 +149,75 @@ class NetworkTopSectionTest {
         assertEquals(collapsedTop, overviewTop(), 1f)
     }
 
+    @Test
+    fun providerIpAndLocationAreShown() {
+        setProvider(
+            InternetProviderState.Available(
+                name = "Example Internet",
+                ipAddress = "192.0.2.1",
+                location = "San Jose, California, United States",
+            ),
+        )
+        settle()
+        composeRule.onNodeWithText("Example Internet").assertExists()
+        composeRule.onNodeWithText("192.0.2.1").assertExists()
+        composeRule.onNodeWithText("San Jose, California, United States").assertExists()
+    }
+
+    @Test
+    fun loadingShowsPlaceholdersForAllFields() {
+        composeRule.onNodeWithText(context.getString(R.string.network_provider_loading)).assertExists()
+        composeRule.onAllNodesWithText(context.getString(R.string.network_lookup_loading)).assertCountEquals(2)
+    }
+
+    @Test
+    fun unavailableShowsPerFieldPlaceholders() {
+        setProvider(InternetProviderState.Unavailable)
+        settle()
+        composeRule.onAllNodesWithText(context.getString(R.string.network_provider_unavailable)).assertCountEquals(3)
+    }
+
+    @Test
+    fun partialDataKeepsMissingFieldsAsUnavailable() {
+        setProvider(InternetProviderState.Available(ipAddress = "192.0.2.9"))
+        settle()
+        composeRule.onNodeWithText("192.0.2.9").assertExists()
+        composeRule.onAllNodesWithText(context.getString(R.string.network_provider_unavailable)).assertCountEquals(2)
+    }
+
+    @Test
+    fun vpnHintShowsEvenWithoutProviderName() {
+        setProvider(InternetProviderState.Available(ipAddress = "198.51.100.7", viaVpn = true))
+        settle()
+        composeRule.onNodeWithText(context.getString(R.string.network_provider_vpn_hint)).assertExists()
+    }
+
+    @Test
+    fun ipv6AddressIsShown() {
+        setProvider(InternetProviderState.Available(ipAddress = "2001:0db8:85a3:0000:0000:8a2e:0370:7334"))
+        settle()
+        composeRule.onNodeWithText("2001:0db8:85a3:0000:0000:8a2e:0370:7334").assertExists()
+    }
+
+    @Test
+    fun providerTransitionReplacesOldValues() {
+        setProvider(InternetProviderState.Available(ipAddress = "192.0.2.1", location = "Kyiv, Ukraine"))
+        settle()
+        setProvider(InternetProviderState.Available(ipAddress = "198.51.100.9", location = "Berlin, Germany"))
+        settle()
+        composeRule.onNodeWithText("192.0.2.1").assertDoesNotExist()
+        composeRule.onNodeWithText("Kyiv, Ukraine").assertDoesNotExist()
+        composeRule.onNodeWithText("198.51.100.9").assertExists()
+        composeRule.onNodeWithText("Berlin, Germany").assertExists()
+    }
+
     private fun setWifiSpecs(value: WifiSpecs?) {
         composeRule.runOnIdle { uiState.value = uiState.value.copy(wifiSpecs = value) }
+        composeRule.mainClock.advanceTimeByFrame()
+    }
+
+    private fun setProvider(value: InternetProviderState) {
+        composeRule.runOnIdle { uiState.value = uiState.value.copy(internetProvider = value) }
         composeRule.mainClock.advanceTimeByFrame()
     }
 

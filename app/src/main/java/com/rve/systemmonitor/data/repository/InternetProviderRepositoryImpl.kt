@@ -110,16 +110,26 @@ internal class InternetProviderResolver(
                 emit(InternetProviderState.Unavailable)
                 return@transformLatest
             }
-            val state = result.name?.let { InternetProviderState.Available(it, connection.viaVpn) } ?: InternetProviderState.Unavailable
+            val state = result.toState(connection) ?: InternetProviderState.Unavailable
             cache = CachedProvider(
                 connection = connection,
                 state = state,
                 savedAtMillis = nowMillis(),
-                ttlMillis = if (result.name != null) 600_000L else result.retryAfterMillis ?: 30_000L,
+                ttlMillis = if (state is InternetProviderState.Available) 600_000L else result.retryAfterMillis ?: 30_000L,
             )
             emit(state)
         }
         .buffer(0)
+
+    private fun ProviderLookupResult.toState(connection: ProviderConnection): InternetProviderState? {
+        if (name == null && ipAddress == null && location == null) return null
+        return InternetProviderState.Available(
+            name = name,
+            ipAddress = ipAddress,
+            location = location,
+            viaVpn = connection.viaVpn,
+        )
+    }
 
     private data class CachedProvider(
         val connection: ProviderConnection,

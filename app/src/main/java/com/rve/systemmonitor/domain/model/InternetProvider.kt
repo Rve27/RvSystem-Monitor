@@ -8,5 +8,10 @@ sealed interface InternetProviderState {
 
     data object Unavailable : InternetProviderState
 
-    data class Available(val name: String, val viaVpn: Boolean = false) : InternetProviderState
+    data class Available(
+        val name: String? = null,
+        val ipAddress: String? = null,
+        val location: String? = null,
+        val viaVpn: Boolean = false,
+    ) : InternetProviderState
 }

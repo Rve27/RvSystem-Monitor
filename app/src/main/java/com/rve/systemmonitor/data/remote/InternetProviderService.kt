@@ -30,7 +30,7 @@ class InternetProviderService @Inject constructor(private val okHttpClient: OkHt
             .retryOnConnectionFailure(false)
             .build()
         val request = Request.Builder()
-            .url("https://ipwho.is/?fields=success,connection.isp,connection.org")
+            .url("https://ipwho.is/?fields=success,connection.isp,connection.org,ip,city,region,country")
             .header("Cache-Control", "no-store")
             .build()
         val call = client.newCall(request)
@@ -48,7 +48,7 @@ class InternetProviderService @Inject constructor(private val okHttpClient: OkHt
 
                                 !it.isSuccessful -> ProviderLookupResult()
 
-                                else -> ProviderLookupResult(name = parseInternetProviderResponse(it.body.string()))
+                                else -> parseInternetProviderResponse(it.body.string()) ?: ProviderLookupResult()
                             }
                         }
                     } catch (_: IOException) {
@@ -68,18 +68,31 @@ class InternetProviderService @Inject constructor(private val okHttpClient: OkHt
     }
 }
 
-internal data class ProviderLookupResult(val name: String? = null, val retryAfterMillis: Long? = null)
+internal data class ProviderLookupResult(
+    val name: String? = null,
+    val ipAddress: String? = null,
+    val location: String? = null,
+    val retryAfterMillis: Long? = null,
+)
 
 private val providerJson = Json { ignoreUnknownKeys = true }
 
-internal fun parseInternetProviderResponse(body: String): String? = try {
+internal fun parseInternetProviderResponse(body: String): ProviderLookupResult? = try {
     val response = providerJson.decodeFromString<ProviderResponse>(body)
-    if (response.success) {
-        response.connection?.isp?.trim()?.takeIf { it.isNotEmpty() }
-            ?: response.connection?.org?.trim()?.takeIf { it.isNotEmpty() }
-    } else {
-        null
-    }
+    if (!response.success) return null
+    val name = response.connection?.isp?.trim()?.takeIf { it.isNotEmpty() }
+        ?: response.connection?.org?.trim()?.takeIf { it.isNotEmpty() }
+    val locationParts = listOfNotNull(
+        response.city?.trim()?.takeIf { it.isNotEmpty() },
+        response.region?.trim()?.takeIf { it.isNotEmpty() },
+        response.country?.trim()?.takeIf { it.isNotEmpty() },
+    )
+    val distinctParts = mutableListOf<String>()
+    locationParts.forEach { part -> if (distinctParts.none { it.equals(part, ignoreCase = true) }) distinctParts.add(part) }
+    val ip = response.ip?.trim()?.takeIf { it.isNotEmpty() }
+    val location = distinctParts.joinToString(", ").takeIf { it.isNotEmpty() }
+    if (name == null && ip == null && location == null) return null
+    ProviderLookupResult(name = name, ipAddress = ip, location = location)
 } catch (_: SerializationException) {
     null
 }
@@ -88,7 +101,14 @@ internal fun providerRetryAfterMillis(value: String?): Long =
     TimeUnit.SECONDS.toMillis(value?.trim()?.toLongOrNull()?.takeIf { it > 0 } ?: 86_400L)
 
 @Serializable
-private data class ProviderResponse(val success: Boolean = false, val connection: ProviderConnectionResponse? = null)
+private data class ProviderResponse(
+    val success: Boolean = false,
+    val ip: String? = null,
+    val city: String? = null,
+    val region: String? = null,
+    val country: String? = null,
+    val connection: ProviderConnectionResponse? = null,
+)
 
 @Serializable
 private data class ProviderConnectionResponse(val isp: String? = null, val org: String? = null)

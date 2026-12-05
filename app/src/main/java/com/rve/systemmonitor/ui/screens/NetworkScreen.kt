@@ -344,28 +344,41 @@ private fun NetworkOverviewCard(total: NetworkInterface, internetProvider: Inter
 
 @Composable
 private fun InternetProviderRow(provider: InternetProviderState) {
+    val providerValue = when (provider) {
+        InternetProviderState.Loading -> stringResource(R.string.network_provider_loading)
+        InternetProviderState.Unavailable -> stringResource(R.string.network_provider_unavailable)
+        is InternetProviderState.Available -> provider.name ?: stringResource(R.string.network_provider_unavailable)
+    }
+    val ipValue = when (provider) {
+        InternetProviderState.Loading -> stringResource(R.string.network_lookup_loading)
+        InternetProviderState.Unavailable -> stringResource(R.string.network_provider_unavailable)
+        is InternetProviderState.Available -> provider.ipAddress ?: stringResource(R.string.network_provider_unavailable)
+    }
+    val locationValue = when (provider) {
+        InternetProviderState.Loading -> stringResource(R.string.network_lookup_loading)
+        InternetProviderState.Unavailable -> stringResource(R.string.network_provider_unavailable)
+        is InternetProviderState.Available -> provider.location ?: stringResource(R.string.network_provider_unavailable)
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.4f))
             .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(
-            text = stringResource(R.string.network_provider_title),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurface,
+        ProviderDetail(
+            label = stringResource(R.string.network_provider_title),
+            value = providerValue,
         )
-        Text(
-            text = when (provider) {
-                InternetProviderState.Loading -> stringResource(R.string.network_provider_loading)
-                InternetProviderState.Unavailable -> stringResource(R.string.network_provider_unavailable)
-                is InternetProviderState.Available -> provider.name
-            },
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        ProviderDetail(
+            label = stringResource(R.string.network_provider_ip_label),
+            value = ipValue,
+        )
+        ProviderDetail(
+            label = stringResource(R.string.network_provider_location_label),
+            value = locationValue,
         )
         if (provider is InternetProviderState.Available && provider.viaVpn) {
             Text(
@@ -374,6 +387,23 @@ private fun InternetProviderRow(provider: InternetProviderState) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+}
+
+@Composable
+private fun ProviderDetail(label: String, value: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

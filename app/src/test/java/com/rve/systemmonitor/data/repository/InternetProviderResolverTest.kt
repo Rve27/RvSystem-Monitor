@@ -279,4 +279,84 @@ class InternetProviderResolverTest {
             assertEquals(2, calls)
         }
     }
+
+    @Test
+    fun propagatesIpAndLocationAndCachesThem() = runBlocking {
+        var calls = 0
+        var now = 0L
+        val resolver = InternetProviderResolver(
+            lookup = {
+                calls++
+                ProviderLookupResult("Example Internet", "192.0.2.1", "Kyiv, Ukraine")
+            },
+            nowMillis = { now },
+            isCurrentConnection = { true },
+        )
+        val expected = InternetProviderState.Available("Example Internet", "192.0.2.1", "Kyiv, Ukraine")
+
+        assertEquals(listOf(InternetProviderState.Loading, expected), resolver.observe(flowOf(network)).toList())
+        now = 599_999L
+        assertEquals(listOf(expected), resolver.observe(flowOf(network)).toList())
+        assertEquals(1, calls)
+    }
+
+    @Test
+    fun partialSuccessWithoutProviderUsesSuccessCooldown() = runBlocking {
+        var calls = 0
+        var now = 0L
+        val resolver = InternetProviderResolver(
+            lookup = {
+                calls++
+                ProviderLookupResult(ipAddress = "192.0.2.9")
+            },
+            nowMillis = { now },
+            isCurrentConnection = { true },
+        )
+        val expected = InternetProviderState.Available(ipAddress = "192.0.2.9")
+
+        assertEquals(listOf(InternetProviderState.Loading, expected), resolver.observe(flowOf(network)).toList())
+        now = 599_999L
+        assertEquals(listOf(expected), resolver.observe(flowOf(network)).toList())
+        assertEquals(1, calls)
+        now = 600_000L
+        assertEquals(listOf(InternetProviderState.Loading, expected), resolver.observe(flowOf(network)).toList())
+        assertEquals(2, calls)
+    }
+
+    @Test
+    fun vpnFlagIsKeptWithIpAndLocation() = runBlocking {
+        val resolver = InternetProviderResolver(
+            lookup = { ProviderLookupResult("Exit ISP", "198.51.100.7", "Frankfurt, Hesse, Germany") },
+            nowMillis = { 0L },
+            isCurrentConnection = { true },
+        )
+
+        assertEquals(
+            InternetProviderState.Available("Exit ISP", "198.51.100.7", "Frankfurt, Hesse, Germany", viaVpn = true),
+            resolver.observe(flowOf(network.copy(viaVpn = true))).toList().last(),
+        )
+    }
+
+    @Test
+    fun networkChangeRefreshesIpAndLocation() = runBlocking {
+        var calls = 0
+        val resolver = InternetProviderResolver(
+            lookup = {
+                calls++
+                ProviderLookupResult(ipAddress = "192.0.2.$calls")
+            },
+            nowMillis = { 0L },
+            isCurrentConnection = { true },
+        )
+
+        assertEquals(
+            InternetProviderState.Available(ipAddress = "192.0.2.1"),
+            resolver.observe(flowOf(network)).toList().last(),
+        )
+        assertEquals(
+            InternetProviderState.Available(ipAddress = "192.0.2.2"),
+            resolver.observe(flowOf(ProviderConnection(2L))).toList().last(),
+        )
+        assertEquals(2, calls)
+    }
 }

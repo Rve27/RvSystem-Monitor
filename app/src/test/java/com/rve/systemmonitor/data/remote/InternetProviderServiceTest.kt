@@ -20,12 +20,53 @@ import org.junit.Test
 
 class InternetProviderServiceTest {
     @Test
-    fun parsesIspWithoutKeepingOtherResponseFields() {
+    fun parsesIpLocationAndProvider() {
         assertEquals(
-            "Example Internet",
-            parseInternetProviderResponse(
-                """{"success":true,"ip":"192.0.2.1","connection":{"isp":" Example Internet ","org":"Parent Company","asn":123}}""",
+            ProviderLookupResult(
+                name = "Example Internet",
+                ipAddress = "192.0.2.1",
+                location = "San Jose, California, United States",
             ),
+            parseInternetProviderResponse(
+                """{"success":true,"ip":"192.0.2.1","city":"San Jose","region":"California","country":"United States","connection":{"isp":" Example Internet ","org":"Parent Company","asn":123}}""",
+            ),
+        )
+    }
+
+    @Test
+    fun supportsIpv6AndTrimsFields() {
+        assertEquals(
+            ProviderLookupResult(
+                ipAddress = "2001:db8::1",
+                location = "Kyiv, Ukraine",
+            ),
+            parseInternetProviderResponse(
+                """{"success":true,"ip":" 2001:db8::1 ","city":" Kyiv ","region":"","country":" Ukraine "}""",
+            ),
+        )
+    }
+
+    @Test
+    fun locationDeduplicatesPartsIgnoringCaseAndPreservesOrder() {
+        assertEquals(
+            ProviderLookupResult(location = "Kyiv, Ukraine"),
+            parseInternetProviderResponse("""{"success":true,"city":"Kyiv","region":"KYIV","country":"Ukraine"}"""),
+        )
+        assertEquals(
+            ProviderLookupResult(location = "Ukraine"),
+            parseInternetProviderResponse("""{"success":true,"city":"  ","region":null,"country":"Ukraine"}"""),
+        )
+    }
+
+    @Test
+    fun partialResponsesKeepIpOrLocationWithoutProvider() {
+        assertEquals(
+            ProviderLookupResult(ipAddress = "192.0.2.9"),
+            parseInternetProviderResponse("""{"success":true,"ip":"192.0.2.9"}"""),
+        )
+        assertEquals(
+            ProviderLookupResult(location = "Berlin, Germany"),
+            parseInternetProviderResponse("""{"success":true,"city":"Berlin","country":"Germany"}"""),
         )
     }
 
@@ -34,15 +75,15 @@ class InternetProviderServiceTest {
         listOf("\"\"", "\"   \"", "null").forEach { isp ->
             assertEquals(
                 "Parent Company",
-                parseInternetProviderResponse("""{"success":true,"connection":{"isp":$isp,"org":" Parent Company "}}"""),
+                parseInternetProviderResponse("""{"success":true,"connection":{"isp":$isp,"org":" Parent Company "}}""")?.name,
             )
         }
-        assertEquals("Parent Company", parseInternetProviderResponse("""{"success":true,"connection":{"org":"Parent Company"}}"""))
+        assertEquals("Parent Company", parseInternetProviderResponse("""{"success":true,"connection":{"org":"Parent Company"}}""")?.name)
     }
 
     @Test
     fun supportsUnicodeProviderNames() {
-        assertEquals("中国电信", parseInternetProviderResponse("""{"success":true,"connection":{"isp":"中国电信"}}"""))
+        assertEquals("中国电信", parseInternetProviderResponse("""{"success":true,"connection":{"isp":"中国电信"}}""")?.name)
     }
 
     @Test
@@ -59,6 +100,8 @@ class InternetProviderServiceTest {
             """{"success":true,"connection":null}""",
             """{"success":true,"connection":{"isp":" ","org":""}}""",
             """{"success":true,"connection":{"isp":123}}""",
+            """{"success":true,"ip":123}""",
+            """{"success":true,"ip":"  ","city":"","region":null,"country":" "}""",
         ).forEach { assertNull(it, parseInternetProviderResponse(it)) }
     }
 
@@ -73,25 +116,31 @@ class InternetProviderServiceTest {
     }
 
     @Test
-    fun lookupRequestsOnlyProviderFieldsOverHttps() = runBlocking {
+    fun lookupRequestsProviderIpAndLocationFieldsOverHttps() = runBlocking {
         val client = OkHttpClient.Builder().addInterceptor { chain ->
             val request = chain.request()
             assertEquals("https", request.url.scheme)
             assertEquals("ipwho.is", request.url.host)
             assertEquals("/", request.url.encodedPath)
             assertEquals(setOf("fields"), request.url.queryParameterNames)
-            assertEquals("success,connection.isp,connection.org", request.url.queryParameter("fields"))
+            assertEquals("success,connection.isp,connection.org,ip,city,region,country", request.url.queryParameter("fields"))
             assertEquals("no-store", request.header("Cache-Control"))
             Response.Builder()
                 .request(request)
                 .protocol(Protocol.HTTP_1_1)
                 .code(200)
                 .message("OK")
-                .body("""{"success":true,"connection":{"isp":"Example Internet"}}""".toResponseBody())
+                .body(
+                    """{"success":true,"ip":"192.0.2.1","city":"San Jose","region":"California","country":"United States","connection":{"isp":"Example Internet"}}"""
+                        .toResponseBody(),
+                )
                 .build()
         }.build()
 
-        assertEquals(ProviderLookupResult("Example Internet"), InternetProviderService(client).lookup())
+        assertEquals(
+            ProviderLookupResult("Example Internet", "192.0.2.1", "San Jose, California, United States"),
+            InternetProviderService(client).lookup(),
+        )
     }
 
     @Test
