@@ -18,6 +18,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -149,7 +150,7 @@ private fun NetworkScreenContent(uiState: NetworkUiState) {
     val interfaces = uiState.networkData.interfaces
     val totalTraffic = interfaces.sumOf { it.rxBytes + it.txBytes }.coerceAtLeast(1L)
 
-    ScreenLazyColumn {
+    ScreenLazyColumn(contentPadding = PaddingValues(vertical = 16.dp)) {
         item(key = "network_top") {
             NetworkTopSection(uiState = uiState)
         }
