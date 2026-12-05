@@ -2,7 +2,7 @@ package com.rve.systemmonitor.ui.screens
 
 import android.net.wifi.ScanResult
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.CapturedAnimatedVisibility
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -46,7 +46,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -187,13 +186,9 @@ private fun NetworkScreenContent(uiState: NetworkUiState) {
 @Composable
 internal fun NetworkTopSection(uiState: NetworkUiState) {
     val wifiSpecs = uiState.wifiSpecs
-    var lastWifiSpecs by remember { mutableStateOf(wifiSpecs) }
-    SideEffect {
-        if (wifiSpecs != null) lastWifiSpecs = wifiSpecs
-    }
 
     Column {
-        AnimatedVisibility(
+        CapturedAnimatedVisibility(
             visible = wifiSpecs != null,
             enter = expandVertically(
                 animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
@@ -204,7 +199,7 @@ internal fun NetworkTopSection(uiState: NetworkUiState) {
                 shrinkTowards = Alignment.Top,
             ) + fadeOut(animationSpec = MaterialTheme.motionScheme.slowEffectsSpec()),
         ) {
-            (wifiSpecs ?: lastWifiSpecs)?.let { specs ->
+            wifiSpecs?.let { specs ->
                 Column {
                     WifiSpecsCard(specs = specs)
                     Spacer(Modifier.height(16.dp))

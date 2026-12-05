@@ -72,7 +72,8 @@ class NetworkTopSectionTest {
         val exitingTop = overviewTop()
         assertTrue(exitingTop > collapsedTop)
         assertTrue(exitingTop < expandedTop)
-        composeRule.onNodeWithText("-62 dBm").assertExists()
+        composeRule.onNodeWithText(wifiTitle).assertDoesNotExist()
+        composeRule.onNodeWithText("-62 dBm").assertDoesNotExist()
 
         settle()
         composeRule.onNodeWithText(wifiTitle).assertDoesNotExist()
@@ -102,7 +103,7 @@ class NetworkTopSectionTest {
 
         setWifiSpecs(null)
         composeRule.mainClock.advanceTimeBy(96)
-        composeRule.onNodeWithText("-62 dBm").assertExists()
+        composeRule.onNodeWithText("-62 dBm").assertDoesNotExist()
 
         setWifiSpecs(specs.copy(rssiDbm = -48, linkSpeedMbps = 540))
         composeRule.mainClock.advanceTimeBy(96)
