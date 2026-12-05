@@ -503,6 +503,7 @@ fun ContributorRow(contributor: GitHubContributor, onClick: () -> Unit) {
             "kugumin" -> R.drawable.avatar_kugumin
             "theovilardo" -> R.drawable.avatar_theovilardo
             "chenlongapps" -> R.drawable.avatar_chenlongapps
+            "rickeal-boss" -> R.drawable.avatar_rickealboss
             else -> contributor.avatarUrl
         }
     }

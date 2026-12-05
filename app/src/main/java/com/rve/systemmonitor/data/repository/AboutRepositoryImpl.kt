@@ -23,6 +23,12 @@ class AboutRepositoryImpl @Inject constructor() : AboutRepository {
                 name = "Dimas Dwi Ariyanto",
             ),
             GitHubContributor(
+                login = "Rickeal-Boss",
+                avatarUrl = "https://github.com/Rickeal-Boss.png",
+                htmlUrl = "https://github.com/Rickeal-Boss",
+                name = "Final Station",
+            ),
+            GitHubContributor(
                 login = "Kugumin",
                 avatarUrl = "https://github.com/Kugumin.png",
                 htmlUrl = "https://github.com/Kugumin",
