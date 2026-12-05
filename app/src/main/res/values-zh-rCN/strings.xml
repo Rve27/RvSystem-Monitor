@@ -147,6 +147,10 @@
     <!-- Network Screen -->
     <string name="title_network_info">网络信息</string>
     <string name="network_overview_title">网络活动</string>
+    <string name="network_provider_title">互联网服务提供商</string>
+    <string name="network_provider_loading">正在检测服务提供商…</string>
+    <string name="network_provider_unavailable">不可用</string>
+    <string name="network_provider_vpn_hint">VPN 已启用。此处可能显示 VPN 服务提供商。</string>
     <string name="network_download">下载</string>
     <string name="network_upload">上传</string>
     <string name="network_total_received">已接收总计</string>

@@ -148,6 +148,10 @@
     <!-- Network Screen -->
     <string name="title_network_info">Інфо про мережу</string>
     <string name="network_overview_title">Мережева активність</string>
+    <string name="network_provider_title">Інтернет-провайдер</string>
+    <string name="network_provider_loading">Визначення провайдера…</string>
+    <string name="network_provider_unavailable">Недоступно</string>
+    <string name="network_provider_vpn_hint">VPN активний. Тут може відображатися VPN-провайдер.</string>
     <string name="network_download">Завантаження</string>
     <string name="network_upload">Відправлення</string>
     <string name="network_total_received">Всього отримано</string>

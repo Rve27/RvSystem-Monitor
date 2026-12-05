@@ -4,6 +4,7 @@ import com.rve.systemmonitor.data.repository.AboutRepositoryImpl
 import com.rve.systemmonitor.data.repository.BatteryRepositoryImpl
 import com.rve.systemmonitor.data.repository.CpuRepositoryImpl
 import com.rve.systemmonitor.data.repository.HardwareRepositoryImpl
+import com.rve.systemmonitor.data.repository.InternetProviderRepositoryImpl
 import com.rve.systemmonitor.data.repository.MemoryRepositoryImpl
 import com.rve.systemmonitor.data.repository.NetworkRepositoryImpl
 import com.rve.systemmonitor.data.repository.OverlayRepositoryImpl
@@ -14,6 +15,7 @@ import com.rve.systemmonitor.domain.repository.AboutRepository
 import com.rve.systemmonitor.domain.repository.BatteryRepository
 import com.rve.systemmonitor.domain.repository.CpuRepository
 import com.rve.systemmonitor.domain.repository.HardwareRepository
+import com.rve.systemmonitor.domain.repository.InternetProviderRepository
 import com.rve.systemmonitor.domain.repository.MemoryRepository
 import com.rve.systemmonitor.domain.repository.NetworkRepository
 import com.rve.systemmonitor.domain.repository.OverlayRepository
@@ -49,6 +51,10 @@ abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindSpeedTestRepository(speedTestRepositoryImpl: SpeedTestRepositoryImpl): SpeedTestRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindInternetProviderRepository(internetProviderRepositoryImpl: InternetProviderRepositoryImpl): InternetProviderRepository
 
     @Binds
     @Singleton

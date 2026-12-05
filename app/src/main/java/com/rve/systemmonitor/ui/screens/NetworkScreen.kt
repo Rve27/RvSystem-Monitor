@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rve.systemmonitor.R
+import com.rve.systemmonitor.domain.model.InternetProviderState
 import com.rve.systemmonitor.domain.model.NetworkInterface
 import com.rve.systemmonitor.domain.model.SpeedTestFailureReason
 import com.rve.systemmonitor.domain.model.SpeedTestPhase
@@ -145,7 +146,10 @@ private fun NetworkScreenContent(uiState: NetworkUiState) {
 
     ScreenLazyColumn {
         item {
-            NetworkOverviewCard(total = uiState.networkData.total)
+            NetworkOverviewCard(
+                total = uiState.networkData.total,
+                internetProvider = uiState.internetProvider,
+            )
         }
 
         item {
@@ -178,7 +182,7 @@ private fun NetworkScreenContent(uiState: NetworkUiState) {
 }
 
 @Composable
-private fun NetworkOverviewCard(total: NetworkInterface) {
+private fun NetworkOverviewCard(total: NetworkInterface, internetProvider: InternetProviderState) {
     val downloadRate = remember(total.rxRateBps) { formatRate(total.rxRateBps) }
     val uploadRate = remember(total.txRateBps) { formatRate(total.txRateBps) }
     val totalReceived = remember(total.rxBytes) { formatBytes(total.rxBytes) }
@@ -193,6 +197,8 @@ private fun NetworkOverviewCard(total: NetworkInterface) {
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
+
+            InternetProviderRow(provider = internetProvider)
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -230,6 +236,41 @@ private fun NetworkOverviewCard(total: NetworkInterface) {
                     modifier = Modifier.weight(1f),
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun InternetProviderRow(provider: InternetProviderState) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.4f))
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.network_provider_title),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            text = when (provider) {
+                InternetProviderState.Loading -> stringResource(R.string.network_provider_loading)
+                InternetProviderState.Unavailable -> stringResource(R.string.network_provider_unavailable)
+                is InternetProviderState.Available -> provider.name
+            },
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (provider is InternetProviderState.Available && provider.viaVpn) {
+            Text(
+                text = stringResource(R.string.network_provider_vpn_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

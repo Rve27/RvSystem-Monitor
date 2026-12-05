@@ -150,6 +150,10 @@
     <!-- Network Screen -->
     <string name="title_network_info">Network Info</string>
     <string name="network_overview_title">Network Activity</string>
+    <string name="network_provider_title">Internet provider</string>
+    <string name="network_provider_loading">Detecting provider…</string>
+    <string name="network_provider_unavailable">Unavailable</string>
+    <string name="network_provider_vpn_hint">VPN is active. This may show the VPN provider.</string>
     <string name="network_download">Download</string>
     <string name="network_upload">Upload</string>
     <string name="network_total_received">Total received</string>
