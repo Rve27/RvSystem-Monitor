@@ -47,7 +47,7 @@ class MotionTokensTest {
     @Test
     fun sharedParameters_matchRestored0_9Values() {
         assertEquals(350, MotionTokens.DURATION_EMPHASIZED)
-        assertEquals(450, MotionTokens.DURATION_SCREEN)
+        assertEquals(300, MotionTokens.DURATION_SCREEN)
         assertEquals(0.92f, MotionTokens.SCALE_PUSH_ENTER)
         assertEquals(0.95f, MotionTokens.SCALE_POP_ENTER)
         assertEquals(0.8f, MotionTokens.SCALE_PREDICTIVE_EXIT)
