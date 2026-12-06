@@ -15,11 +15,11 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
@@ -37,23 +37,25 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -119,11 +121,11 @@ private fun BatteryScreenContent(
     }
 
     ScreenLazyColumn {
-        item {
+        item(key = "battery_overview", contentType = "overview_card") {
             BatteryOverviewCard(batteryInfo)
         }
 
-        item {
+        item(key = "charging_speed", contentType = "charging_speed") {
             ChargingSpeedCard(
                 battery = batteryInfo,
                 history = batteryHistory,
@@ -132,7 +134,7 @@ private fun BatteryScreenContent(
             )
         }
 
-        item {
+        item(key = "battery_details", contentType = "battery_details") {
             BatteryDetailsCard(
                 battery = batteryInfo,
                 temperatureUnit = temperatureUnit,
@@ -202,9 +204,7 @@ private fun ChargingSpeedCard(battery: Battery, history: ImmutableList<BatteryDa
             val actualMax = remember(currentSessionHistory) {
                 if (currentSessionHistory.isNotEmpty()) currentSessionHistory.maxOf { abs(it.mA) }.toFloat() else 0f
             }
-            val renderMax = remember(actualMax) {
-                actualMax.coerceAtLeast(1000f)
-            }
+            val renderMax = actualMax.coerceAtLeast(1000f)
             val minValInHistory = remember(currentSessionHistory) {
                 if (currentSessionHistory.isNotEmpty()) currentSessionHistory.minOf { abs(it.mA) }.toFloat() else 0f
             }
@@ -218,81 +218,76 @@ private fun ChargingSpeedCard(battery: Battery, history: ImmutableList<BatteryDa
                 enter = enterTransition,
                 exit = fadeOut(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()),
             ) {
-                LaunchedEffect(Unit) {
+                SideEffect(Unit) {
                     onAnimated()
                 }
+                val historyState = rememberUpdatedState(currentSessionHistory)
+                val renderMaxState = rememberUpdatedState(renderMax)
+                val accentColorState = rememberUpdatedState(accentColor)
+                val linePath = remember { Path() }
+                val fillPath = remember { Path() }
+
                 // Fixed height keeps constraints stable while animateContentSize reveals the graph (avoids per-frame path recompute)
-                BoxWithConstraints(
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .requiredHeight(110.dp),
                 ) {
-                    val width = constraints.maxWidth.toFloat()
-                    val height = constraints.maxHeight.toFloat()
-                    val density = LocalDensity.current
-                    val strokeWidth = with(density) { 3.dp.toPx() }
-
-                    val (linePath, fillPath) = remember(currentSessionHistory, renderMax, width, height) {
-                        if (currentSessionHistory.size < 2) return@remember Path() to Path()
-
-                        val minVal = 0f
-                        val range = if (renderMax > 0) renderMax - minVal else 1f
-                        val stepX = width / (currentSessionHistory.size - 1)
-
-                        fun getY(value: Int): Float {
-                            return height - ((abs(value).toFloat() - minVal) / range * height)
-                        }
-
-                        val p = Path()
-                        p.moveTo(0f, getY(currentSessionHistory[0].mA))
-
-                        for (i in 0 until currentSessionHistory.size - 1) {
-                            val x1 = i * stepX
-                            val y1 = getY(currentSessionHistory[i].mA)
-                            val x2 = (i + 1) * stepX
-                            val y2 = getY(currentSessionHistory[i + 1].mA)
-
-                            val controlPoint1X = x1 + (x2 - x1) / 2
-                            val controlPoint1Y = y1
-                            val controlPoint2X = x1 + (x2 - x1) / 2
-                            val controlPoint2Y = y2
-
-                            p.cubicTo(
-                                controlPoint1X,
-                                controlPoint1Y,
-                                controlPoint2X,
-                                controlPoint2Y,
-                                x2,
-                                y2,
-                            )
-                        }
-
-                        val fP = Path().apply {
-                            addPath(p)
-                            lineTo(width, height)
-                            lineTo(0f, height)
-                            close()
-                        }
-                        p to fP
-                    }
-
-                    Canvas(modifier = Modifier.fillMaxSize()) {
-                        if (currentSessionHistory.size > 1) {
-                            drawPath(
-                                path = linePath,
-                                color = accentColor,
-                                style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
-                            )
-
-                            drawPath(
-                                path = fillPath,
-                                brush = Brush.verticalGradient(
-                                    colors = listOf(accentColor.copy(alpha = 0.4f), Color.Transparent),
+                    Spacer(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .drawWithCache {
+                                val sessionHistory = historyState.value
+                                val maxVal = renderMaxState.value
+                                val lineColor = accentColorState.value
+                                val stroke = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
+                                val fillBrush = Brush.verticalGradient(
+                                    colors = listOf(lineColor.copy(alpha = 0.4f), Color.Transparent),
                                     endY = size.height,
-                                ),
-                            )
-                        }
-                    }
+                                )
+
+                                linePath.rewind()
+                                fillPath.rewind()
+
+                                if (sessionHistory.size >= 2) {
+                                    val width = size.width
+                                    val height = size.height
+                                    val range = if (maxVal > 0f) maxVal else 1f
+                                    val stepX = width / (sessionHistory.size - 1)
+
+                                    fun getY(value: Int): Float = height - (abs(value).toFloat() / range * height)
+
+                                    linePath.moveTo(0f, getY(sessionHistory[0].mA))
+                                    for (i in 0 until sessionHistory.size - 1) {
+                                        val x1 = i * stepX
+                                        val y1 = getY(sessionHistory[i].mA)
+                                        val x2 = (i + 1) * stepX
+                                        val y2 = getY(sessionHistory[i + 1].mA)
+                                        val controlX = x1 + (x2 - x1) / 2f
+                                        linePath.cubicTo(controlX, y1, controlX, y2, x2, y2)
+                                    }
+
+                                    fillPath.addPath(linePath)
+                                    fillPath.lineTo(width, height)
+                                    fillPath.lineTo(0f, height)
+                                    fillPath.close()
+                                }
+
+                                onDrawBehind {
+                                    if (sessionHistory.size > 1) {
+                                        drawPath(
+                                            path = linePath,
+                                            color = lineColor,
+                                            style = stroke,
+                                        )
+                                        drawPath(
+                                            path = fillPath,
+                                            brush = fillBrush,
+                                        )
+                                    }
+                                }
+                            },
+                    )
 
                     if (currentSessionHistory.size >= 2) {
                         val sign = if (isDischarging) "-" else ""
@@ -318,6 +313,12 @@ private fun ChargingSpeedCard(battery: Battery, history: ImmutableList<BatteryDa
         }
     }
 }
+
+private val ChargingIcons = setOf(
+    R.drawable.mobile_charge_filled,
+    R.drawable.bolt_filled,
+    R.drawable.bolt_boost_filled,
+)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -350,7 +351,7 @@ private fun BatteryOverviewCard(battery: Battery) {
         }
     }
 
-    val displayStatus = remember(battery.status, battery.wattage, battery.statusRes) {
+    val displayStatus = remember(context, battery.status, battery.wattage, battery.statusRes) {
         if (isCharging) {
             when {
                 battery.wattage >= 25.0 -> context.getString(R.string.battery_hyper_charging)
@@ -364,14 +365,10 @@ private fun BatteryOverviewCard(battery: Battery) {
 
     OverviewCard(
         backgroundIcon = {
-            val chargingIcons = remember {
-                listOf(R.drawable.mobile_charge_filled, R.drawable.bolt_filled, R.drawable.bolt_boost_filled)
-            }
-
             AnimatedContent(
                 targetState = batteryIcon,
                 transitionSpec = {
-                    val isChargingTransition = targetState in chargingIcons || initialState in chargingIcons
+                    val isChargingTransition = targetState in ChargingIcons || initialState in ChargingIcons
                     if (isChargingTransition) {
                         (
                             slideInVertically(
@@ -403,7 +400,7 @@ private fun BatteryOverviewCard(battery: Battery) {
                     .align(Alignment.BottomEnd)
                     .offset(y = 30.dp),
             ) { icBattery ->
-                val blurRadius by transition.animateFloat(
+                val blurRadiusState = transition.animateFloat(
                     transitionSpec = { scaleSpec },
                     label = "BatteryIconMotionBlur",
                 ) { state ->
@@ -421,11 +418,16 @@ private fun BatteryOverviewCard(battery: Battery) {
                     modifier = Modifier
                         .size(160.dp)
                         .alpha(0.20f)
-                        .blur(
-                            radiusX = (blurRadius * 0.25f).dp,
-                            radiusY = blurRadius.dp,
-                            edgeTreatment = BlurredEdgeTreatment.Unbounded,
-                        ),
+                        .graphicsLayer {
+                            val r = blurRadiusState.value
+                            val rx = (r * 0.25f).dp.toPx()
+                            val ry = r.dp.toPx()
+                            renderEffect = if (rx > 0f && ry > 0f) {
+                                BlurEffect(rx, ry, TileMode.Decal)
+                            } else {
+                                null
+                            }
+                        },
                 )
             }
         },
@@ -459,7 +461,7 @@ private fun BatteryOverviewCard(battery: Battery) {
                     },
                     label = "BatteryStatusAnimation",
                 ) { status ->
-                    val blurRadius by transition.animateFloat(
+                    val blurRadiusState = transition.animateFloat(
                         transitionSpec = { scaleSpec },
                         label = "BatteryStatusMotionBlur",
                     ) { state ->
@@ -474,11 +476,16 @@ private fun BatteryOverviewCard(battery: Battery) {
                         text = status,
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.blur(
-                            radiusX = blurRadius.dp,
-                            radiusY = (blurRadius * 0.25f).dp,
-                            edgeTreatment = BlurredEdgeTreatment.Unbounded,
-                        ),
+                        modifier = Modifier.graphicsLayer {
+                            val r = blurRadiusState.value
+                            val rx = r.dp.toPx()
+                            val ry = (r * 0.25f).dp.toPx()
+                            renderEffect = if (rx > 0f && ry > 0f) {
+                                BlurEffect(rx, ry, TileMode.Decal)
+                            } else {
+                                null
+                            }
+                        },
                     )
                 }
             }

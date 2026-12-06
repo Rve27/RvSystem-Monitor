@@ -164,7 +164,7 @@ fun RustLibraryScreen(onNavigateBack: () -> Unit) {
                 end = 16.dp,
             ),
         ) {
-            item {
+            item(key = "rust_library_header", contentType = "library_header") {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -205,16 +205,20 @@ fun RustLibraryScreen(onNavigateBack: () -> Unit) {
                 SectionHeader(title = stringResource(R.string.rust_public_methods))
             }
 
-            item {
+            item(key = "method_summary", contentType = "method_summary") {
                 MethodSummaryTable(methods)
                 Spacer(modifier = Modifier.height(32.dp))
             }
 
-            item {
+            item(key = "method_detail_header", contentType = "section_header") {
                 SectionHeader(title = stringResource(R.string.rust_public_method_detail))
             }
 
-            items(methods) { method ->
+            items(
+                items = methods,
+                key = { it.name },
+                contentType = { "jni_method" },
+            ) { method ->
                 MethodDetailItem(method)
                 Spacer(modifier = Modifier.height(24.dp))
             }

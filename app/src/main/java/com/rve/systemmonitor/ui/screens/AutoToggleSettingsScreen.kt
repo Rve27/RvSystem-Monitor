@@ -55,6 +55,8 @@ import com.rve.systemmonitor.R
 import com.rve.systemmonitor.service.SystemOverlayService
 import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
+import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnValueChange
+import com.rve.systemmonitor.ui.viewmodel.AppInfo
 import com.rve.systemmonitor.ui.viewmodel.AutoToggleSettingsViewModel
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -65,9 +67,10 @@ fun AutoToggleSettingsScreen(viewModel: AutoToggleSettingsViewModel = hiltViewMo
 
     val isOverlayEnabled by viewModel.isOverlayEnabled.collectAsStateWithLifecycle()
     val isAutoToggleEnabled by viewModel.isAutoToggleEnabled.collectAsStateWithLifecycle()
-    val autoToggleApps by viewModel.autoToggleApps.collectAsStateWithLifecycle()
+    val autoToggleAppsState = viewModel.autoToggleApps.collectAsStateWithLifecycle()
     val installedApps by viewModel.installedApps.collectAsStateWithLifecycle()
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+    val hapticToggleApp = rememberHapticOnValueChange<String> { viewModel.toggleApp(it) }
 
     var hasUsageStatsPermission by remember {
         mutableStateOf(hasUsageStatsPermission(context))
@@ -110,7 +113,7 @@ fun AutoToggleSettingsScreen(viewModel: AutoToggleSettingsViewModel = hiltViewMo
             ),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            item {
+            item(key = "auto_toggle_master", contentType = "toggle_header") {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(24.dp),
@@ -194,55 +197,66 @@ fun AutoToggleSettingsScreen(viewModel: AutoToggleSettingsViewModel = hiltViewMo
             }
 
             if (isLoading) {
-                item {
+                item(key = "loading_apps", contentType = "loading") {
                     Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
                     }
                 }
             } else {
-                items(installedApps, key = { it.packageName }) { app ->
-                    val isSelected = autoToggleApps.contains(app.packageName)
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (isSelected) {
-                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
-                            } else {
-                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-                            },
-                        ),
-                        onClick = rememberHapticOnClick {
-                            viewModel.toggleApp(app.packageName)
-                        },
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .padding(16.dp)
-                                .fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Checkbox(
-                                checked = isSelected,
-                                onCheckedChange = null,
-                            )
-                            Spacer(modifier = Modifier.width(16.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = app.name,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                                Text(
-                                    text = app.packageName,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    }
+                items(
+                    items = installedApps,
+                    key = { it.packageName },
+                    contentType = { "app_item" },
+                ) { app ->
+                    AppToggleCard(
+                        app = app,
+                        isSelectedProvider = { autoToggleAppsState.value.contains(app.packageName) },
+                        onClick = { hapticToggleApp(app.packageName) },
+                    )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AppToggleCard(app: AppInfo, isSelectedProvider: () -> Boolean, onClick: () -> Unit) {
+    val isSelected = isSelectedProvider()
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isSelected) {
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+            },
+        ),
+        onClick = onClick,
+    ) {
+        Row(
+            modifier = Modifier
+                .padding(16.dp)
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Checkbox(
+                checked = isSelected,
+                onCheckedChange = null,
+            )
+            Spacer(modifier = Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = app.name,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = app.packageName,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

@@ -11,12 +11,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.computedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,19 +52,10 @@ fun RvSystemMonitorApp(onNavigateToSettings: () -> Unit, onNavigateToGPU: () -> 
     val backgroundColor = MaterialTheme.colorScheme.surfaceContainer
     val backdrop = rememberBackdropLayer()
 
-    val subtitle = when (pagerState.currentPage) {
-        0 -> stringResource(R.string.nav_label_home)
-        1 -> stringResource(R.string.nav_label_cpu)
-        2 -> stringResource(R.string.nav_label_memory)
-        3 -> stringResource(R.string.nav_label_battery)
-        else -> ""
-    }
-
     Scaffold(
         topBar = {
-            SimpleTopAppBar(
-                title = stringResource(R.string.app_title),
-                subtitle = subtitle,
+            PagerTopAppBar(
+                pagerState = pagerState,
                 onNavigateToSettings = onNavigateToSettings,
             )
         },
@@ -86,10 +81,14 @@ fun RvSystemMonitorApp(onNavigateToSettings: () -> Unit, onNavigateToGPU: () -> 
                         state = pagerState,
                         modifier = Modifier.fillMaxSize(),
                         beyondViewportPageCount = 1,
+                        key = { it },
                     ) { page ->
+                        val isPageActive by remember(pagerState, page) {
+                            computedStateOf { pagerState.settledPage == page }
+                        }
                         when (page) {
                             0 -> HomeScreen(
-                                isActive = pagerState.settledPage == 0,
+                                isActive = isPageActive,
                                 onNavigateToCPU = {
                                     coroutineScope.launch {
                                         pagerState.animateScrollToPage(1)
@@ -100,15 +99,15 @@ fun RvSystemMonitorApp(onNavigateToSettings: () -> Unit, onNavigateToGPU: () -> 
                             )
 
                             1 -> CPUScreen(
-                                isActive = pagerState.settledPage == 1,
+                                isActive = isPageActive,
                             )
 
                             2 -> MemoryScreen(
-                                isActive = pagerState.settledPage == 2,
+                                isActive = isPageActive,
                             )
 
                             3 -> BatteryScreen(
-                                isActive = pagerState.settledPage == 3,
+                                isActive = isPageActive,
                             )
                         }
                     }
@@ -139,4 +138,21 @@ fun RvSystemMonitorApp(onNavigateToSettings: () -> Unit, onNavigateToGPU: () -> 
             }
         }
     }
+}
+
+@Composable
+private fun PagerTopAppBar(pagerState: PagerState, onNavigateToSettings: () -> Unit) {
+    val subtitle = when (pagerState.currentPage) {
+        0 -> stringResource(R.string.nav_label_home)
+        1 -> stringResource(R.string.nav_label_cpu)
+        2 -> stringResource(R.string.nav_label_memory)
+        3 -> stringResource(R.string.nav_label_battery)
+        else -> ""
+    }
+
+    SimpleTopAppBar(
+        title = stringResource(R.string.app_title),
+        subtitle = subtitle,
+        onNavigateToSettings = onNavigateToSettings,
+    )
 }

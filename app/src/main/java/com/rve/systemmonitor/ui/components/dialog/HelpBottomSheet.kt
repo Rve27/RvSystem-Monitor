@@ -47,7 +47,11 @@ fun HelpBottomSheetContent(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            items(helpItems) { (title, description) ->
+            items(
+                items = helpItems,
+                key = { it.first },
+                contentType = { "help_item" },
+            ) { (title, description) ->
                 HelpItem(
                     title = title,
                     description = description,

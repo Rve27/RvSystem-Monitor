@@ -12,7 +12,6 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
@@ -31,16 +30,22 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.BlurredEdgeTreatment
-import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
 import com.rve.systemmonitor.ui.theme.LocalBlurEffectMode
@@ -84,7 +89,7 @@ object AppBars {
                     },
                     label = "SubtitleAnimation",
                 ) { targetSubtitle ->
-                    val blurRadius by transition.animateFloat(
+                    val blurRadiusState = transition.animateFloat(
                         transitionSpec = { scaleSpec },
                         label = "SubtitleMotionBlur",
                     ) { state ->
@@ -99,11 +104,16 @@ object AppBars {
                         text = targetSubtitle,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.blur(
-                            radiusX = blurRadius.dp,
-                            radiusY = (blurRadius * 0.25f).dp,
-                            edgeTreatment = BlurredEdgeTreatment.Unbounded,
-                        ),
+                        modifier = Modifier.graphicsLayer {
+                            val r = blurRadiusState.value
+                            val rx = r.dp.toPx()
+                            val ry = (r * 0.25f).dp.toPx()
+                            renderEffect = if (rx > 0f && ry > 0f) {
+                                BlurEffect(rx, ry, TileMode.Decal)
+                            } else {
+                                null
+                            }
+                        },
                     )
                 }
             },
@@ -145,10 +155,14 @@ object AppBars {
  */
 @Composable
 fun ExitUntilCollapsedMediumTopAppBar(title: String, onNavigateBack: () -> Unit, scrollBehavior: TopAppBarScrollBehavior) {
+    val isCollapsed by remember(scrollBehavior) {
+        computedStateOf { scrollBehavior.state.collapsedFraction > 0.5f }
+    }
+
     MediumTopAppBar(
         title = {
             val titleStartPadding = animateDpAsState(
-                targetValue = if (scrollBehavior.state.collapsedFraction > 0.5f) 6.dp else 0.dp,
+                targetValue = if (isCollapsed) 6.dp else 0.dp,
                 animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
                 label = "titleStartPadding",
             )
@@ -156,7 +170,16 @@ fun ExitUntilCollapsedMediumTopAppBar(title: String, onNavigateBack: () -> Unit,
                 text = title,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = titleStartPadding.value.coerceAtLeast(0.dp)),
+                modifier = Modifier.layout { measurable, constraints ->
+                    val startPx = titleStartPadding.value.coerceAtLeast(0.dp).roundToPx()
+                    val placeable = measurable.measure(constraints.offset(horizontal = -startPx))
+                    layout(
+                        width = constraints.constrainWidth(placeable.width + startPx),
+                        height = placeable.height,
+                    ) {
+                        placeable.placeRelative(startPx, 0)
+                    }
+                },
             )
         },
         navigationIcon = {
@@ -172,7 +195,7 @@ fun ExitUntilCollapsedMediumTopAppBar(title: String, onNavigateBack: () -> Unit,
                 state = rememberTooltipState(),
             ) {
                 Crossfade(
-                    targetState = scrollBehavior.state.collapsedFraction > 0.5f,
+                    targetState = isCollapsed,
                     animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
                 ) { scrolled ->
                     if (scrolled) {

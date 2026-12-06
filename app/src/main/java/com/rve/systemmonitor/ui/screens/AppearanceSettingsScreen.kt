@@ -11,7 +11,6 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.keyframes
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -55,16 +54,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -83,7 +86,7 @@ import com.rve.systemmonitor.ui.viewmodel.SettingsViewModel
 import com.rve.systemmonitor.utils.BlurEffectMode
 import com.rve.systemmonitor.utils.ThemeMode
 import com.rve.systemmonitor.utils.VibrationIntensity
-import kotlin.math.abs
+import kotlinx.coroutines.launch
 
 @Composable
 fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onNavigateBack: () -> Unit) {
@@ -123,7 +126,7 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
             ),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            item {
+            item(key = "appearance_hero", contentType = "hero") {
                 AppearanceHero(
                     hapticEnabled = hapticEnabled,
                     vibrationIntensity = vibrationIntensity,
@@ -131,7 +134,7 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                     amoledMode = amoledMode,
                 )
             }
-            item {
+            item(key = "visual_style", contentType = "settings_section") {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -515,7 +518,7 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                     }
                 }
             }
-            item {
+            item(key = "navigation_bar_style", contentType = "settings_section") {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -707,31 +710,47 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
     }
 }
 
-fun Modifier.shimmerEffect(): Modifier = composed {
-    val transition = rememberInfiniteTransition(label = "Shimmer Transition")
-    val translateAnim by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1000f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1200, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "Shimmer Offset",
-    )
+private val ShimmerColors = listOf(
+    Color.White.copy(alpha = 0.0f),
+    Color.White.copy(alpha = 0.3f),
+    Color.White.copy(alpha = 0.0f),
+)
 
-    val shimmerColors = listOf(
-        Color.White.copy(alpha = 0.0f),
-        Color.White.copy(alpha = 0.3f),
-        Color.White.copy(alpha = 0.0f),
-    )
+fun Modifier.shimmerEffect(): Modifier = this then ShimmerElement
 
-    background(
-        brush = Brush.linearGradient(
-            colors = shimmerColors,
+private data object ShimmerElement : ModifierNodeElement<ShimmerNode>() {
+    override fun create() = ShimmerNode()
+    override fun update(node: ShimmerNode) {}
+}
+
+private class ShimmerNode :
+    Modifier.Node(),
+    DrawModifierNode {
+    private val translateAnim = Animatable(0f)
+
+    override fun onAttach() {
+        coroutineScope.launch {
+            translateAnim.snapTo(0f)
+            translateAnim.animateTo(
+                targetValue = 1000f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 1200, easing = LinearEasing),
+                    repeatMode = RepeatMode.Restart,
+                ),
+            )
+        }
+    }
+
+    override fun ContentDrawScope.draw() {
+        val offset = translateAnim.value
+        val brush = Brush.linearGradient(
+            colors = ShimmerColors,
             start = Offset.Zero,
-            end = Offset(x = translateAnim, y = translateAnim),
-        ),
-    )
+            end = Offset(x = offset, y = offset),
+        )
+        drawRect(brush = brush)
+        drawContent()
+    }
 }
 
 @Composable
@@ -751,7 +770,6 @@ private fun AppearanceHero(hapticEnabled: Boolean, vibrationIntensity: Vibration
     }
 
     val shakeOffset = remember { Animatable(0f) }
-    val blurRadius = abs(shakeOffset.value).dp / 2f * LocalBlurEffectMode.current.radiusScale
 
     LaunchedEffect(hapticEnabled, vibrationIntensity) {
         if (hapticEnabled) {
@@ -856,7 +874,6 @@ private fun AppearanceHero(hapticEnabled: Boolean, vibrationIntensity: Vibration
                                 .graphicsLayer {
                                     translationX = shakeOffset.value
                                 }
-                                .blur(radiusX = blurRadius, radiusY = 0.dp)
                                 .clip(RoundedCornerShape(18.dp))
                                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.5f))
                                 .padding(12.dp),
@@ -903,7 +920,6 @@ private fun AppearanceHero(hapticEnabled: Boolean, vibrationIntensity: Vibration
                                 .graphicsLayer {
                                     translationX = shakeOffset.value
                                 }
-                                .blur(radiusX = blurRadius, radiusY = 0.dp)
                                 .clip(RoundedCornerShape(18.dp))
                                 .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f))
                                 .padding(12.dp),
@@ -986,7 +1002,7 @@ private fun AppearanceHero(hapticEnabled: Boolean, vibrationIntensity: Vibration
                 .size(48.dp),
         ) { targetIcon ->
             val motionBlurRadius = 10f * LocalBlurEffectMode.current.radiusScale
-            val iconMotionBlur by transition.animateFloat(
+            val iconMotionBlurState = transition.animateFloat(
                 transitionSpec = { MaterialTheme.motionScheme.defaultEffectsSpec() },
                 label = "Icon motion blur",
             ) { state ->
@@ -1002,7 +1018,12 @@ private fun AppearanceHero(hapticEnabled: Boolean, vibrationIntensity: Vibration
                 contentDescription = null,
                 modifier = Modifier
                     .fillMaxSize()
-                    .blur(iconMotionBlur.dp),
+                    .graphicsLayer {
+                        val r = iconMotionBlurState.value.dp.toPx()
+                        shape = RectangleShape
+                        clip = true
+                        renderEffect = if (r > 0f) BlurEffect(r, r, TileMode.Clamp) else null
+                    },
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }

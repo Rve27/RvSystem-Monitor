@@ -23,7 +23,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -57,11 +56,11 @@ fun CPUScreen(isActive: Boolean, viewModel: CPUViewModel = hiltViewModel()) {
 @Composable
 private fun CPUScreenContent(cpuInfo: CPU, temperatureUnit: TemperatureUnit) {
     ScreenLazyColumn {
-        item {
+        item(key = "cpu_overview", contentType = "overview_card") {
             CPUOverviewCard(cpuInfo, temperatureUnit)
         }
 
-        item {
+        item(key = "cpu_cores_header", contentType = "section_header") {
             Text(
                 text = stringResource(R.string.cpu_cores_section_title),
                 style = MaterialTheme.typography.titleMedium,
@@ -73,6 +72,7 @@ private fun CPUScreenContent(cpuInfo: CPU, temperatureUnit: TemperatureUnit) {
         items(
             items = cpuInfo.coreDetails,
             key = { core -> core.id },
+            contentType = { "core_detail" },
         ) { core ->
             CoreDetailCard(core, cpuInfo.isLoadAvailable, temperatureUnit)
         }
@@ -186,14 +186,12 @@ private fun CPUOverviewCard(cpu: CPU, temperatureUnit: TemperatureUnit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CoreDetailCard(core: CoreDetail, isLoadAvailable: Boolean, temperatureUnit: TemperatureUnit) {
-    val progress = remember(core.currentFreqKhz, core.minFreqKhz, core.maxFreqKhz, isLoadAvailable, core.load) {
-        if (isLoadAvailable && core.load >= 0.0) {
-            (core.load / 100.0).toFloat().coerceIn(0f, 1f)
-        } else if (core.maxFreqKhz > core.minFreqKhz) {
-            ((core.currentFreqKhz - core.minFreqKhz).toFloat() / (core.maxFreqKhz - core.minFreqKhz)).coerceIn(0f, 1f)
-        } else {
-            0f
-        }
+    val progress = if (isLoadAvailable && core.load >= 0.0) {
+        (core.load / 100.0).toFloat().coerceIn(0f, 1f)
+    } else if (core.maxFreqKhz > core.minFreqKhz) {
+        ((core.currentFreqKhz - core.minFreqKhz).toFloat() / (core.maxFreqKhz - core.minFreqKhz)).coerceIn(0f, 1f)
+    } else {
+        0f
     }
 
     val animatedProgress by animateFloatAsState(

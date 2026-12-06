@@ -7,7 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,7 +46,7 @@ class MainActivity : ComponentActivity() {
             if (uiState is MainUiState.Success) {
                 val successState = uiState as MainUiState.Success
 
-                LaunchedEffect(Unit) {
+                SideEffect(Unit) {
                     if (BuildConfig.ENABLE_UPDATER && successState.autoUpdateEnabled) {
                         updateViewModel.checkForUpdates()
                     }

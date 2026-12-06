@@ -299,7 +299,7 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
             ),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            item {
+            item(key = "monitoring_intervals", contentType = "settings_section") {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(16.dp),

@@ -15,7 +15,6 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -60,7 +59,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -88,6 +89,15 @@ import com.rve.systemmonitor.ui.viewmodel.OverlaySettingsViewModel
 import java.util.Locale
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+
+private val OverlayTextColors = listOf(
+    Color.Green,
+    Color.White,
+    Color.Red,
+    Color.Cyan,
+    Color.Yellow,
+    Color.Magenta,
+)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -273,7 +283,7 @@ fun OverlaySettingsScreen(
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             if (!isPrivilegedReady) {
-                item {
+                item(key = "privileged_warning", contentType = "status_card") {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(32.dp),
@@ -339,7 +349,7 @@ fun OverlaySettingsScreen(
                 }
             }
 
-            item {
+            item(key = "overlay_enable", contentType = "toggle_card") {
                 MetricToggleCard(
                     title = stringResource(R.string.overlay_enable_title),
                     isEnabled = isOverlayEnabled,
@@ -361,7 +371,7 @@ fun OverlaySettingsScreen(
                 )
             }
 
-            item {
+            item(key = "auto_toggle_nav", contentType = "nav_card") {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(32.dp),
@@ -416,7 +426,7 @@ fun OverlaySettingsScreen(
                 }
             }
 
-            item {
+            item(key = "overlay_metrics", contentType = "metrics_section") {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -767,7 +777,7 @@ fun OverlaySettingsScreen(
                 }
             }
 
-            item {
+            item(key = "overlay_configuration", contentType = "configuration_section") {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -799,7 +809,7 @@ fun OverlaySettingsScreen(
                 }
             }
 
-            item {
+            item(key = "overlay_appearance", contentType = "appearance_section") {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -826,21 +836,14 @@ fun OverlaySettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.padding(bottom = 16.dp),
                             )
-                            val colors = listOf(
-                                Color.Green,
-                                Color.White,
-                                Color.Red,
-                                Color.Cyan,
-                                Color.Yellow,
-                                Color.Magenta,
-                            )
+                            val borderColor = MaterialTheme.colorScheme.primary
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
-                                colors.forEach { color ->
+                                OverlayTextColors.forEach { color ->
                                     val isSelected = textColor == color.toArgb()
-                                    val animatedBorderWidth by animateDpAsState(
+                                    val animatedBorderWidthState = animateDpAsState(
                                         targetValue = if (isSelected) 3.dp else 0.dp,
                                         label = "Color Selection Border Width Animation",
                                         animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
@@ -850,11 +853,17 @@ fun OverlaySettingsScreen(
                                             .size(40.dp)
                                             .clip(CircleShape)
                                             .background(color)
-                                            .border(
-                                                width = animatedBorderWidth,
-                                                color = MaterialTheme.colorScheme.primary,
-                                                shape = CircleShape,
-                                            )
+                                            .drawWithContent {
+                                                drawContent()
+                                                val strokePx = animatedBorderWidthState.value.toPx()
+                                                if (strokePx > 0f) {
+                                                    drawCircle(
+                                                        color = borderColor,
+                                                        radius = (size.minDimension - strokePx) / 2f,
+                                                        style = Stroke(width = strokePx),
+                                                    )
+                                                }
+                                            }
                                             .hapticClickable(enabled = isOverlayActive) {
                                                 viewModel.setOverlayTextColor(color.toArgb())
                                                 if (isServiceRunning) updateService(color = color.toArgb())

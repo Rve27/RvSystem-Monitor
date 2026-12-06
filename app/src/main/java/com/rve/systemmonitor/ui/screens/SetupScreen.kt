@@ -55,6 +55,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -376,23 +378,21 @@ fun SetupScreen(viewModel: SetupViewModel = hiltViewModel(), onSetupCompleted: (
 
 @Composable
 private fun StepIndicator(currentStep: Int, totalSteps: Int) {
+    val activeColor = MaterialTheme.colorScheme.primary
+    val inactiveColor = activeColor.copy(alpha = 0.2f)
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         repeat(totalSteps) { index ->
             val isSelected = index == currentStep
-            val width by animateDpAsState(
+            val widthState = animateDpAsState(
                 targetValue = if (isSelected) 32.dp else 8.dp,
                 animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
                 label = "Step Indicator Width",
             )
-            val color by animateColorAsState(
-                targetValue = if (isSelected) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
-                },
+            val colorState = animateColorAsState(
+                targetValue = if (isSelected) activeColor else inactiveColor,
                 animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
                 label = "Step Indicator Color",
             )
@@ -400,9 +400,19 @@ private fun StepIndicator(currentStep: Int, totalSteps: Int) {
             Box(
                 modifier = Modifier
                     .height(8.dp)
-                    .width(width)
+                    .layout { measurable, constraints ->
+                        val widthPx = widthState.value.roundToPx().coerceAtLeast(0)
+                        val placeable = measurable.measure(
+                            constraints.copy(minWidth = widthPx, maxWidth = widthPx),
+                        )
+                        layout(placeable.width, placeable.height) {
+                            placeable.placeRelative(0, 0)
+                        }
+                    }
                     .clip(CircleShape)
-                    .background(color),
+                    .drawBehind {
+                        drawRect(colorState.value)
+                    },
             )
         }
     }

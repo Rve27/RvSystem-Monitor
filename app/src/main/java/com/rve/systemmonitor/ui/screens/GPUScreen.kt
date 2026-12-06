@@ -39,10 +39,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rve.systemmonitor.R
@@ -93,7 +96,7 @@ private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit) {
     var showVulkanLimits by remember { mutableStateOf(false) }
 
     ScreenLazyColumn(contentPadding = PaddingValues(vertical = 16.dp)) {
-        item {
+        item(key = "gpu_overview", contentType = "overview_card") {
             OverviewCard(
                 iconResId = R.drawable.view_in_ar_filled,
             ) {
@@ -119,7 +122,7 @@ private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit) {
             }
         }
 
-        item {
+        item(key = "opengl_es", contentType = "gpu_api_card") {
             StandardCard {
                 Text(
                     text = stringResource(R.string.gpu_opengl_es),
@@ -187,7 +190,7 @@ private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit) {
             }
         }
 
-        item {
+        item(key = "opengl_limits", contentType = "expandable_limits") {
             ExpandableLimitsSection(
                 title = stringResource(R.string.gpu_opengl_limits),
                 expanded = showOpenGlLimits,
@@ -460,7 +463,7 @@ private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit) {
             }
         }
 
-        item {
+        item(key = "vulkan", contentType = "gpu_api_card") {
             StandardCard {
                 Text(
                     text = stringResource(R.string.gpu_vulkan),
@@ -539,7 +542,7 @@ private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit) {
             }
         }
 
-        item {
+        item(key = "vulkan_limits", contentType = "expandable_limits") {
             ExpandableLimitsSection(
                 title = stringResource(R.string.gpu_vulkan_limits),
                 expanded = showVulkanLimits,
@@ -647,6 +650,7 @@ private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit) {
 
     if (showVulkanInstanceExtensions) {
         val sheetState = androidx.compose.material3.rememberBottomSheetState(initialValue = SheetValue.Hidden)
+        val extensions = remember(gpuInfo.vulkanInstanceExtensions) { gpuInfo.vulkanInstanceExtensions.distinct() }
         ModalBottomSheet(
             onDismissRequest = { showVulkanInstanceExtensions = false },
             sheetState = sheetState,
@@ -670,7 +674,11 @@ private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit) {
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(gpuInfo.vulkanInstanceExtensions) { extension ->
+                    items(
+                        items = extensions,
+                        key = { it },
+                        contentType = { "extension" },
+                    ) { extension ->
                         Text(
                             text = extension,
                             style = MaterialTheme.typography.bodyMedium,
@@ -684,6 +692,7 @@ private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit) {
 
     if (showVulkanExtensions) {
         val sheetState = androidx.compose.material3.rememberBottomSheetState(initialValue = SheetValue.Hidden)
+        val extensions = remember(gpuInfo.vulkanExtensions) { gpuInfo.vulkanExtensions.distinct() }
         ModalBottomSheet(
             onDismissRequest = { showVulkanExtensions = false },
             sheetState = sheetState,
@@ -707,7 +716,11 @@ private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit) {
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(gpuInfo.vulkanExtensions) { extension ->
+                    items(
+                        items = extensions,
+                        key = { it },
+                        contentType = { "extension" },
+                    ) { extension ->
                         Text(
                             text = extension,
                             style = MaterialTheme.typography.bodyMedium,
@@ -721,6 +734,7 @@ private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit) {
 
     if (showOpenGlExtensions) {
         val sheetState = androidx.compose.material3.rememberBottomSheetState(initialValue = SheetValue.Hidden)
+        val extensions = remember(gpuInfo.openGlExtensions) { gpuInfo.openGlExtensions.distinct() }
         ModalBottomSheet(
             onDismissRequest = { showOpenGlExtensions = false },
             sheetState = sheetState,
@@ -744,7 +758,11 @@ private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit) {
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(gpuInfo.openGlExtensions) { extension ->
+                    items(
+                        items = extensions,
+                        key = { it },
+                        contentType = { "extension" },
+                    ) { extension ->
                         Text(
                             text = extension,
                             style = MaterialTheme.typography.bodyMedium,
@@ -760,7 +778,7 @@ private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit) {
 @Composable
 private fun ExpandableLimitsSection(title: String, expanded: Boolean, onToggle: () -> Unit, content: @Composable () -> Unit) {
     StandardCard {
-        val bottomPadding by animateDpAsState(
+        val bottomPadding = animateDpAsState(
             targetValue = if (expanded) 16.dp else 0.dp,
             animationSpec = MaterialTheme.motionScheme.slowSpatialSpec(),
             label = "Section Header Bottom Padding",
@@ -769,7 +787,16 @@ private fun ExpandableLimitsSection(title: String, expanded: Boolean, onToggle: 
             modifier = Modifier
                 .fillMaxWidth()
                 .hapticClickable(onClick = onToggle, ripple = false)
-                .padding(bottom = bottomPadding.coerceAtLeast(0.dp)),
+                .layout { measurable, constraints ->
+                    val bottomPx = bottomPadding.value.coerceAtLeast(0.dp).roundToPx()
+                    val placeable = measurable.measure(constraints.offset(vertical = -bottomPx))
+                    layout(
+                        width = placeable.width,
+                        height = constraints.constrainHeight(placeable.height + bottomPx),
+                    ) {
+                        placeable.placeRelative(0, 0)
+                    }
+                },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {

@@ -10,7 +10,6 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import com.rve.systemmonitor.utils.VibrationIntensity
@@ -72,6 +71,7 @@ fun <T> rememberHapticOnValueChange(onValueChange: (T) -> Unit): (T) -> Unit {
 /**
  * A custom modifier that provides haptic feedback along with the standard clickable behavior.
  */
+@Composable
 fun Modifier.hapticClickable(
     enabled: Boolean = true,
     ripple: Boolean = true,
@@ -80,25 +80,14 @@ fun Modifier.hapticClickable(
     indication: Indication? = null,
     interactionSource: MutableInteractionSource? = null,
     onClick: () -> Unit,
-): Modifier = composed {
-    val context = LocalContext.current
-    val hapticEnabled = LocalHapticEnabled.current
-    val intensity = LocalVibrationIntensity.current
-    val hapticOnClick = remember(onClick, hapticEnabled, intensity, context) {
-        {
-            if (hapticEnabled) {
-                performCustomHapticFeedback(context, intensity)
-            }
-            onClick()
-        }
-    }
-
-    this.clickable(
+): Modifier {
+    val hapticOnClick = rememberHapticOnClick(onClick)
+    return this.clickable(
+        interactionSource = interactionSource,
+        indication = indication ?: if (ripple) ripple() else null,
         enabled = enabled,
         onClickLabel = onClickLabel,
         role = role,
-        indication = indication ?: if (ripple) ripple() else null,
-        interactionSource = interactionSource ?: remember { MutableInteractionSource() },
         onClick = hapticOnClick,
     )
 }

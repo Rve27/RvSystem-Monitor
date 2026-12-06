@@ -47,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -146,10 +147,10 @@ private fun AboutScreenContent(
             ),
             verticalArrangement = Arrangement.spacedBy(28.dp),
         ) {
-            item {
+            item(key = "about_hero", contentType = "hero_card") {
                 HeroCard()
             }
-            item {
+            item(key = "about_owner", contentType = "owner_section") {
                 Column {
                     SectionHeader(title = stringResource(R.string.label_project_owner))
                     ProfileCard(
@@ -161,7 +162,7 @@ private fun AboutScreenContent(
                 }
             }
 
-            item {
+            item(key = "about_support", contentType = "support_section") {
                 Column {
                     SectionHeader(title = stringResource(R.string.label_support))
                     SponsorCard(
@@ -170,7 +171,7 @@ private fun AboutScreenContent(
                 }
             }
 
-            item {
+            item(key = "about_contributors", contentType = "contributors_section") {
                 Column {
                     SectionHeader(title = stringResource(R.string.label_contributors))
 
@@ -309,7 +310,7 @@ private fun ContributorsErrorCard(onRetry: () -> Unit) {
 @Composable
 fun ContributorSkeleton(shape: RoundedCornerShape) {
     val transition = rememberInfiniteTransition(label = "SkeletonTransition")
-    val alpha by transition.animateFloat(
+    val alphaState = transition.animateFloat(
         initialValue = 0.3f,
         targetValue = 0.7f,
         animationSpec = infiniteRepeatable(
@@ -318,6 +319,7 @@ fun ContributorSkeleton(shape: RoundedCornerShape) {
         ),
         label = "SkeletonAlpha",
     )
+    val baseColor = MaterialTheme.colorScheme.onSurface
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -337,7 +339,9 @@ fun ContributorSkeleton(shape: RoundedCornerShape) {
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = alpha * 0.2f)),
+                    .drawBehind {
+                        drawRect(baseColor.copy(alpha = alphaState.value * 0.2f))
+                    },
             )
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -345,30 +349,33 @@ fun ContributorSkeleton(shape: RoundedCornerShape) {
                     modifier = Modifier
                         .size(width = 120.dp, height = 16.dp)
                         .clip(RoundedCornerShape(4.dp))
-                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = alpha * 0.2f)),
+                        .drawBehind {
+                            drawRect(baseColor.copy(alpha = alphaState.value * 0.2f))
+                        },
                 )
                 Box(
                     modifier = Modifier
                         .size(width = 80.dp, height = 12.dp)
                         .clip(RoundedCornerShape(4.dp))
-                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = alpha * 0.1f)),
+                        .drawBehind {
+                            drawRect(baseColor.copy(alpha = alphaState.value * 0.1f))
+                        },
                 )
             }
         }
     }
 }
 
+private val HeroBadgeIds = listOf(
+    R.string.badge_free,
+    R.string.badge_open_source,
+    R.string.badge_rust,
+    R.string.badge_kotlin,
+    R.string.badge_material3_expressive,
+)
+
 @Composable
 fun HeroCard() {
-    val badgeIds = remember {
-        listOf(
-            R.string.badge_free,
-            R.string.badge_open_source,
-            R.string.badge_rust,
-            R.string.badge_kotlin,
-            R.string.badge_material3_expressive,
-        )
-    }
 
     val skyTop = Color(0xFF93A7D3)
     val skyOrchid = Color(0xFFC583B8)
@@ -532,7 +539,7 @@ fun HeroCard() {
                                 color = Color.White,
                             )
                         }
-                        badgeIds.forEach { resId ->
+                        HeroBadgeIds.forEach { resId ->
                             val badge = stringResource(resId)
                             Box(
                                 modifier = Modifier

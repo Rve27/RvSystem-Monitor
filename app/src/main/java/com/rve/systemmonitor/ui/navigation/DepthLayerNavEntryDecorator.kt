@@ -12,9 +12,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntryDecorator
@@ -82,12 +84,12 @@ fun depthLayerNavEntryDecorator(isPop: () -> Boolean, isGestureBack: () -> Boole
                 (if (isPopLatched) state == EnterExitState.PreEnter else state == EnterExitState.PostExit)
         }
 
-        val cornerRadius by transition.animateFloat(
+        val cornerRadiusState = transition.animateFloat(
             transitionSpec = { MotionTokens.depthCornerSpec() },
             label = "depthCornerRadius",
         ) { state -> if (isCardState(state)) MotionTokens.DEPTH_CORNER_RADIUS.value else 0f }
 
-        val dimAlpha by transition.animateFloat(
+        val dimAlphaState = transition.animateFloat(
             transitionSpec = {
                 if (isGestureLatched) MotionTokens.predictiveBackSpec() else MotionTokens.depthSpec()
             },
@@ -100,7 +102,7 @@ fun depthLayerNavEntryDecorator(isPop: () -> Boolean, isGestureBack: () -> Boole
             }
         }
 
-        val blurRadius by transition.animateDp(
+        val blurRadiusState = transition.animateDp(
             transitionSpec = {
                 if (isGestureLatched) MotionTokens.predictiveBackSpec() else MotionTokens.depthSpec()
             },
@@ -109,27 +111,10 @@ fun depthLayerNavEntryDecorator(isPop: () -> Boolean, isGestureBack: () -> Boole
 
         // Raw fraction of the current transition segment, 1:1 with the gesture. It only feeds
         // the corner override below, which ignores it outside gesture-driven segments.
-        val gestureProgress by transition.animateFloat(
+        val gestureProgressState = transition.animateFloat(
             transitionSpec = { MotionTokens.predictiveBackSpec() },
             label = "depthGestureProgress",
         ) { state -> if (state == EnterExitState.PostExit) 1f else 0f }
-
-        // During a predictive back the card corners jump to their full radius as soon as the
-        // gesture starts and grow past it the further the swipe travels — no cap. Regular
-        // push/pop transitions keep the animated cornerRadius ramp above.
-        val effectiveCornerRadius =
-            when {
-                isGestureLatched &&
-                    transition.targetState == EnterExitState.PostExit &&
-                    isCardState(transition.targetState) ->
-                    MotionTokens.DEPTH_CORNER_RADIUS.value * (1f + MotionTokens.DEPTH_CORNER_GROWTH * gestureProgress)
-
-                isGestureLatched &&
-                    (isCardState(transition.targetState) || isCardState(transition.currentState)) ->
-                    MotionTokens.DEPTH_CORNER_RADIUS.value
-
-                else -> cornerRadius
-            }
 
         // Keep the compositing strategy stable across the whole lifecycle; flipping it mid-transition
         // causes the one-frame flash that 0.9 had explicitly fixed.
@@ -138,14 +123,34 @@ fun depthLayerNavEntryDecorator(isPop: () -> Boolean, isGestureBack: () -> Boole
                 .fillMaxSize()
                 .graphicsLayer {
                     compositingStrategy = CompositingStrategy.Offscreen
+                    val effectiveCornerRadius = when {
+                        isGestureLatched &&
+                            transition.targetState == EnterExitState.PostExit &&
+                            isCardState(transition.targetState) ->
+                            MotionTokens.DEPTH_CORNER_RADIUS.value * (1f + MotionTokens.DEPTH_CORNER_GROWTH * gestureProgressState.value)
+
+                        isGestureLatched &&
+                            (isCardState(transition.targetState) || isCardState(transition.currentState)) ->
+                            MotionTokens.DEPTH_CORNER_RADIUS.value
+
+                        else -> cornerRadiusState.value
+                    }
+                    val blurPx = blurRadiusState.value.toPx()
+                    renderEffect = if (blurPx > 0f) {
+                        BlurEffect(blurPx, blurPx, TileMode.Clamp)
+                    } else {
+                        null
+                    }
                     if (effectiveCornerRadius > 0.5f) {
                         shape = RoundedCornerShape(effectiveCornerRadius.dp)
+                        clip = true
+                    } else if (blurPx > 0f) {
+                        shape = RectangleShape
                         clip = true
                     } else {
                         clip = false
                     }
                 }
-                .blur(radius = blurRadius)
                 .background(MaterialTheme.colorScheme.background),
         ) {
             entry.Content()
@@ -153,7 +158,7 @@ fun depthLayerNavEntryDecorator(isPop: () -> Boolean, isGestureBack: () -> Boole
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .graphicsLayer { alpha = dimAlpha }
+                    .graphicsLayer { alpha = dimAlphaState.value }
                     .background(Color.Black),
             )
         }

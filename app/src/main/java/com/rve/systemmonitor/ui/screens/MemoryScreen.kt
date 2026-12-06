@@ -14,7 +14,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,7 +44,7 @@ import java.util.Locale
 fun MemoryScreen(isActive: Boolean, viewModel: MemoryViewModel = hiltViewModel()) {
     val uiState by rememberLifecycleAwareState(isActive, viewModel.uiState)
 
-    LaunchedEffect(isActive) {
+    SideEffect(isActive) {
         if (isActive) {
             viewModel.refreshStorage()
         }
@@ -69,20 +69,20 @@ private fun MemoryScreenContent(uiState: MemoryUiState) {
     }
 
     ScreenLazyColumn {
-        item {
+        item(key = "memory_overview", contentType = "overview_card") {
             MemoryCard(
                 ram = uiState.ram,
                 zram = uiState.zram,
             )
         }
 
-        item {
+        item(key = "storage_overview", contentType = "overview_card") {
             StorageCard(
                 storage = uiState.storage,
             )
         }
 
-        item {
+        item(key = "detailed_memory", contentType = "detailed_memory") {
             DetailedMemoryCard(
                 ram = uiState.ram,
                 onItemClick = { label, description ->

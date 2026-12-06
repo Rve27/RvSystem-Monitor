@@ -125,7 +125,11 @@ fun SettingsScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            itemsIndexed(settingsItems) { index, item ->
+            itemsIndexed(
+                items = settingsItems,
+                key = { _, item -> item.title },
+                contentType = { _, _ -> "settings_item" },
+            ) { index, item ->
                 val shape = when (index) {
                     0 -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
                     settingsItems.lastIndex -> RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 24.dp, bottomEnd = 24.dp)

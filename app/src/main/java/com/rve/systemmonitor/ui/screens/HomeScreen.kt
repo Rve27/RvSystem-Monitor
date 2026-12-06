@@ -152,6 +152,7 @@ private fun HomeScreenContent(
         items(
             items = infoCards,
             key = { it.title },
+            contentType = { "info_card" },
         ) { cardData ->
             InfoOverviewCard(data = cardData)
         }

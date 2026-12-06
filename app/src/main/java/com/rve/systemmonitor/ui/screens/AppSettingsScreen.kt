@@ -208,14 +208,14 @@ private fun AppSettingsScreenContent(
             ),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            item {
+            item(key = "language", contentType = "language_setting") {
                 LanguageSetting(
                     language = language,
                     onLanguageChange = onLanguageChange,
                 )
             }
 
-            item {
+            item(key = "temperature_unit", contentType = "temperature_unit") {
                 TemperatureUnitSetting(
                     temperatureUnit = temperatureUnit,
                     onTemperatureUnitChange = onTemperatureUnitChange,
@@ -223,7 +223,7 @@ private fun AppSettingsScreenContent(
             }
 
             if (BuildConfig.ENABLE_UPDATER) {
-                item {
+                item(key = "updates", contentType = "updates_setting") {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
@@ -307,7 +307,7 @@ private fun AppSettingsScreenContent(
                 }
             }
 
-            item {
+            item(key = "shizuku_root", contentType = "privileged_setting") {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -623,7 +623,7 @@ private fun AppSettingsScreenContent(
                 }
             }
 
-            item {
+            item(key = "backup", contentType = "backup_setting") {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -735,7 +735,7 @@ private fun AppSettingsScreenContent(
                 }
             }
 
-            item {
+            item(key = "testing", contentType = "testing_setting") {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
