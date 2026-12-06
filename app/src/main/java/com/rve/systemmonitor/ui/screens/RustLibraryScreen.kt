@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
+import com.rve.systemmonitor.ui.components.SectionHeader
 import com.rve.systemmonitor.utils.DeviceUtils
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -152,7 +153,7 @@ fun RustLibraryScreen(onNavigateBack: () -> Unit) {
                 scrollBehavior = scrollBehavior,
             )
         },
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -171,15 +172,15 @@ fun RustLibraryScreen(onNavigateBack: () -> Unit) {
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(56.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .size(64.dp)
+                            .clip(RoundedCornerShape(16.dp))
                             .background(MaterialTheme.colorScheme.primaryContainer),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_rust_logo),
                             contentDescription = null,
-                            modifier = Modifier.size(32.dp),
+                            modifier = Modifier.size(36.dp),
                             tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
                     }
@@ -201,12 +202,7 @@ fun RustLibraryScreen(onNavigateBack: () -> Unit) {
                 LibraryInfoSection()
                 Spacer(modifier = Modifier.height(24.dp))
 
-                Text(
-                    text = stringResource(R.string.rust_public_methods),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                )
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+                SectionHeader(title = stringResource(R.string.rust_public_methods))
             }
 
             item {
@@ -215,12 +211,7 @@ fun RustLibraryScreen(onNavigateBack: () -> Unit) {
             }
 
             item {
-                Text(
-                    text = stringResource(R.string.rust_public_method_detail),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                )
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+                SectionHeader(title = stringResource(R.string.rust_public_method_detail))
             }
 
             items(methods) { method ->
@@ -236,8 +227,8 @@ private fun MethodSummaryTable(methods: ImmutableList<JniMethod>) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
-            .clip(RoundedCornerShape(8.dp)),
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(12.dp)),
     ) {
         methods.forEachIndexed { index, method ->
             Row(
@@ -250,7 +241,7 @@ private fun MethodSummaryTable(methods: ImmutableList<JniMethod>) {
                     text = method.returnType,
                     modifier = Modifier.weight(0.3f),
                     style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                    color = Color(0xFF37474F),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
                     text = method.name,
@@ -280,12 +271,12 @@ private fun MethodDetailItem(method: JniMethod) {
 
         Surface(
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-            shape = RoundedCornerShape(4.dp),
+            shape = RoundedCornerShape(8.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(
                 text = "${method.returnType} ${method.name} (${method.parameters})",
-                modifier = Modifier.padding(12.dp),
+                modifier = Modifier.padding(14.dp),
                 style = MaterialTheme.typography.bodyMedium.copy(
                     fontFamily = FontFamily.Monospace,
                     fontSize = 13.sp,
@@ -310,12 +301,7 @@ private fun LibraryInfoSection() {
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(
-            text = stringResource(R.string.rust_library_info_title),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-        )
-        HorizontalDivider(modifier = Modifier.padding(bottom = 8.dp))
+        SectionHeader(title = stringResource(R.string.rust_library_info_title))
 
         Text(
             text = stringResource(R.string.rust_library_info_description),
@@ -361,7 +347,7 @@ private fun LibraryInfoSection() {
 private fun InfoChip(modifier: Modifier = Modifier, label: String, value: String) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
     ) {
         Column(
