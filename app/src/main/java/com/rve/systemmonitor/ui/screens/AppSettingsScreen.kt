@@ -71,6 +71,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rve.systemmonitor.BuildConfig
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
+import com.rve.systemmonitor.ui.components.SectionHeader
 import com.rve.systemmonitor.ui.components.haptic.hapticClickable
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
 import com.rve.systemmonitor.ui.viewmodel.SettingsViewModel
@@ -155,6 +156,7 @@ private fun AppSettingsScreenContent(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
 
     val exportSuccessMessage = stringResource(R.string.backup_export_success)
     val exportErrorMessage = stringResource(R.string.backup_export_failed)
@@ -177,11 +179,7 @@ private fun AppSettingsScreenContent(
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri ->
         if (uri != null) {
-            onImportSettings(uri) { success ->
-                scope.launch {
-                    snackbarHostState.showSnackbar(if (success) importSuccessMessage else importErrorMessage)
-                }
-            }
+            pendingImportUri = uri
         }
     }
 
@@ -229,13 +227,7 @@ private fun AppSettingsScreenContent(
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text(
-                            text = stringResource(R.string.label_updates),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(bottom = 12.dp, start = 8.dp),
-                        )
+                        SectionHeader(title = stringResource(R.string.label_updates))
 
                         Card(
                             modifier = Modifier.fillMaxWidth(),
@@ -319,13 +311,7 @@ private fun AppSettingsScreenContent(
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text(
-                        text = stringResource(R.string.label_shizuku),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(bottom = 12.dp, start = 8.dp),
-                    )
+                    SectionHeader(title = stringResource(R.string.label_shizuku))
 
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -641,13 +627,7 @@ private fun AppSettingsScreenContent(
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text(
-                        text = stringResource(R.string.label_backup),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(bottom = 12.dp, start = 8.dp),
-                    )
+                    SectionHeader(title = stringResource(R.string.label_backup))
 
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -680,7 +660,7 @@ private fun AppSettingsScreenContent(
                                     )
                                 }
 
-                                Column {
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = stringResource(R.string.settings_export_title),
                                         style = MaterialTheme.typography.titleMedium,
@@ -693,6 +673,13 @@ private fun AppSettingsScreenContent(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
+
+                                Icon(
+                                    painter = painterResource(R.drawable.arrow_forward_ios_new),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                    modifier = Modifier.size(16.dp),
+                                )
                             }
 
                             HorizontalDivider(
@@ -722,7 +709,7 @@ private fun AppSettingsScreenContent(
                                     )
                                 }
 
-                                Column {
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = stringResource(R.string.settings_import_title),
                                         style = MaterialTheme.typography.titleMedium,
@@ -735,6 +722,13 @@ private fun AppSettingsScreenContent(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
+
+                                Icon(
+                                    painter = painterResource(R.drawable.arrow_forward_ios_new),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                    modifier = Modifier.size(16.dp),
+                                )
                             }
                         }
                     }
@@ -745,13 +739,7 @@ private fun AppSettingsScreenContent(
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text(
-                        text = stringResource(R.string.label_testing),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(bottom = 12.dp, start = 8.dp),
-                    )
+                    SectionHeader(title = stringResource(R.string.label_testing))
 
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -815,6 +803,37 @@ private fun AppSettingsScreenContent(
             }
         }
     }
+
+    pendingImportUri?.let { uri ->
+        AlertDialog(
+            onDismissRequest = { pendingImportUri = null },
+            title = {
+                Text(text = stringResource(R.string.backup_import_confirm_title))
+            },
+            text = {
+                Text(text = stringResource(R.string.backup_import_confirm_message))
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingImportUri = null
+                        onImportSettings(uri) { success ->
+                            scope.launch {
+                                snackbarHostState.showSnackbar(if (success) importSuccessMessage else importErrorMessage)
+                            }
+                        }
+                    },
+                ) {
+                    Text(text = stringResource(R.string.backup_import_confirm_action))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingImportUri = null }) {
+                    Text(text = stringResource(R.string.button_close))
+                }
+            },
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -828,13 +847,7 @@ private fun TemperatureUnitSetting(temperatureUnit: TemperatureUnit, onTemperatu
     Column(
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Text(
-            text = stringResource(R.string.label_units),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(bottom = 12.dp, start = 8.dp),
-        )
+        SectionHeader(title = stringResource(R.string.label_units))
 
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -923,13 +936,7 @@ private fun LanguageSetting(language: AppLanguage, onLanguageChange: (AppLanguag
     Column(
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Text(
-            text = stringResource(R.string.label_language),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(bottom = 12.dp, start = 8.dp),
-        )
+        SectionHeader(title = stringResource(R.string.label_language))
 
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -974,6 +981,26 @@ private fun LanguageSetting(language: AppLanguage, onLanguageChange: (AppLanguag
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.4f))
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                ) {
+                    Text(
+                        text = stringResource(languageLabelRes(language)),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                Icon(
+                    painter = painterResource(R.drawable.arrow_forward_ios_new),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                    modifier = Modifier.size(16.dp),
+                )
             }
         }
     }

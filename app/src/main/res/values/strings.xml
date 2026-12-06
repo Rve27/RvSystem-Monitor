@@ -296,6 +296,9 @@
     <string name="backup_export_failed">Failed to export settings</string>
     <string name="backup_import_success">Settings imported successfully</string>
     <string name="backup_import_failed">Failed to import settings</string>
+    <string name="backup_import_confirm_title">Import settings?</string>
+    <string name="backup_import_confirm_message">This will overwrite your current settings with the backup file.</string>
+    <string name="backup_import_confirm_action">Import</string>
     <string name="label_testing">Testing</string>
     <string name="settings_test_setup_flow">Test Setup Flow</string>
     <string name="settings_test_setup_description">Launch setup without resetting app settings</string>

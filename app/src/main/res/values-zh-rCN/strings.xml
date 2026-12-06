@@ -287,6 +287,9 @@
     <string name="backup_export_failed">设置导出失败</string>
     <string name="backup_import_success">设置导入成功</string>
     <string name="backup_import_failed">设置导入失败</string>
+    <string name="backup_import_confirm_title">导入设置？</string>
+    <string name="backup_import_confirm_message">这将用备份文件覆盖当前设置。</string>
+    <string name="backup_import_confirm_action">导入</string>
     <string name="label_testing">测试</string>
     <string name="settings_test_setup_flow">测试设置流程</string>
     <string name="settings_test_setup_description">在不重置应用设置的情况下启动设置流程</string>
