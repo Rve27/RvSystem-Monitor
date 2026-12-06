@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -43,8 +45,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -52,6 +58,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -63,8 +70,23 @@ import com.rve.systemmonitor.domain.model.GitHubContributor
 import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
 import com.rve.systemmonitor.ui.components.SectionHeader
 import com.rve.systemmonitor.ui.components.haptic.hapticClickable
+import com.rve.systemmonitor.ui.theme.LocalBlurEffectMode
 import com.rve.systemmonitor.ui.viewmodel.AboutViewModel
+import com.rve.systemmonitor.utils.BlurEffectMode
 import kotlinx.collections.immutable.ImmutableList
+import top.ltfan.m3x.backdrop.BackdropBlur
+import top.ltfan.m3x.backdrop.BackdropFill
+import top.ltfan.m3x.backdrop.BackdropHost
+import top.ltfan.m3x.backdrop.BackdropLens
+import top.ltfan.m3x.backdrop.BackdropStyle
+import top.ltfan.m3x.backdrop.captureBackdrop
+import top.ltfan.m3x.backdrop.drawBackdrop
+import top.ltfan.m3x.backdrop.highlight.Highlight
+import top.ltfan.m3x.backdrop.highlight.HighlightDirection
+import top.ltfan.m3x.backdrop.highlight.HighlightResponse
+import top.ltfan.m3x.backdrop.highlight.highlight
+import top.ltfan.m3x.backdrop.rememberBackdropLayer
+import top.ltfan.m3x.backdrop.styledSurface
 
 @Composable
 fun AboutScreen(viewModel: AboutViewModel = hiltViewModel(), onNavigateBack: () -> Unit) {
@@ -348,91 +370,183 @@ fun HeroCard() {
         )
     }
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(32.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        ),
-    ) {
-        Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(72.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(
-                            Brush.linearGradient(
-                                colors = listOf(
-                                    MaterialTheme.colorScheme.primary,
-                                    MaterialTheme.colorScheme.tertiary,
-                                ),
-                            ),
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.rvsystem_monitor),
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        contentDescription = null,
-                        modifier = Modifier.padding(16.dp),
-                    )
-                }
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = stringResource(R.string.app_title),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        fontWeight = FontWeight.ExtraBold,
-                    )
-                    Text(
-                        text = stringResource(R.string.about_app_description),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(0.8f),
-                    )
-                }
-            }
+    val skyTop = Color(0xFF93A7D3)
+    val skyOrchid = Color(0xFFC583B8)
+    val skyRose = Color(0xFFEE92A0)
+    val skyPeach = Color(0xFFF7AC74)
+    val skyApricot = Color(0xFFFFC78F)
+    val silhouette = Color(0xFF7B5A94)
+    val glow = Color(0xFFFFE3B0)
+    val pill = Color(0xFF3A2450)
 
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.primary)
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-            ) {
-                Text(
-                    text = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onPrimary,
+    val backdrop = rememberBackdropLayer()
+    val blurEffectMode = LocalBlurEffectMode.current
+    val glass = if (blurEffectMode != BlurEffectMode.DISABLED) backdrop else null
+    val radiusScale = blurEffectMode.radiusScale
+    val chipShape = RoundedCornerShape(16.dp)
+    val glassStyle = remember(pill, radiusScale) {
+        BackdropStyle {
+            blur = { BackdropBlur.Uniform(8.dp * radiusScale) }
+            vibrancy = { 1.5f }
+            lens = {
+                BackdropLens(
+                    refractionHeight = 12.dp,
+                    refractionAmount = 12.dp,
+                    depthEffect = true,
+                    chromaticAberration = true,
                 )
             }
+            fill = { BackdropFill(pill.copy(alpha = 0.35f)) }
+            highlight = { Highlight.None }
+        }
+    }
+    val chipSurface = if (glass != null) {
+        Modifier.drawBackdrop(
+            backdrop = glass.backdrop,
+            shape = { chipShape },
+            render = {
+                styledSurface(glassStyle)
+                highlight(
+                    Highlight.Contour(
+                        width = 1.360.dp,
+                        colorGain = .494f,
+                        direction = HighlightDirection.Incidence(
+                            angle = 45f,
+                            mode = HighlightDirection.Mode.Double,
+                            strength = HighlightResponse(0f, 1f),
+                            widthScale = HighlightResponse(1f, 1f),
+                        ),
+                    ),
+                    blendMode = BlendMode.Plus,
+                )
+            },
+        )
+    } else {
+        Modifier.background(pill.copy(alpha = 0.4f))
+    }
 
-            FlexBox(
-                modifier = Modifier.fillMaxWidth(),
-                config = FlexBoxConfig {
-                    wrap(FlexWrap.Wrap)
-                    gap(8.dp)
-                },
-            ) {
-                badgeIds.forEach { resId ->
-                    val badge = stringResource(resId)
+    BackdropHost(backdrop) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(32.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = skyRose,
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        ) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .then(if (glass != null) Modifier.captureBackdrop(backdrop) else Modifier),
+                ) {
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(MaterialTheme.colorScheme.tertiary)
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
-                    ) {
+                            .fillMaxSize()
+                            .background(
+                                Brush.verticalGradient(
+                                    colorStops = arrayOf(
+                                        0f to skyTop,
+                                        0.32f to skyOrchid,
+                                        0.58f to skyRose,
+                                        0.8f to skyPeach,
+                                        1f to skyApricot,
+                                    ),
+                                ),
+                            ),
+                    )
+
+                    Box(
+                        modifier = Modifier
+                            .size(240.dp)
+                            .align(Alignment.BottomEnd)
+                            .offset(x = 48.dp, y = 72.dp)
+                            .background(
+                                Brush.radialGradient(
+                                    colors = listOf(glow.copy(alpha = 0.85f), glow.copy(alpha = 0f)),
+                                ),
+                            ),
+                    )
+
+                    Icon(
+                        painter = painterResource(R.drawable.palm_tree),
+                        contentDescription = null,
+                        tint = silhouette,
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .size(150.dp)
+                            .offset(x = -28.dp, y = 34.dp)
+                            .graphicsLayer { scaleX = -1f }
+                            .alpha(0.9f),
+                    )
+                    Icon(
+                        painter = painterResource(R.drawable.palm_tree),
+                        contentDescription = null,
+                        tint = silhouette,
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .size(190.dp)
+                            .offset(x = 22.dp, y = 46.dp)
+                            .alpha(0.9f),
+                    )
+                }
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
                         Text(
-                            text = badge,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onTertiary,
+                            text = stringResource(R.string.app_title),
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color.White,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
+                        Text(
+                            text = stringResource(R.string.about_app_description),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White.copy(alpha = 0.9f),
+                        )
+                    }
+
+                    FlexBox(
+                        modifier = Modifier.fillMaxWidth(),
+                        config = FlexBoxConfig {
+                            wrap(FlexWrap.Wrap)
+                            gap(8.dp)
+                        },
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .clip(chipShape)
+                                .then(chipSurface)
+                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                        ) {
+                            Text(
+                                text = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = Color.White,
+                            )
+                        }
+                        badgeIds.forEach { resId ->
+                            val badge = stringResource(resId)
+                            Box(
+                                modifier = Modifier
+                                    .clip(chipShape)
+                                    .then(chipSurface)
+                                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                            ) {
+                                Text(
+                                    text = badge,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = Color.White,
+                                )
+                            }
+                        }
                     }
                 }
             }
