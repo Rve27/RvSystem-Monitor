@@ -79,6 +79,7 @@ import com.rve.systemmonitor.R
 import com.rve.systemmonitor.domain.model.OverlayPosition
 import com.rve.systemmonitor.service.SystemOverlayService
 import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
+import com.rve.systemmonitor.ui.components.SectionHeader
 import com.rve.systemmonitor.ui.components.card.SettingsSliderCard
 import com.rve.systemmonitor.ui.components.haptic.hapticClickable
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
@@ -404,6 +405,13 @@ fun OverlaySettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
+
+                        Icon(
+                            painter = painterResource(R.drawable.arrow_forward_ios_new),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                            modifier = Modifier.size(16.dp),
+                        )
                     }
                 }
             }
@@ -413,13 +421,7 @@ fun OverlaySettingsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Text(
-                        text = stringResource(R.string.overlay_label_metrics),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(bottom = 4.dp, start = 8.dp),
-                    )
+                    SectionHeader(title = stringResource(R.string.overlay_label_metrics))
 
                     MetricToggleCard(
                         title = stringResource(R.string.overlay_fps),
@@ -537,13 +539,7 @@ fun OverlaySettingsScreen(
                             .graphicsLayer { alpha = appearanceAlpha },
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Text(
-                            text = stringResource(R.string.overlay_label_layout),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(start = 8.dp),
-                        )
+                        SectionHeader(title = stringResource(R.string.overlay_label_layout))
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -636,13 +632,7 @@ fun OverlaySettingsScreen(
                             .graphicsLayer { alpha = appearanceAlpha },
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Text(
-                            text = stringResource(R.string.overlay_position),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(start = 8.dp),
-                        )
+                        SectionHeader(title = stringResource(R.string.overlay_position))
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -782,13 +772,7 @@ fun OverlaySettingsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Text(
-                        text = stringResource(R.string.overlay_label_configuration),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(start = 8.dp),
-                    )
+                    SectionHeader(title = stringResource(R.string.overlay_label_configuration))
                     SettingsSliderCard(
                         title = stringResource(R.string.overlay_update_interval),
                         description = stringResource(R.string.overlay_update_interval_desc),
@@ -820,13 +804,7 @@ fun OverlaySettingsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Text(
-                        text = stringResource(R.string.overlay_label_appearance),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(start = 8.dp),
-                    )
+                    SectionHeader(title = stringResource(R.string.overlay_label_appearance))
 
                     Card(
                         modifier = Modifier.fillMaxWidth(),

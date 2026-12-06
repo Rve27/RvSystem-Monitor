@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -111,7 +113,10 @@ fun AutoToggleSettingsScreen(viewModel: AutoToggleSettingsViewModel = hiltViewMo
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(32.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+                    ),
                     onClick = rememberHapticOnClick {
                         if (!hasUsageStatsPermission && !isAutoToggleEnabled) {
                             val intent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
@@ -146,18 +151,24 @@ fun AutoToggleSettingsScreen(viewModel: AutoToggleSettingsViewModel = hiltViewMo
                             Text(
                                 text = "Enable Auto-Toggle",
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
-                            if (!hasUsageStatsPermission) {
-                                Text(
-                                    text = "Requires Usage Access permission",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.padding(top = 4.dp),
-                                )
-                            }
+                            Text(
+                                text = if (!hasUsageStatsPermission) {
+                                    "Requires Usage Access permission"
+                                } else {
+                                    "Show overlay automatically when selected apps are running"
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = if (!hasUsageStatsPermission) {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                            )
                         }
+
                         Switch(
                             checked = isAutoToggleEnabled,
                             onCheckedChange = null,
@@ -195,7 +206,11 @@ fun AutoToggleSettingsScreen(viewModel: AutoToggleSettingsViewModel = hiltViewMo
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(24.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
+                            containerColor = if (isSelected) {
+                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                            } else {
+                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                            },
                         ),
                         onClick = rememberHapticOnClick {
                             viewModel.toggleApp(app.packageName)
