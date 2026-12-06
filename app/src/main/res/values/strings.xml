@@ -440,6 +440,9 @@
     <string name="setup_skip">Skip</string>
     <string name="setup_restore">Restore Backup</string>
     <string name="setup_backup_footer">You can also import backups later in App Settings</string>
+    <string name="setup_permission_granted">Permission granted</string>
+    <string name="setup_permission_required">Permission required</string>
+    <string name="setup_step_progress">Step %1$d of %2$d</string>
 
     <!-- Update Dialog -->
     <string name="update_available_title">Update available</string>
