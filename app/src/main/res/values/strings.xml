@@ -280,6 +280,7 @@
     <string name="language_ukrainian">Українська</string>
     <string name="language_chinese_simplified">简体中文</string>
     <string name="language_indonesian">Bahasa Indonesia</string>
+    <string name="language_javanese">Basa Jawa</string>
     <string name="label_units">Units</string>
     <string name="settings_temperature_unit">Temperature unit</string>
     <string name="settings_temperature_unit_description">Choose how temperatures are displayed</string>
