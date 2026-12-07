@@ -281,6 +281,7 @@
     <string name="language_chinese_simplified">简体中文</string>
     <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_javanese">Basa Jawa</string>
+    <string name="language_sundanese">Basa Sunda</string>
     <string name="label_units">Satuan</string>
     <string name="settings_temperature_unit">Satuan suhu</string>
     <string name="settings_temperature_unit_description">Pilih cara suhu ditampilake</string>
