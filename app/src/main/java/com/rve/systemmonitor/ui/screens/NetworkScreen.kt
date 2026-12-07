@@ -12,7 +12,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,26 +20,23 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -76,6 +72,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kyant.backdrop.Backdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.domain.model.InternetProviderState
 import com.rve.systemmonitor.domain.model.NetworkInterface
@@ -85,6 +84,7 @@ import com.rve.systemmonitor.domain.model.SpeedTestResult
 import com.rve.systemmonitor.domain.model.SpeedTestState
 import com.rve.systemmonitor.domain.model.WifiSpecs
 import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
+import com.rve.systemmonitor.ui.components.LiquidButton
 import com.rve.systemmonitor.ui.components.card.OverviewCard
 import com.rve.systemmonitor.ui.components.dialog.InfoDialog
 import com.rve.systemmonitor.ui.components.layout.ScreenLazyColumn
@@ -119,15 +119,24 @@ fun NetworkScreen(onNavigateBack: () -> Unit, viewModel: NetworkViewModel = hilt
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
+        val liquidBackdrop = rememberLayerBackdrop()
         Box(modifier = Modifier.padding(innerPadding)) {
-            NetworkScreenContent(uiState = uiState)
+            // Only the background is recorded: the liquid buttons must not be
+            // inside the layer they sample, or hwui crashes on the
+            // self-referencing render node.
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
+                    .layerBackdrop(liquidBackdrop),
+            )
+            NetworkScreenContent(uiState = uiState, backdrop = liquidBackdrop)
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun NetworkScreenContent(uiState: NetworkUiState) {
+private fun NetworkScreenContent(uiState: NetworkUiState, backdrop: Backdrop) {
     var selectedInterface by remember { mutableStateOf<NetworkInterface?>(null) }
 
     selectedInterface?.let { iface ->
@@ -158,7 +167,7 @@ private fun NetworkScreenContent(uiState: NetworkUiState) {
         }
 
         item(key = "speed_test", contentType = "speed_test") {
-            SpeedTestCard()
+            SpeedTestCard(backdrop = backdrop)
         }
 
         item(key = "interfaces_header", contentType = "section_header") {
@@ -615,7 +624,7 @@ private fun TrafficShareBar(share: Float, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun SpeedTestCard(viewModel: SpeedTestViewModel = hiltViewModel()) {
+private fun SpeedTestCard(backdrop: Backdrop, viewModel: SpeedTestViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     Card(
@@ -674,18 +683,18 @@ private fun SpeedTestCard(viewModel: SpeedTestViewModel = hiltViewModel()) {
             ) { key ->
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     when (key) {
-                        0 -> SpeedTestIdleContent(onStart = viewModel::startTest)
+                        0 -> SpeedTestIdleContent(onStart = viewModel::startTest, backdrop = backdrop)
 
                         1 -> lastRunning?.let { current ->
-                            SpeedTestRunningContent(current = current, onCancel = viewModel::cancelTest)
+                            SpeedTestRunningContent(current = current, onCancel = viewModel::cancelTest, backdrop = backdrop)
                         }
 
                         2 -> lastCompleted?.let { result ->
-                            SpeedTestCompletedContent(result = result, onRetry = viewModel::startTest)
+                            SpeedTestCompletedContent(result = result, onRetry = viewModel::startTest, backdrop = backdrop)
                         }
 
                         else -> lastFailed?.let { failed ->
-                            SpeedTestFailedContent(failed = failed, onRetry = viewModel::startTest)
+                            SpeedTestFailedContent(failed = failed, onRetry = viewModel::startTest, backdrop = backdrop)
                         }
                     }
                 }
@@ -695,7 +704,7 @@ private fun SpeedTestCard(viewModel: SpeedTestViewModel = hiltViewModel()) {
 }
 
 @Composable
-private fun SpeedTestIdleContent(onStart: () -> Unit) {
+private fun SpeedTestIdleContent(onStart: () -> Unit, backdrop: Backdrop) {
     Text(
         text = stringResource(R.string.network_speed_test_desc),
         style = MaterialTheme.typography.bodyMedium,
@@ -704,11 +713,12 @@ private fun SpeedTestIdleContent(onStart: () -> Unit) {
     SpeedTestButton(
         text = stringResource(R.string.network_speed_start),
         onClick = onStart,
+        backdrop = backdrop,
     )
 }
 
 @Composable
-private fun SpeedTestRunningContent(current: SpeedTestState.Running, onCancel: () -> Unit) {
+private fun SpeedTestRunningContent(current: SpeedTestState.Running, onCancel: () -> Unit, backdrop: Backdrop) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         SpeedTestPhase.entries.forEach { phase ->
             PhaseChip(
@@ -753,15 +763,15 @@ private fun SpeedTestRunningContent(current: SpeedTestState.Running, onCancel: (
             modifier = Modifier.weight(1f),
         )
     }
-    OutlinedButton(
+    LiquidButton(
         onClick = onCancel,
+        backdrop = backdrop,
         modifier = Modifier.fillMaxWidth(),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
-        colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = MaterialTheme.colorScheme.error,
-        ),
     ) {
-        Text(stringResource(R.string.network_speed_cancel))
+        Text(
+            text = stringResource(R.string.network_speed_cancel),
+            color = MaterialTheme.colorScheme.error,
+        )
     }
 }
 
@@ -1004,7 +1014,7 @@ private fun SpeedometerReadout(
 }
 
 @Composable
-private fun SpeedTestCompletedContent(result: SpeedTestResult, onRetry: () -> Unit) {
+private fun SpeedTestCompletedContent(result: SpeedTestResult, onRetry: () -> Unit, backdrop: Backdrop) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         SpeedStatBox(
             label = stringResource(R.string.network_speed_ping),
@@ -1034,11 +1044,12 @@ private fun SpeedTestCompletedContent(result: SpeedTestResult, onRetry: () -> Un
     SpeedTestButton(
         text = stringResource(R.string.network_speed_retry),
         onClick = onRetry,
+        backdrop = backdrop,
     )
 }
 
 @Composable
-private fun SpeedTestFailedContent(failed: SpeedTestState.Failed, onRetry: () -> Unit) {
+private fun SpeedTestFailedContent(failed: SpeedTestState.Failed, onRetry: () -> Unit, backdrop: Backdrop) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -1088,27 +1099,26 @@ private fun SpeedTestFailedContent(failed: SpeedTestState.Failed, onRetry: () ->
     SpeedTestButton(
         text = stringResource(R.string.network_speed_retry),
         onClick = onRetry,
+        backdrop = backdrop,
     )
 }
 
 @Composable
-private fun SpeedTestButton(text: String, onClick: () -> Unit) {
-    OutlinedButton(
+private fun SpeedTestButton(text: String, onClick: () -> Unit, backdrop: Backdrop) {
+    LiquidButton(
         onClick = onClick,
+        backdrop = backdrop,
         modifier = Modifier.fillMaxWidth(),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-        shapes = ButtonDefaults.shapes(),
-        colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = MaterialTheme.colorScheme.primary,
-        ),
     ) {
         Icon(
             painter = painterResource(R.drawable.network_check),
             contentDescription = null,
             modifier = Modifier.size(18.dp),
         )
-        Spacer(Modifier.width(8.dp))
-        Text(text)
+        Text(
+            text = text,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
     }
 }
 
