@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlexBox
-import androidx.compose.foundation.layout.FlexBoxConfig
 import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -519,7 +518,7 @@ fun HeroCard() {
 
                     FlexBox(
                         modifier = Modifier.fillMaxWidth(),
-                        config = FlexBoxConfig {
+                        config = {
                             wrap(FlexWrap.Wrap)
                             gap(8.dp)
                         },
