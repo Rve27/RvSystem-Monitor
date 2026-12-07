@@ -5,12 +5,10 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -49,7 +47,6 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -75,6 +72,13 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kyant.backdrop.Backdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import com.kyant.backdrop.drawBackdrop
+import com.kyant.backdrop.effects.blur
+import com.kyant.backdrop.effects.lens
+import com.kyant.backdrop.effects.vibrancy
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
 import com.rve.systemmonitor.ui.components.SectionHeader
@@ -128,8 +132,6 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
         ) {
             item(key = "appearance_hero", contentType = "hero") {
                 AppearanceHero(
-                    hapticEnabled = hapticEnabled,
-                    vibrationIntensity = vibrationIntensity,
                     currentTheme = currentTheme,
                     amoledMode = amoledMode,
                 )
@@ -716,6 +718,26 @@ private val ShimmerColors = listOf(
     Color.White.copy(alpha = 0.0f),
 )
 
+@Composable
+private fun Modifier.heroChipGlass(backdrop: Backdrop, tint: Color): Modifier {
+    val radiusScale = LocalBlurEffectMode.current.radiusScale
+    val shape = RoundedCornerShape(18.dp)
+    return drawBackdrop(
+        backdrop = backdrop,
+        shape = { shape },
+        effects = {
+            vibrancy()
+            blur(8f.dp.toPx() * radiusScale)
+            lens(
+                12f.dp.toPx() * radiusScale,
+                12f.dp.toPx() * radiusScale,
+                depthEffect = true,
+                chromaticAberration = true,
+            )
+        },
+        onDrawSurface = { drawRect(tint.copy(alpha = 0.35f)) },
+    )
+}
 fun Modifier.shimmerEffect(): Modifier = this then ShimmerElement
 
 private data object ShimmerElement : ModifierNodeElement<ShimmerNode>() {
@@ -754,7 +776,7 @@ private class ShimmerNode :
 }
 
 @Composable
-private fun AppearanceHero(hapticEnabled: Boolean, vibrationIntensity: VibrationIntensity, currentTheme: ThemeMode, amoledMode: Boolean) {
+private fun AppearanceHero(currentTheme: ThemeMode, amoledMode: Boolean) {
     val isDark = when (currentTheme) {
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
@@ -769,37 +791,7 @@ private fun AppearanceHero(hapticEnabled: Boolean, vibrationIntensity: Vibration
         }
     }
 
-    val shakeOffset = remember { Animatable(0f) }
-
-    LaunchedEffect(hapticEnabled, vibrationIntensity) {
-        if (hapticEnabled) {
-            val amplitude = when (vibrationIntensity) {
-                VibrationIntensity.LIGHT -> 2f
-                VibrationIntensity.MEDIUM -> 4f
-                VibrationIntensity.STRONG -> 8f
-            }
-            val duration = when (vibrationIntensity) {
-                VibrationIntensity.LIGHT -> 40
-                VibrationIntensity.MEDIUM -> 30
-                VibrationIntensity.STRONG -> 20
-            }
-
-            shakeOffset.animateTo(
-                targetValue = 0f,
-                animationSpec = keyframes {
-                    durationMillis = duration * 8
-                    amplitude at duration using FastOutSlowInEasing
-                    amplitude at duration * 2 using FastOutSlowInEasing
-                    amplitude at duration * 3 using FastOutSlowInEasing
-                    amplitude at duration * 4 using FastOutSlowInEasing
-                    amplitude at duration * 5 using FastOutSlowInEasing
-                    amplitude at duration * 6 using FastOutSlowInEasing
-                    amplitude at duration * 7 using FastOutSlowInEasing
-                    0f at duration * 8 using FastOutSlowInEasing
-                },
-            )
-        }
-    }
+    val heroBackdrop = rememberLayerBackdrop()
 
     Box(
         modifier = Modifier
@@ -818,28 +810,34 @@ private fun AppearanceHero(hapticEnabled: Boolean, vibrationIntensity: Vibration
             Box(modifier = Modifier.fillMaxSize()) {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(140.dp)
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.30f),
-                                    Color.Transparent,
+                        .matchParentSize()
+                        .layerBackdrop(heroBackdrop),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(140.dp)
+                            .background(
+                                Brush.verticalGradient(
+                                    colors = listOf(
+                                        MaterialTheme.colorScheme.tertiary.copy(alpha = 0.30f),
+                                        Color.Transparent,
+                                    ),
                                 ),
                             ),
-                        ),
-                )
+                    )
 
-                Icon(
-                    painter = painterResource(R.drawable.palm_tree),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .size(210.dp)
-                        .offset(x = 24.dp, y = 56.dp)
-                        .alpha(0.16f),
-                )
+                    Icon(
+                        painter = painterResource(R.drawable.palm_tree),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .size(210.dp)
+                            .offset(x = 24.dp, y = 56.dp)
+                            .alpha(0.16f),
+                    )
+                }
 
                 Column(
                     modifier = Modifier
@@ -871,11 +869,7 @@ private fun AppearanceHero(hapticEnabled: Boolean, vibrationIntensity: Vibration
                             modifier = Modifier
                                 .weight(1f)
                                 .height(68.dp)
-                                .graphicsLayer {
-                                    translationX = shakeOffset.value
-                                }
-                                .clip(RoundedCornerShape(18.dp))
-                                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.5f))
+                                .heroChipGlass(heroBackdrop, MaterialTheme.colorScheme.surface)
                                 .padding(12.dp),
                         ) {
                             Row(
@@ -917,11 +911,7 @@ private fun AppearanceHero(hapticEnabled: Boolean, vibrationIntensity: Vibration
                             modifier = Modifier
                                 .weight(1f)
                                 .height(68.dp)
-                                .graphicsLayer {
-                                    translationX = shakeOffset.value
-                                }
-                                .clip(RoundedCornerShape(18.dp))
-                                .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f))
+                                .heroChipGlass(heroBackdrop, MaterialTheme.colorScheme.tertiary)
                                 .padding(12.dp),
                         ) {
                             Row(

@@ -1,6 +1,5 @@
 package com.rve.systemmonitor.ui.navigation
 
-import android.os.Build
 import androidx.annotation.OptIn
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
@@ -227,14 +226,12 @@ fun LiquidBottomTabs(
                     effects = {
                         colorControls(saturation = 1.5f)
                         blur(8f.dp.toPx())
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            lens(
-                                refractionHeight = 24f.dp.toPx(),
-                                refractionAmount = 24f.dp.toPx(),
-                                depthEffect = true,
-                                chromaticAberration = true,
-                            )
-                        }
+                        lens(
+                            refractionHeight = 24f.dp.toPx(),
+                            refractionAmount = 24f.dp.toPx(),
+                            depthEffect = true,
+                            chromaticAberration = true,
+                        )
                     },
                     layerBlock = {
                         val progress = dampedDragAnimation.pressProgress
@@ -272,14 +269,12 @@ fun LiquidBottomTabs(
                             val progress = dampedDragAnimation.pressProgress
                             colorControls(saturation = 1.5f)
                             blur(8f.dp.toPx())
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                lens(
-                                    refractionHeight = 24f.dp.toPx() * progress,
-                                    refractionAmount = 24f.dp.toPx() * progress,
-                                    depthEffect = true,
-                                    chromaticAberration = true,
-                                )
-                            }
+                            lens(
+                                refractionHeight = 24f.dp.toPx() * progress,
+                                refractionAmount = 24f.dp.toPx() * progress,
+                                depthEffect = true,
+                                chromaticAberration = true,
+                            )
                         },
                         highlight = {
                             val progress = dampedDragAnimation.pressProgress
