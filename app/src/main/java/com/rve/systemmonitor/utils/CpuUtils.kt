@@ -1,11 +1,14 @@
 package com.rve.systemmonitor.utils
 
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
 import java.util.Locale
 
 object CpuUtils {
     private const val TAG = "CpuUtils"
+    private var lastIdleMicros: LongArray? = null
+    private var lastIdleSampleNanos = 0L
 
     init {
         NativeLoader.load()
@@ -71,6 +74,51 @@ object CpuUtils {
     fun calculateCpuLoad(procStat: String): DoubleArray = runCatching {
         calculateCpuLoadNative(procStat)
     }.getOrElse { DoubleArray(0) }
+
+    /** Estimates CPU load from readable cpuidle residency counters when /proc/stat is restricted. */
+    @Synchronized
+    fun calculateCpuLoadFromIdleCounters(): DoubleArray = runCatching {
+        val cores = getCoreCount()
+        if (cores <= 0) return@runCatching DoubleArray(0)
+
+        val idleMicros = LongArray(cores)
+        for (core in 0 until cores) {
+            val idleDirectory = java.io.File("/sys/devices/system/cpu/cpu$core/cpuidle")
+            val stateFiles = idleDirectory.listFiles()
+                ?.filter { it.name.matches(Regex("state\\d+")) }
+                ?.map { java.io.File(it, "time") }
+                .orEmpty()
+            if (stateFiles.isEmpty() || stateFiles.any { !it.canRead() }) return@runCatching DoubleArray(0)
+
+            idleMicros[core] = stateFiles.sumOf { file ->
+                file.readText().trim().toLongOrNull() ?: return@runCatching DoubleArray(0)
+            }
+        }
+
+        val nowNanos = SystemClock.elapsedRealtimeNanos()
+        val previous = lastIdleMicros
+        val elapsedNanos = nowNanos - lastIdleSampleNanos
+        lastIdleMicros = idleMicros
+        lastIdleSampleNanos = nowNanos
+        if (previous == null || previous.size != cores || elapsedNanos <= 0L) {
+            return@runCatching DoubleArray(cores + 1) { -1.0 }
+        }
+
+        val elapsedMicros = elapsedNanos / 1_000.0
+        val loads = DoubleArray(cores + 1)
+        var totalLoad = 0.0
+        for (core in 0 until cores) {
+            val idleDelta = (idleMicros[core] - previous[core]).coerceAtLeast(0L)
+            val load = (100.0 - idleDelta * 100.0 / elapsedMicros).coerceIn(0.0, 100.0)
+            loads[core + 1] = load
+            totalLoad += load
+        }
+        loads[0] = totalLoad / cores
+        loads
+    }.getOrElse {
+        Log.d(TAG, "CPU idle counters unavailable: ${it.message}")
+        DoubleArray(0)
+    }
 
     fun formatFrequency(freqKhz: Long): String {
 

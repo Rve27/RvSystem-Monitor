@@ -17,8 +17,15 @@ data class CPU(
     val temperature: Double = 0.0,
     val load: Double = 0.0,
     val isLoadAvailable: Boolean = false,
+    val loadSource: CpuLoadSource = CpuLoadSource.UNAVAILABLE,
     val coreDetails: ImmutableList<CoreDetail> = persistentListOf(),
 )
+
+enum class CpuLoadSource {
+    PROC_STAT,
+    SYSFS_IDLE,
+    UNAVAILABLE,
+}
 
 @Immutable
 data class CoreDetail(

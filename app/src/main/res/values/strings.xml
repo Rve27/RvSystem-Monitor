@@ -81,6 +81,14 @@
     <string name="cpu_core_label">Core %1$d</string>
     <string name="cpu_label_minimum">Minimum</string>
     <string name="cpu_label_maximum">Maximum</string>
+    <string name="cpu_help_load_source_title">Current data source</string>
+    <string name="cpu_help_load_source_proc_stat">/proc/stat CPU tick counters</string>
+    <string name="cpu_help_load_source_sysfs_idle">Estimated from per-core idle-time counters under /sys/devices/system/cpu/cpuN/cpuidle. This is less accurate than reading /proc/stat. On devices that restrict /proc/stat, enable root or Shizuku access for more accurate CPU load.</string>
+    <string name="cpu_help_load_source_unavailable">CPU load data is currently unavailable on this device</string>
+    <string name="cpu_help_load_formula_title">Formula</string>
+    <string name="cpu_help_load_formula_desc">Per-core CPU load = (time between readings − increase in idle time) ÷ time between readings × 100%. The idle-time increase is the difference between two readings. Total CPU load is the average across all cores.</string>
+    <string name="cpu_help_load_title">CPU load</string>
+    <string name="cpu_help_load_desc">CPU load shows the share of time each core is busy. When /proc/stat is readable, it is calculated from CPU tick changes. Otherwise, it is estimated by comparing changes in the cores’ idle-time counters in sysfs with elapsed time. Counter availability and accuracy depend on the device. The first sample establishes a baseline.</string>
 
     <!-- GPU Screen -->
     <string name="title_graphics_info">Graphics Info</string>

@@ -16,15 +16,25 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -34,10 +44,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.domain.model.CPU
 import com.rve.systemmonitor.domain.model.CoreDetail
+import com.rve.systemmonitor.domain.model.CpuLoadSource
 import com.rve.systemmonitor.ui.components.card.OverviewCard
 import com.rve.systemmonitor.ui.components.card.StandardCard
 import com.rve.systemmonitor.ui.components.chip.BadgeChip
 import com.rve.systemmonitor.ui.components.chip.CompactInfoChip
+import com.rve.systemmonitor.ui.components.dialog.HelpBottomSheetContent
 import com.rve.systemmonitor.ui.components.item.InfoItem
 import com.rve.systemmonitor.ui.components.layout.ScreenLazyColumn
 import com.rve.systemmonitor.ui.components.row.TwoColumnInfoRow
@@ -45,6 +57,7 @@ import com.rve.systemmonitor.ui.utils.rememberLifecycleAwareState
 import com.rve.systemmonitor.ui.viewmodel.CPUViewModel
 import com.rve.systemmonitor.utils.TemperatureUnit
 import java.util.Locale
+import kotlinx.collections.immutable.persistentListOf
 
 @Composable
 fun CPUScreen(isActive: Boolean, viewModel: CPUViewModel = hiltViewModel()) {
@@ -54,10 +67,27 @@ fun CPUScreen(isActive: Boolean, viewModel: CPUViewModel = hiltViewModel()) {
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 private fun CPUScreenContent(cpuInfo: CPU, temperatureUnit: TemperatureUnit) {
+    var showHelpSheet by remember { mutableStateOf(false) }
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+    )
+
+    if (showHelpSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showHelpSheet = false },
+            sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ) {
+            CpuLoadHelpContent(cpuInfo.loadSource)
+        }
+    }
+
     ScreenLazyColumn {
         item(key = "cpu_overview", contentType = "overview_card") {
-            CPUOverviewCard(cpuInfo, temperatureUnit)
+            CPUOverviewCard(cpuInfo, temperatureUnit, onHelpClick = { showHelpSheet = true })
         }
 
         item(key = "cpu_cores_header", contentType = "section_header") {
@@ -80,7 +110,7 @@ private fun CPUScreenContent(cpuInfo: CPU, temperatureUnit: TemperatureUnit) {
 }
 
 @Composable
-private fun CPUOverviewCard(cpu: CPU, temperatureUnit: TemperatureUnit) {
+private fun CPUOverviewCard(cpu: CPU, temperatureUnit: TemperatureUnit, onHelpClick: () -> Unit) {
     val peakFreqKhz = cpu.coreDetails.maxOfOrNull { it.maxFreqKhz } ?: 0L
     val peakFrequency = if (peakFreqKhz >= 1_000_000) {
         String.format(Locale.US, "%.2f GHz", peakFreqKhz / 1_000_000.0)
@@ -93,11 +123,25 @@ private fun CPUOverviewCard(cpu: CPU, temperatureUnit: TemperatureUnit) {
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = cpu.model,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = cpu.model,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconButton(
+                        onClick = onHelpClick,
+                        modifier = Modifier.size(24.dp),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.help_filled),
+                            contentDescription = stringResource(R.string.cd_help),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
+                }
                 Text(
                     text = stringResource(R.string.label_by, cpu.manufacturer),
                     style = MaterialTheme.typography.bodyMedium,
@@ -181,6 +225,21 @@ private fun CPUOverviewCard(cpu: CPU, temperatureUnit: TemperatureUnit) {
             }
         }
     }
+}
+
+@Composable
+private fun CpuLoadHelpContent(loadSource: CpuLoadSource) {
+    val currentSource = when (loadSource) {
+        CpuLoadSource.PROC_STAT -> stringResource(R.string.cpu_help_load_source_proc_stat)
+        CpuLoadSource.SYSFS_IDLE -> stringResource(R.string.cpu_help_load_source_sysfs_idle)
+        CpuLoadSource.UNAVAILABLE -> stringResource(R.string.cpu_help_load_source_unavailable)
+    }
+    val helpItems = persistentListOf(
+        stringResource(R.string.cpu_help_load_source_title) to currentSource,
+        stringResource(R.string.cpu_help_load_formula_title) to stringResource(R.string.cpu_help_load_formula_desc),
+        stringResource(R.string.cpu_help_load_title) to stringResource(R.string.cpu_help_load_desc),
+    )
+    HelpBottomSheetContent(helpItems = helpItems)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

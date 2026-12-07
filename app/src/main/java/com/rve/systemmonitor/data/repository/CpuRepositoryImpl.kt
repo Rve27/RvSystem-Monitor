@@ -2,6 +2,7 @@ package com.rve.systemmonitor.data.repository
 
 import com.rve.systemmonitor.data.di.ApplicationScope
 import com.rve.systemmonitor.domain.model.CPU
+import com.rve.systemmonitor.domain.model.CpuLoadSource
 import com.rve.systemmonitor.domain.model.CoreDetail
 import com.rve.systemmonitor.domain.repository.CpuRepository
 import com.rve.systemmonitor.domain.repository.SettingsRepository
@@ -65,31 +66,40 @@ class CpuRepositoryImpl @Inject constructor(
                 val cpuTemperature = if (nativeTemp > 0.0) nativeTemp else fallbackTemp
                 val coreDetails = ArrayList<CoreDetail>(cores)
 
-                var isPrivilegedSuccess = false
-                val cpuLoads = if (privilegedReady) {
-                    val procStat = privilegedAccess.executeCommand("cat /proc/stat")
-                    if (procStat.isNotEmpty() && !procStat.startsWith("ERROR:")) {
-                        val loads = CpuUtils.calculateCpuLoad(procStat)
-                        if (loads.isNotEmpty()) {
-                            isPrivilegedSuccess = true
-                            loads
-                        } else {
-                            DoubleArray(0)
-                        }
-                    } else {
-                        DoubleArray(0)
-                    }
+                // /proc/stat exposes aggregate CPU tick counters on Android without elevated access
+                // on supported devices. Prefer it so CPU load works without root/Shizuku, and retain
+                // the privileged command as a fallback for devices that restrict direct reads.
+                val directProcStat = runCatching {
+                    java.io.File("/proc/stat").takeIf { it.canRead() }?.readText().orEmpty()
+                }.getOrDefault("")
+                val procStat = if (directProcStat.isNotBlank()) {
+                    directProcStat
+                } else if (privilegedReady) {
+                    privilegedAccess.executeCommand("cat /proc/stat")
+                        .takeUnless { it.startsWith("ERROR:") }.orEmpty()
                 } else {
-                    DoubleArray(0)
+                    ""
+                }
+                val procStatLoads = CpuUtils.calculateCpuLoad(procStat)
+                val cpuLoads = if (procStatLoads.isNotEmpty()) {
+                    procStatLoads
+                } else {
+                    CpuUtils.calculateCpuLoadFromIdleCounters()
+                }
+                val isCpuLoadAvailable = cpuLoads.isNotEmpty()
+                val cpuLoadSource = when {
+                    procStatLoads.isNotEmpty() -> CpuLoadSource.PROC_STAT
+                    cpuLoads.isNotEmpty() -> CpuLoadSource.SYSFS_IDLE
+                    else -> CpuLoadSource.UNAVAILABLE
                 }
 
-                val totalLoad = cpuLoads.getOrElse(0) { if (isPrivilegedSuccess) -1.0 else 0.0 }
+                val totalLoad = cpuLoads.getOrElse(0) { 0.0 }
 
                 for (i in 0 until cores) {
                     val currentKhz = dynamicData.getOrElse(1 + i * 2) { 0.0 }.toLong()
                     val nativeCoreTemp = dynamicData.getOrElse(2 + i * 2) { 0.0 }
                     val currentTemp = nativeCoreTemp
-                    val currentLoad = cpuLoads.getOrElse(1 + i) { if (isPrivilegedSuccess) -1.0 else 0.0 }
+                    val currentLoad = cpuLoads.getOrElse(1 + i) { 0.0 }
                     val static = staticCoreInfo[i]
                     coreDetails.add(
                         CoreDetail(
@@ -114,7 +124,8 @@ class CpuRepositoryImpl @Inject constructor(
                     abi = abi,
                     temperature = cpuTemperature,
                     load = totalLoad,
-                    isLoadAvailable = isPrivilegedSuccess,
+                    isLoadAvailable = isCpuLoadAvailable,
+                    loadSource = cpuLoadSource,
                     coreDetails = coreDetails.toImmutableList(),
                 )
             }
