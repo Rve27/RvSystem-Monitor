@@ -10,14 +10,18 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,13 +36,23 @@ import com.rve.systemmonitor.ui.screens.CPUScreen
 import com.rve.systemmonitor.ui.screens.HomeScreen
 import com.rve.systemmonitor.ui.screens.MemoryScreen
 import com.rve.systemmonitor.ui.theme.LocalNavBarIsFloating
+import kotlinx.coroutines.launch
 
 @Composable
 fun RvSystemMonitorApp(onNavigateToSettings: () -> Unit, onNavigateToGPU: () -> Unit, onNavigateToNetwork: () -> Unit) {
+    val pagerState = rememberPagerState(pageCount = { 4 })
+    val coroutineScope = rememberCoroutineScope()
     var selectedTabIndex by remember { mutableIntStateOf(0) }
 
+    val navigateToTab: (Int) -> Unit = { index ->
+        selectedTabIndex = index
+        coroutineScope.launch {
+            pagerState.animateScrollToPage(index)
+        }
+    }
+
     BackHandler(enabled = selectedTabIndex != 0) {
-        selectedTabIndex = 0
+        navigateToTab(0)
     }
 
     val backgroundColor = MaterialTheme.colorScheme.surfaceContainer
@@ -80,29 +94,36 @@ fun RvSystemMonitorApp(onNavigateToSettings: () -> Unit, onNavigateToGPU: () -> 
                     topEnd = 32.dp,
                 ),
             ) {
-                Box(
+                HorizontalPager(
+                    state = pagerState,
                     modifier = Modifier
                         .fillMaxSize()
                         .layerBackdrop(backdrop),
-                ) {
-                    when (selectedTabIndex) {
+                    userScrollEnabled = false,
+                    beyondViewportPageCount = 1,
+                    key = { it },
+                ) { page ->
+                    val isPageActive by remember(pagerState, page) {
+                        computedStateOf { pagerState.settledPage == page }
+                    }
+                    when (page) {
                         0 -> HomeScreen(
-                            isActive = selectedTabIndex == 0,
-                            onNavigateToCPU = { selectedTabIndex = 1 },
+                            isActive = isPageActive,
+                            onNavigateToCPU = { navigateToTab(1) },
                             onNavigateToGPU = onNavigateToGPU,
                             onNavigateToNetwork = onNavigateToNetwork,
                         )
 
                         1 -> CPUScreen(
-                            isActive = selectedTabIndex == 1,
+                            isActive = isPageActive,
                         )
 
                         2 -> MemoryScreen(
-                            isActive = selectedTabIndex == 2,
+                            isActive = isPageActive,
                         )
 
                         3 -> BatteryScreen(
-                            isActive = selectedTabIndex == 3,
+                            isActive = isPageActive,
                         )
                     }
                 }
@@ -114,7 +135,7 @@ fun RvSystemMonitorApp(onNavigateToSettings: () -> Unit, onNavigateToGPU: () -> 
 
             BottomNavigationBar(
                 selectedTabIndex = selectedTabIndexProvider,
-                onTabSelected = { selectedTabIndex = it },
+                onTabSelected = navigateToTab,
                 backdrop = backdrop,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
