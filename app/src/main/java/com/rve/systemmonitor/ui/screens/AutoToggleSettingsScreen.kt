@@ -22,7 +22,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -57,7 +56,6 @@ import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnValueChange
 import com.rve.systemmonitor.ui.viewmodel.AppInfo
 import com.rve.systemmonitor.ui.viewmodel.AutoToggleSettingsViewModel
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AutoToggleSettingsScreen(viewModel: AutoToggleSettingsViewModel = hiltViewModel(), onNavigateBack: () -> Unit) {
     val context = LocalContext.current

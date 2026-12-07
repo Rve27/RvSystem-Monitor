@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -79,9 +78,9 @@ import com.rve.systemmonitor.ui.theme.LocalBlurEffectMode
 import com.rve.systemmonitor.ui.utils.rememberLifecycleAwareState
 import com.rve.systemmonitor.ui.viewmodel.BatteryViewModel
 import com.rve.systemmonitor.utils.TemperatureUnit
-import kotlin.math.abs
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import kotlin.math.abs
 
 @Composable
 fun BatteryScreen(isActive: Boolean, viewModel: BatteryViewModel = hiltViewModel()) {
@@ -320,7 +319,6 @@ private val ChargingIcons = setOf(
     R.drawable.bolt_boost_filled,
 )
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun BatteryOverviewCard(battery: Battery) {
     val isCharging = battery.status == "Charging"
@@ -514,7 +512,6 @@ private fun BatteryOverviewCard(battery: Battery) {
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun BatteryDetailsCard(battery: Battery, temperatureUnit: TemperatureUnit, onHelpClick: () -> Unit) {
     val spatialSpec = MaterialTheme.motionScheme.slowSpatialSpec<IntOffset>()
