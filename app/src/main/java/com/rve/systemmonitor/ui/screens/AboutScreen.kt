@@ -478,7 +478,7 @@ fun HeroCard() {
                         modifier = Modifier
                             .align(Alignment.BottomStart)
                             .size(150.dp)
-                            .offset(x = -28.dp, y = 34.dp)
+                            .offset(x = (-28).dp, y = 34.dp)
                             .graphicsLayer { scaleX = -1f }
                             .alpha(0.9f),
                     )
