@@ -147,6 +147,7 @@ dependencies {
     ksp(libs.kotlin.metadata.jvm)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.backdrop)
+    implementation(libs.kyant.shapes)
     implementation(libs.coil.compose)
     implementation(libs.coil.network)
     implementation(libs.retrofit)
