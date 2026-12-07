@@ -7,25 +7,24 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
@@ -48,9 +47,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kyant.backdrop.Backdrop
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.domain.model.GPU
 import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
+import com.rve.systemmonitor.ui.components.LiquidButton
 import com.rve.systemmonitor.ui.components.card.OverviewCard
 import com.rve.systemmonitor.ui.components.card.StandardCard
 import com.rve.systemmonitor.ui.components.chip.BadgeChip
@@ -80,15 +83,29 @@ fun GPUScreen(onNavigateBack: () -> Unit, viewModel: GPUViewModel = hiltViewMode
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
+        val liquidBackdrop = rememberLayerBackdrop()
         Box(modifier = Modifier.padding(innerPadding)) {
-            GPUScreenContent(gpuInfo = gpuInfo, temperatureUnit = temperatureUnit)
+            // Only the background is recorded: the liquid buttons must not be
+            // inside the layer they sample, or hwui crashes on the
+            // self-referencing render node.
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
+                    .layerBackdrop(liquidBackdrop),
+            )
+            GPUScreenContent(
+                gpuInfo = gpuInfo,
+                temperatureUnit = temperatureUnit,
+                backdrop = liquidBackdrop,
+            )
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit) {
+private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit, backdrop: Backdrop) {
     var showVulkanExtensions by remember { mutableStateOf(false) }
     var showVulkanInstanceExtensions by remember { mutableStateOf(false) }
     var showOpenGlExtensions by remember { mutableStateOf(false) }
@@ -175,16 +192,15 @@ private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit) {
 
                 if (gpuInfo.openGlExtensions.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(16.dp))
-                    OutlinedButton(
+                    LiquidButton(
                         onClick = { showOpenGlExtensions = true },
+                        backdrop = backdrop,
                         modifier = Modifier.fillMaxWidth(),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-                        shapes = ButtonDefaults.shapes(),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.primary,
-                        ),
                     ) {
-                        Text(stringResource(R.string.gpu_btn_show_all_extensions))
+                        Text(
+                            text = stringResource(R.string.gpu_btn_show_all_extensions),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
                     }
                 }
             }
@@ -513,30 +529,28 @@ private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit) {
                 }
 
                 if (gpuInfo.vulkanExtensions.isNotEmpty()) {
-                    OutlinedButton(
+                    LiquidButton(
                         onClick = { showVulkanExtensions = true },
+                        backdrop = backdrop,
                         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-                        shapes = ButtonDefaults.shapes(),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.primary,
-                        ),
                     ) {
-                        Text(stringResource(R.string.gpu_btn_show_device_extensions))
+                        Text(
+                            text = stringResource(R.string.gpu_btn_show_device_extensions),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
                     }
                 }
 
                 if (gpuInfo.vulkanInstanceExtensions.isNotEmpty()) {
-                    OutlinedButton(
+                    LiquidButton(
                         onClick = { showVulkanInstanceExtensions = true },
+                        backdrop = backdrop,
                         modifier = Modifier.fillMaxWidth(),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
-                        shapes = ButtonDefaults.shapes(),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = MaterialTheme.colorScheme.primary,
-                        ),
                     ) {
-                        Text(stringResource(R.string.gpu_btn_show_instance_extensions))
+                        Text(
+                            text = stringResource(R.string.gpu_btn_show_instance_extensions),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
                     }
                 }
             }
