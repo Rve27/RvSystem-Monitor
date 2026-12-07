@@ -1,0 +1,520 @@
+<resources>
+    <!-- App -->
+    <string name="app_title">RvSystem Monitor</string>
+
+    <!-- Common / Shared -->
+    <string name="value_unknown">Ora dingerteni</string>
+    <string name="label_by">dening %1$s</string>
+    <string name="cd_help">Tulungan</string>
+    <string name="cd_settings">Setelan</string>
+    <string name="cd_back">Bali</string>
+    <string name="cd_reset_to_default">Balekake menyang standar</string>
+    <string name="cd_avatar">Avatar</string>
+    <string name="cd_update_icon">Ikon nganyari</string>
+    <string name="cd_setup_icon">Ikon setelan</string>
+    <string name="cd_open_setup_flow">Bukak alur setelan</string>
+    <string name="cd_theme_icon">Ikon tema</string>
+    <string name="cd_amoled_icon">Ikon AMOLED</string>
+    <string name="cd_haptic_icon">Ikon haptik</string>
+    <string name="cd_metric_icon">Ikon %1$s</string>
+    <string name="button_close">Tutup</string>
+    <string name="button_cancel">Batalake</string>
+    <string name="button_pause">Jeda</string>
+    <string name="button_later">Mengko</string>
+    <string name="button_download">Undhuh</string>
+    <string name="button_install">Pasang</string>
+    <string name="button_keep">Terusake</string>
+
+    <!-- Theme -->
+    <string name="theme_light">Padhang</string>
+    <string name="theme_dark">Peteng</string>
+    <string name="theme_system">Sistem</string>
+
+    <!-- Vibration Intensity -->
+    <string name="vibration_light">Entheng</string>
+    <string name="vibration_medium">Sedhengan</string>
+    <string name="vibration_strong">Kuwat</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_label_home">Ngarep</string>
+    <string name="nav_label_cpu">CPU</string>
+    <string name="nav_label_memory">Memori</string>
+    <string name="nav_label_battery">Batré</string>
+
+    <!-- Home Screen -->
+    <string name="home_title_device">Piranti</string>
+    <string name="home_title_os">Sistem Operasi</string>
+    <string name="home_title_display">Layar</string>
+    <string name="home_title_processor">Prosesor</string>
+    <string name="home_title_graphics">Grafis</string>
+    <string name="home_title_network">Jaringan</string>
+    <string name="home_os_name_version">%1$s %2$s</string>
+    <string name="home_badge_api">API %1$s</string>
+    <string name="home_badge_patch">Patch: %1$s</string>
+    <string name="home_screen_size">Ukuran Layar %1$s\"</string>
+    <string name="home_badge_refresh_rate">%1$sHz</string>
+    <string name="home_badge_density">%1$s dpi</string>
+    <string name="home_badge_hdr">HDR</string>
+    <string name="home_cores_count">%1$s Inti</string>
+    <string name="home_badge_opengl_es">OpenGL ES %1$s</string>
+    <string name="home_badge_vulkan">Vulkan %1$s</string>
+    <!-- Home Screen Help -->
+    <string name="home_help_device_os_title">Piranti &amp; Sistem Operasi</string>
+    <string name="home_help_device_os_desc">Model piranti, pabrikan, jeneng kode, lan versi Android asale saka properti Build sistem. Tingkat SDK, patch keamanan, lan versi HyperOS uga diwaca saka sistem.</string>
+    <string name="home_help_display_title">Layar</string>
+    <string name="home_help_display_desc">Ukuran layar, resolusi, kacepetan nganyari sing didhukung, kapadhetan piksel, lan kemampuan HDR ditakokake liwat API WindowManager lan Display Android.</string>
+    <string name="home_help_processor_title">Prosesor (CPU)</string>
+    <string name="home_help_processor_desc">Model CPU, pabrikan, jumlah inti, lan arsitektur dijupuk saka file kernel Linux (/proc/cpuinfo) nganggo backend Rust kanthi performa dhuwur.</string>
+    <string name="home_help_graphics_title">Grafis (GPU)</string>
+    <string name="home_help_graphics_desc">Renderer grafis, vendor, lan versi OpenGL ES dijupuk saka GPU piranti liwat konteks EGL. Detail Vulkan — versi API, driver, jinis piranti, watesan hardware, lan ekstensi sing didhukung — diwaca kanthi mbukak libvulkan.so kanthi dinamis.</string>
+    <string name="home_help_network_title">Jaringan</string>
+    <string name="home_help_network_desc">Kacepetan transfer wektu nyata lan total panggunaan data dijupuk saka /proc/net. Detail link Wi-Fi asale saka API Android, dene alamat IP publik lan perkiraan lokasi nerangake titik metu internet — yen VPN aktif, bisa uga nuduhake server VPN.</string>
+
+    <!-- CPU Screen -->
+    <string name="cpu_cores_section_title">Inti</string>
+    <string name="cpu_cores_count">%1$d Inti</string>
+    <string name="cpu_peak_frequency">%1$s</string>
+    <string name="cpu_label_architecture">Arsitektur</string>
+    <string name="cpu_label_abi">ABI</string>
+    <string name="cpu_label_board">Papan</string>
+    <string name="cpu_label_hardware">Hardware</string>
+    <string name="cpu_core_label">Inti %1$d</string>
+    <string name="cpu_label_minimum">Minimal</string>
+    <string name="cpu_label_maximum">Maksimal</string>
+
+    <!-- GPU Screen -->
+    <string name="title_graphics_info">Info Grafis</string>
+    <string name="gpu_opengl_es">OpenGL ES</string>
+    <string name="gpu_label_gl_version">Versi GL</string>
+    <string name="gpu_label_es_level">Tingkat ES</string>
+    <string name="gpu_label_egl_version">Versi EGL</string>
+    <string name="gpu_label_egl_vendor">Vendor EGL</string>
+    <string name="gpu_label_glsl_version">Versi GLSL</string>
+    <string name="gpu_label_max_texture_size">Ukuran Tekstur Maks.</string>
+    <string name="gpu_label_max_cube_map_size">Ukuran Peta Kubus Maks.</string>
+    <string name="gpu_label_max_3d_texture_size">Ukuran Tekstur 3D Maks.</string>
+    <string name="gpu_label_max_renderbuffer_size">Ukuran Renderbuffer Maks.</string>
+    <string name="gpu_label_max_msaa_samples">Sampel MSAA Maks.</string>
+    <string name="gpu_label_max_vertex_attribs">Atribut Vertex Maks.</string>
+    <string name="gpu_label_max_varying_vectors">Varying Maks. (Komponen/Vektor)</string>
+    <string name="gpu_label_max_vertex_uniform_vectors">Vektor Uniform Vertex Maks.</string>
+    <string name="gpu_label_max_fragment_uniform_vectors">Vektor Uniform Fragmen Maks.</string>
+    <string name="gpu_label_max_texture_image_units">Unit Gambar Tekstur Maks.</string>
+    <string name="gpu_label_max_vertex_texture_image_units">Unit Gambar Tekstur Vertex Maks.</string>
+    <string name="gpu_label_max_combined_texture_image_units">Unit Gambar Tekstur Gabungan Maks.</string>
+    <string name="gpu_label_max_viewport_dims">Dimensi Viewport Maks.</string>
+    <string name="gpu_label_max_array_texture_layers">Lapisan Tekstur Array Maks.</string>
+    <string name="gpu_label_max_color_attachments">Lampiran Warna Framebuffer Maks.</string>
+    <string name="gpu_label_max_vertex_uniform_blocks">Blok Uniform Vertex Maks.</string>
+    <string name="gpu_label_max_fragment_uniform_blocks">Blok Uniform Fragmen Maks.</string>
+    <string name="gpu_label_max_combined_uniform_blocks">Blok Uniform Gabungan Maks.</string>
+    <string name="gpu_label_max_compute_uniform_blocks">Blok Uniform Komputasi Maks.</string>
+    <string name="gpu_label_max_geometry_uniform_blocks">Blok Uniform Geometri Maks.</string>
+    <string name="gpu_label_max_tess_control_uniform_blocks">Blok Uniform Kontrol Tess Maks.</string>
+    <string name="gpu_label_max_tess_evaluation_uniform_blocks">Blok Uniform Evaluasi Tess Maks.</string>
+    <string name="gpu_label_subpixel_bits">Bit Subpiksel</string>
+    <string name="gpu_label_aliased_line_width">Lebar Garis Aliased</string>
+    <string name="gpu_label_compressed_texture_formats">Format Tekstur Terkompresi</string>
+    <string name="gpu_label_extensions">Ekstensi</string>
+    <string name="gpu_label_device_extensions">Ekstensi Piranti</string>
+    <string name="gpu_label_instance_extensions">Ekstensi Instance</string>
+    <string name="gpu_btn_show_instance_extensions">Tampilake ekstensi instance</string>
+    <string name="gpu_btn_show_all_extensions">Tampilake kabeh ekstensi</string>
+    <string name="gpu_btn_show_device_extensions">Tampilake ekstensi piranti</string>
+    <string name="gpu_vulkan">Vulkan</string>
+    <string name="gpu_opengl_limits">Batas OpenGL ES</string>
+    <string name="gpu_vulkan_limits">Batas Vulkan</string>
+    <string name="gpu_label_api_version">API Piranti</string>
+    <string name="gpu_label_instance_api_version">API Instance</string>
+    <string name="gpu_label_driver_version">Versi Driver</string>
+    <string name="gpu_label_device_type">Jinis Piranti</string>
+
+    <string name="gpu_max_texture_size_format">%1$d px</string>
+
+    <!-- Memory Screen -->
+    <string name="memory_label_ram">RAM</string>
+    <string name="memory_label_zram">ZRAM</string>
+    <string name="memory_detailed_breakdown">Rincian Jangkep</string>
+    <string name="memory_internal_storage">Panyimpenan Internal</string>
+    <string name="memory_label_cached">Ing cache</string>
+    <string name="memory_cached_description">Memori sing digunakake kanggo cache sistem file supaya akses file luwih cepet. Memori iki bisa dijupuk maneh dening sistem yen perlu.</string>
+    <string name="memory_label_buffers">Buffer</string>
+    <string name="memory_buffers_description">Memori sing digunakake kanggo blok disk mentah lan metadata. Biasane cilik banget ing piranti Android.</string>
+    <string name="memory_label_active">Aktif</string>
+    <string name="memory_active_description">Memori sing lagi digunakake utawa lagi wae digunakake. Memori iki kemungkinan ora bakal enggal dijupuk maneh.</string>
+    <string name="memory_label_inactive">Ora Aktif</string>
+    <string name="memory_inactive_description">Memori sing wis suwe ora digunakake. Iki minangka kandidat utama kanggo dipindhah menyang Swap/ZRAM utawa dijupuk maneh.</string>
+    <string name="memory_label_slab">Slab</string>
+    <string name="memory_slab_description">Memori sing digunakake dening struktur data lan obyek internal kernel.</string>
+    <string name="memory_label_mount_path">Jalur Mount</string>
+    <string name="memory_label_filesystem">Sistem File</string>
+
+    <!-- Network Screen -->
+    <string name="title_network_info">Info Jaringan</string>
+    <string name="network_overview_title">Aktivitas Jaringan</string>
+    <string name="network_provider_title">Panyedhiya internet</string>
+    <string name="network_provider_ip_label">Alamat IP publik</string>
+    <string name="network_provider_location_label">Perkiraan lokasi (IP)</string>
+    <string name="network_provider_loading">Ndeteksi panyedhiya…</string>
+    <string name="network_lookup_loading">Ndeteksi…</string>
+    <string name="network_provider_unavailable">Ora kasedhiya</string>
+    <string name="network_provider_vpn_hint">VPN aktif. Panyedhiya, alamat IP, lan lokasi bisa uga nuduhake server VPN.</string>
+    <string name="wifi_specs_link_speed">Kacepetan link</string>
+    <string name="wifi_specs_frequency">Frekuensi</string>
+    <string name="wifi_specs_signal">Sinyal</string>
+    <string name="wifi_specs_standard">Standar</string>
+    <string name="network_download">Undhuh</string>
+    <string name="network_upload">Unggah</string>
+    <string name="network_total_received">Total ditampa</string>
+    <string name="network_total_sent">Total dikirim</string>
+    <string name="network_section_interfaces">Antarmuka</string>
+    <string name="network_interfaces_empty">Data antarmuka ora kasedhiya</string>
+    <string name="network_interfaces_empty_hint">Menehi akses Panggunaan utawa sambungake Shizuku kanggo ndeleng statistik saben antarmuka</string>
+    <string name="network_state_up">Aktif</string>
+    <string name="network_state_down">Ora aktif</string>
+    <string name="network_label_data_received">Data ditampa</string>
+    <string name="network_label_data_sent">Data dikirim</string>
+    <string name="network_label_packets_received">Paket ditampa</string>
+    <string name="network_label_packets_sent">Paket dikirim</string>
+    <string name="network_label_errors_received">Kesalahan ditampa</string>
+    <string name="network_label_errors_sent">Kesalahan dikirim</string>
+    <string name="network_label_dropped_received">Dibuwang nalika ditampa</string>
+    <string name="network_label_dropped_sent">Dibuwang nalika dikirim</string>
+    <string name="network_iface_wifi">Wi-Fi</string>
+    <string name="network_iface_mobile">Data seluler</string>
+    <string name="network_iface_bluetooth">Bluetooth</string>
+    <string name="network_iface_ethernet">Ethernet</string>
+    <string name="network_speed_test_title">Tes Kacepetan Internet</string>
+    <string name="network_speed_test_desc">Ngukur latensi, kacepetan undhuh lan unggah liwat server Cloudflare</string>
+    <string name="network_speed_start">Miwiti tes</string>
+    <string name="network_speed_cancel">Batalake</string>
+    <string name="network_speed_retry">Tes maneh</string>
+    <string name="network_speed_failed">Tes gagal</string>
+    <string name="network_speed_failed_hint">Priksa sambungan internetmu lan coba maneh.</string>
+    <string name="network_speed_failed_airplane">Mode pesawat aktif. Pateni lan coba maneh.</string>
+    <string name="network_speed_phase_ping">Ngukur latensi…</string>
+    <string name="network_speed_ping">Ping</string>
+    <string name="network_speed_jitter">Jitter</string>
+
+
+    <!-- Battery Screen -->
+    <string name="battery_charging_speed">Kacepetan Ngisi Daya</string>
+    <string name="battery_discharging_speed">Kacepetan Ngetokake Daya</string>
+    <string name="battery_current_speed">Kacepetan Saiki</string>
+    <string name="battery_hyper_charging">Ngisi Daya Hyper</string>
+    <string name="battery_fast_charging">Ngisi Daya Cepet</string>
+    <string name="battery_charging">Lagi ngisi daya</string>
+    <string name="battery_details_title">Detail Batré</string>
+    <string name="battery_label_voltage">Tegangan</string>
+    <string name="battery_label_temperature">Suhu</string>
+    <string name="battery_label_power_source">Sumber Daya</string>
+    <string name="battery_label_cycle_count">Jumlah Siklus</string>
+    <string name="battery_label_design_capacity">Kapasitas Desain</string>
+    <string name="battery_label_uptime">Wektu Aktif</string>
+    <string name="battery_label_deep_sleep">Turu Jero</string>
+    <string name="battery_graph_max">MAKS: %1$s mA</string>
+    <string name="battery_graph_min">MIN: %1$s mA</string>
+    <!-- Battery Screen Help -->
+    <string name="battery_help_voltage_temp_title">Tegangan &amp; Suhu</string>
+    <string name="battery_help_voltage_temp_desc">Dijupuk saka siaran sistem wektu nyata liwat API BatteryManager Android.</string>
+    <string name="battery_help_power_source_title">Sumber Daya &amp; Status</string>
+    <string name="battery_help_power_source_desc">Dideteksi saka status ngisi daya saiki (AC, USB, utawa Nirkabel) liwat intent sistem.</string>
+    <string name="battery_help_charging_speed_title">Kacepetan Ngisi Daya</string>
+    <string name="battery_help_charging_speed_desc">Diperkiraake adhedhasar daya wektu nyata: Ngisi Daya Cepet (15W+) lan Ngisi Daya Hyper (25W+).</string>
+    <string name="battery_help_wattage_title">Daya (Watt)</string>
+    <string name="battery_help_wattage_desc">Dihitung ing wektu nyata kanthi ngalikake Tegangan (V) lan Arus (A).</string>
+    <string name="battery_help_current_title">Arus (mA)</string>
+    <string name="battery_help_current_desc">Wacan hardware langsung saka properti penghitung pangisian batré.</string>
+    <string name="battery_help_design_capacity_title">Kapasitas Desain</string>
+    <string name="battery_help_design_capacity_desc">Dijupuk saka PowerProfile Android. Nuduhake kapasitas batré sing ditemtokake pabrik.</string>
+    <string name="battery_help_cycle_count_title">Jumlah Siklus</string>
+    <string name="battery_help_cycle_count_desc">Properti native Android 14+ sing nuduhake total siklus pangisian sing wis rampung.</string>
+    <string name="battery_help_uptime_title">Wektu Aktif &amp; Turu Jero</string>
+    <string name="battery_help_uptime_desc">Wektu aktif yaiku total wektu wiwit boot. Turu jero yaiku wektu CPU ana ing kahanan hemat daya.</string>
+
+    <!-- Settings Screen -->
+    <string name="title_settings">Setelan</string>
+    <string name="settings_item_app">Aplikasi</string>
+    <string name="settings_item_app_desc">Setelan umum aplikasi</string>
+    <string name="settings_item_appearance">Rupa</string>
+    <string name="settings_item_appearance_desc">Tema, haptik, lan gaya visual</string>
+    <string name="settings_item_overlay">Overlay Ngambang</string>
+    <string name="settings_item_overlay_desc">Overlay pemantau sistem global</string>
+    <string name="settings_item_monitoring">Ngawasi</string>
+    <string name="settings_item_monitoring_desc">Interval pembaruan lan riwayat grafik</string>
+    <string name="settings_item_rust_library">Pustaka Rust</string>
+    <string name="settings_item_rust_library_desc">Spesifikasi inti native lan referensi API</string>
+    <string name="settings_item_about">Babagan</string>
+    <string name="settings_item_about_desc">Informasi pangembang lan proyek</string>
+
+    <!-- About Screen -->
+    <string name="title_about">Babagan</string>
+    <string name="label_project_owner">Pemilik Proyek</string>
+    <string name="about_owner_name">Radika</string>
+    <string name="about_owner_role">Pengembang Utama &amp; Arsitek</string>
+    <string name="label_support">Dhukungan</string>
+    <string name="about_sponsor_title">Donasi &amp; Sponsor</string>
+    <string name="about_sponsor_desc">Dukung pangembangan RvSystem Monitor</string>
+    <string name="label_contributors">Kontributor</string>
+    <string name="error_no_internet">Ora ana sambungan internet</string>
+    <string name="action_try_again">Coba Maneh</string>
+    <string name="contributors_empty">Durung ana kontributor liya.</string>
+    <string name="badge_free">Gratis</string>
+    <string name="badge_open_source">Sumber Terbuka</string>
+    <string name="badge_rust">Rust</string>
+    <string name="badge_kotlin">Kotlin</string>
+    <string name="badge_material3_expressive">Material 3 Expressive</string>
+    <string name="about_app_description">Ngawasi sistem kanthi performa dhuwur kanggo Android</string>
+
+    <string name="error_no_browser">Browser web ora ditemokake</string>
+
+
+    <!-- App Settings Screen -->
+    <string name="title_app">Aplikasi</string>
+    <string name="label_language">Basa</string>
+    <string name="settings_language">Basa</string>
+    <string name="settings_language_description">Pilih basa sing digunakake aplikasi</string>
+    <string name="language_system">Bawaan sistem</string>
+    <string name="language_english">English</string>
+    <string name="language_russian">Русский</string>
+    <string name="language_ukrainian">Українська</string>
+    <string name="language_chinese_simplified">简体中文</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
+    <string name="language_javanese">Basa Jawa</string>
+    <string name="label_units">Satuan</string>
+    <string name="settings_temperature_unit">Satuan suhu</string>
+    <string name="settings_temperature_unit_description">Pilih cara suhu ditampilake</string>
+    <string name="temperature_celsius">Celsius (°C)</string>
+    <string name="temperature_fahrenheit">Fahrenheit (°F)</string>
+    <string name="label_updates">Pembaruan</string>
+    <string name="settings_check_for_updates">Priksa Pembaruan</string>
+    <string name="settings_check_updates_description">Priksa pembaruan kanthi otomatis nalika mbukak</string>
+    <string name="label_backup">Cadangan &amp; Pulihake</string>
+    <string name="settings_export_title">Ekspor Setelan</string>
+    <string name="settings_export_description">Simpen kabeh setelan menyang file JSON</string>
+    <string name="settings_import_title">Impor Setelan</string>
+    <string name="settings_import_description">Pulihake kabeh setelan saka file JSON</string>
+    <string name="backup_export_success">Setelan kasil diekspor</string>
+    <string name="backup_export_failed">Gagal ngekspor setelan</string>
+    <string name="backup_import_success">Setelan kasil diimpor</string>
+    <string name="backup_import_failed">Gagal ngimpor setelan</string>
+    <string name="backup_import_confirm_title">Impor setelan?</string>
+    <string name="backup_import_confirm_message">Iki bakal ngganti setelan saiki nganggo file cadangan.</string>
+    <string name="backup_import_confirm_action">Impor</string>
+    <string name="label_testing">Uji Coba</string>
+    <string name="settings_test_setup_flow">Tes Alur Setelan</string>
+    <string name="settings_test_setup_description">Jalankake setelan tanpa mbalekake setelan aplikasi</string>
+
+    <!-- Shizuku -->
+    <string name="label_shizuku">Akses Istimewa</string>
+    <string name="settings_use_shizuku">Shizuku</string>
+    <string name="settings_use_shizuku_description">Bukak telemetri sistem sing luwih jero liwat Shizuku</string>
+    <string name="shizuku_status_running_authorized">Mlaku &amp; Diidini</string>
+    <string name="shizuku_status_permission_required">Butuh idin</string>
+    <string name="shizuku_status_not_running">Ora mlaku</string>
+    <string name="button_grant_permission">Menehi idin</string>
+    <string name="cd_shizuku_icon">Ikon Shizuku</string>
+    <string name="settings_use_root">Root</string>
+    <string name="settings_use_root_description">Waca telemetri sistem liwat su</string>
+    <string name="root_status_granted">Diwenehake</string>
+    <string name="root_status_not_granted">Ora diwenehake</string>
+    <string name="button_request_root">Njaluk akses root</string>
+    <string name="cd_root_icon">Ikon Root</string>
+    <string name="privileged_status_disabled">Dipateni ing setelan</string>
+
+    <!-- Appearance Settings Screen -->
+    <string name="title_appearance">Rupa</string>
+    <string name="label_visual_style">Gaya Visual</string>
+    <string name="settings_app_theme">Tema Aplikasi</string>
+    <string name="settings_app_theme_description">Pilih gaya visual sing disenengi</string>
+    <string name="settings_amoled_mode">Mode AMOLED</string>
+    <string name="settings_amoled_description_enabled">Latar ireng murni kanggo layar OLED</string>
+    <string name="settings_amoled_description_disabled">Mode peteng dibutuhake kanggo nggunakake mode AMOLED</string>
+    <string name="settings_haptic_feedback">Umpan Balik Haptik</string>
+    <string name="settings_haptic_description">Geteran alus nalika interaksi</string>
+    <string name="settings_vibration_intensity">Intensitas Geteran</string>
+    <string name="settings_blur_effect">Efek Kabur</string>
+    <string name="settings_blur_description">Pilih kekuatan efek kabur nalika transisi</string>
+    <string name="blur_effect_enabled">Diaktifake</string>
+    <string name="blur_effect_disabled">Dipateni</string>
+    <string name="blur_effect_reduced">Dikurangi</string>
+    <string name="settings_nav_bar_blur_effect">Efek Kabur NavBar</string>
+    <string name="settings_nav_bar_blur_description">Ngetrapake efek transparan/kabur ing bilah navigasi ngisor</string>
+    <string name="settings_nav_bar_floating">NavBar Ngambang</string>
+    <string name="settings_nav_bar_floating_description">Nggawe bilah navigasi ngisor ngambang ing ndhuwur konten</string>
+    <string name="settings_category_navigation_bar">Bilah Navigasi</string>
+    <string name="appearance_hero_subtitle">Gawe cukup ayu kanggo dipamerake ing screenshot.</string>
+
+    <!-- Monitoring Settings Screen -->
+    <string name="title_monitoring">Ngawasi</string>
+    <string name="monitoring_refresh_intervals">Interval Nganyari</string>
+    <string name="monitoring_cpu_interval">Interval Nganyari CPU</string>
+    <string name="monitoring_cpu_interval_desc">Setel sepira kerepe statistik CPU dianyari</string>
+    <string name="monitoring_gpu_interval">Interval Nganyari GPU</string>
+    <string name="monitoring_gpu_interval_desc">Setel sepira kerepe statistik GPU dianyari</string>
+    <string name="monitoring_memory_interval">Interval Nganyari Memori</string>
+    <string name="monitoring_memory_interval_desc">Setel sepira kerepe statistik Memori dianyari</string>
+    <string name="monitoring_battery_interval">Interval Nganyari Batré</string>
+    <string name="monitoring_battery_interval_desc">Setel sepira kerepe wektu aktif lan arus (mA) dianyari</string>
+    <string name="monitoring_network_interval">Interval Nganyari Jaringan</string>
+    <string name="monitoring_network_interval_desc">Setel sepira kerepe statistik lalu lintas jaringan dianyari</string>
+    <string name="monitoring_battery_graph_history">Riwayat Grafik Batré</string>
+    <string name="monitoring_battery_graph_desc">Setel sepira akeh data sing ditampilake ing grafik</string>
+    <string name="monitoring_history_duration">Durasi Riwayat</string>
+
+    <!-- Overlay Settings Screen -->
+    <string name="title_floating_overlay_settings">Setelan Overlay Ngambang</string>
+    <string name="overlay_enable_title">Aktifake Overlay Ngambang</string>
+    <string name="overlay_no_metrics_placeholder">Ora ana metrik sing dipilih</string>
+    <string name="overlay_label_metrics">Metrik</string>
+    <string name="overlay_fps">FPS</string>
+    <string name="overlay_fps_desc">Tampilake laju frame wektu nyata</string>
+    <string name="overlay_ram_gb">Panggunaan RAM (GB)</string>
+    <string name="overlay_ram_gb_desc">Tampilake RAM sing digunakake lan total wektu nyata ing GB</string>
+    <string name="overlay_ram_percentage">Persentase RAM</string>
+    <string name="overlay_ram_percentage_desc">Tampilake persentase panggunaan RAM wektu nyata</string>
+    <string name="overlay_battery_temp">Suhu Batré</string>
+    <string name="overlay_battery_temp_desc">Tampilake suhu batré wektu nyata</string>
+    <string name="overlay_cpu_temp">Suhu CPU</string>
+    <string name="overlay_cpu_temp_desc">Tampilake suhu CPU wektu nyata</string>
+    <string name="overlay_label_layout">Tata Letak</string>
+    <string name="overlay_layout_horizontal">Horizontal</string>
+    <string name="overlay_layout_vertical">Vertikal</string>
+    <string name="overlay_label_configuration">Konfigurasi</string>
+    <string name="overlay_update_interval">Interval Nganyari</string>
+    <string name="overlay_update_interval_desc">Setel sepira kerepe metrik dianyari ing overlay ngambang</string>
+    <string name="overlay_label_appearance">Rupa</string>
+    <string name="overlay_text_color">Werna Teks</string>
+    <string name="overlay_text_size">Ukuran Teks</string>
+    <string name="overlay_bg_opacity">Opasitas Latar</string>
+    <string name="overlay_padding">Padding</string>
+    <string name="overlay_corner_radius">Radius Sudut</string>
+
+    <string name="overlay_permission_required">Mbutuhake idin \'Tampil ing ndhuwur aplikasi liya\'</string>
+
+    <!-- Rust Library Screen -->
+    <string name="title_rust_library">Pustaka Rust</string>
+    <string name="rust_library_name">librvsystem_monitor.so</string>
+    <string name="rust_library_version">Versi: v%1$s</string>
+    <string name="rust_public_methods">Metode publik</string>
+    <string name="rust_public_method_detail">Detail metode publik</string>
+    <string name="rust_method_desc_get_version">Mbalekake versi semantik pustaka native sing ditemtokake ing Cargo.toml.</string>
+    <string name="rust_method_desc_get_vulkan">Maca driver Vulkan sistem lan mbalekake versi API lan Driver sing diformat.</string>
+    <string name="rust_method_desc_get_gpu_temp">Maca sensor termal GPU liwat node sysfs kernel.</string>
+    <string name="rust_method_desc_get_memory">Njupuk kumpulan metrik RAM lan ZRAM sakabehe ing siji panggilan JNI.</string>
+    <string name="rust_method_desc_get_ram">Mbalekake statistik RAM sing rinci (Total, Kasedhiya, Ing cache, lsp.).</string>
+    <string name="rust_method_desc_get_zram">Mbalekake metrik khusus ZRAM kalebu rasio kompresi lan panggunaan swap.</string>
+    <string name="rust_method_desc_get_all_freq">Njupuk kacepetan clock saiki kanggo kabeh inti CPU sing aktif.</string>
+    <string name="rust_method_desc_get_core_count">Mbalekake gunggung inti CPU sing dideteksi kernel.</string>
+    <string name="rust_method_desc_get_core_freq">Mbalekake jinis frekuensi tartamtu (cur, min, max) kanggo ID inti tartamtu.</string>
+    <string name="rust_method_desc_get_governor">Mbalekake governor skala CPU sing aktif kanggo inti sing ditemtokake.</string>
+    <string name="rust_method_desc_get_cpu_temp">Njupuk suhu CPU paket/komposit.</string>
+    <string name="rust_method_desc_get_all_temps">Mbalekake array suhu kanggo saben inti CPU.</string>
+    <string name="rust_method_desc_get_dynamic">Njupuk suhu lan frekuensi kanthi batch kanggo sinkronisasi UI.</string>
+    <string name="rust_method_desc_calculate_load">Ngurai string /proc/stat lan ngetung persentase beban kanggo total CPU lan saben inti kanthi mbandhingake kahanan sadurunge.</string>
+    <string name="rust_method_desc_get_all_governors">Njupuk governor kanggo kabeh inti ing siji panggilan.</string>
+    <string name="rust_method_desc_get_static_core_info">Njupuk info statis (frekuensi min/maks) kanggo kabeh inti ing siji panggilan.</string>
+    <string name="rust_library_info_title">Rincian Pustaka</string>
+    <string name="rust_library_info_edition">Edisi</string>
+    <string name="rust_library_info_toolchain">Toolchain</string>
+    <string name="rust_library_info_crate_type">Jinis Crate</string>
+    <string name="rust_library_info_optimization">Optimasi</string>
+    <string name="rust_library_info_description">Backend native kanthi performa dhuwur kanggo ngurai file kernel Linux (/proc, /sys) kanthi overhead lan context switching minimal. Ditulis nganggo Rust kanggo keamanan memori lan abstraksi tanpa biaya.</string>
+
+    <!-- Setup Screen -->
+    <string name="setup_continue">Lanjutake</string>
+    <string name="setup_grant_permission">Menehi Idin</string>
+    <string name="setup_finish">Rampungake Setelan</string>
+    <string name="setup_permission_granted_footer">Idin wis diwenehake. Lanjutake menyang langkah sabanjure.</string>
+    <string name="setup_permission_required_footer">Dibutuhake kanggo nuduhake overlay pemantau</string>
+    <string name="setup_updates_footer">Supaya tansah paling anyar</string>
+    <string name="setup_theme_footer">Iki bisa diganti mengko ing Setelan</string>
+    <string name="setup_overlay_title">Muncul ing Ndhuwur</string>
+    <string name="setup_overlay_description">Kanggo nuduhake FPS, panggunaan RAM, lan suhu nalika nggunakake aplikasi liya, RvSystem Monitor butuh idin kanggo tampil ing ndhuwure.</string>
+    <string name="setup_updates_title">Priksa Pembaruan</string>
+    <string name="setup_updates_description">Priksa pembaruan aplikasi kanthi otomatis nalika mbukak supaya tansah entuk fitur paling anyar.</string>
+    <string name="setup_auto_update">Pembaruan Otomatis</string>
+    <string name="setup_check_on_startup">Priksa nalika mbukak</string>
+    <string name="setup_theme_title">Pilih Tema</string>
+    <string name="setup_theme_description">Pilih gaya visual sing disenengi kanggo aplikasi.</string>
+    <string name="setup_backup_title">Pulihake Setelan</string>
+    <string name="setup_backup_description">Impor file cadangan sing wis diekspor sadurunge kanggo mbalekake konfigurasi.</string>
+    <string name="setup_skip">Liwati</string>
+    <string name="setup_restore">Pulihake Cadangan</string>
+    <string name="setup_backup_footer">Cadangan uga bisa diimpor mengko ing Setelan Aplikasi</string>
+    <string name="setup_permission_granted">Idin diwenehake</string>
+    <string name="setup_permission_required">Butuh idin</string>
+    <string name="setup_step_progress">Langkah %1$d saka %2$d</string>
+
+    <!-- Update Dialog -->
+    <string name="update_available_title">Pembaruan kasedhiya</string>
+    <string name="downloading_update_title">Ngundhuh pembaruan</string>
+    <string name="downloading_update_subtitle">Tetep bukak aplikasi nganti APK siyap.</string>
+    <string name="download_progress_label">Progres undhuhan</string>
+    <string name="update_ready_title">Pembaruan siyap</string>
+    <string name="update_ready_subtitle">APK wis diundhuh lan bisa dipasang saiki.</string>
+    <string name="install_description">Android bakal mbukak installer paket kanggo file iki.</string>
+    <string name="update_failed_title">Pembaruan gagal</string>
+    <string name="update_failed_subtitle">Pembaruan ora bisa dirampungake.</string>
+    <string name="error_details_title">Rincian kesalahan</string>
+    <string name="cancel_download_dialog_title">Batalake undhuhan?</string>
+    <string name="cancel_download_dialog_message">Undhuhan pembaruan isih mlaku. Yen saiki dibatalake, mengko kudu diwiwiti maneh.</string>
+    <string name="whats_new_title">Apa sing anyar</string>
+    <string name="no_changelog_message">Ora ana changelog kanggo versi iki.</string>
+    <string name="pause_for_dialog_title">Jeda suwene…</string>
+    <string name="pause_3_hours">3 jam</string>
+    <string name="pause_6_hours">6 jam</string>
+    <string name="pause_12_hours">12 jam</string>
+    <string name="pause_24_hours">24 jam</string>
+
+
+    <!-- SettingsSliderCard -->
+    <string name="default_value_label_refresh_rate">Kacepetan Nganyari</string>
+
+    <!-- HelpBottomSheet -->
+    <string name="help_default_title">Sumber Data</string>
+
+    <!-- SystemOverlayService -->
+    <string name="overlay_position">Posisi</string>
+    <string name="overlay_position_free">Bebas (Bisa Digeser)</string>
+    <string name="overlay_position_top_left">Kiwa Ndhuwur</string>
+    <string name="overlay_position_top_center">Tengah Ndhuwur</string>
+    <string name="overlay_position_top_right">Kanan Ndhuwur</string>
+    <string name="notification_channel_overlay">Layanan Overlay Ngambang</string>
+    <string name="notification_title_overlay_active">Overlay Ngambang Aktif</string>
+    <string name="notification_text_overlay">Ngawasi performa sistem (FPS &amp; RAM)</string>
+    <string name="overlay_format_fps">FPS: %1$d</string>
+    <string name="overlay_format_ram_gb_percent">RAM: %1$.1f/%2$.1f GB (%3$.0f%%)</string>
+    <string name="overlay_format_ram_gb">RAM: %1$.1f/%2$.1f GB</string>
+    <string name="overlay_format_ram_percent">RAM: %1$.0f%%</string>
+    <string name="overlay_format_cpu_temp">CPU: %1$.1f%2$s</string>
+    <string name="overlay_format_battery_temp">BATRÉ: %1$.1f%2$s</string>
+
+    <!-- BatteryUtils -->
+    <string name="battery_health_good">Apik</string>
+    <string name="battery_health_overheat">Kakehan Panas</string>
+    <string name="battery_health_dead">Mati</string>
+    <string name="battery_health_over_voltage">Tegangan Kakehan</string>
+    <string name="battery_health_unspecified_failure">Kegagalan Ora Ditemtokake</string>
+    <string name="battery_health_cold">Adhem</string>
+    <string name="battery_status_charging">Lagi ngisi daya</string>
+    <string name="battery_status_discharging">Lagi ngetokake daya</string>
+    <string name="battery_status_full">Kebak</string>
+    <string name="battery_status_not_charging">Ora Ngisi Daya</string>
+    <string name="battery_power_source_ac">Pengisi Daya AC</string>
+    <string name="battery_power_source_usb">Port USB</string>
+    <string name="battery_power_source_wireless">Nirkabel</string>
+    <string name="battery_power_source_battery">Batré</string>
+
+    <!-- DisplayUtils -->
+    <string name="hdr_type_dolby_vision">Dolby Vision</string>
+    <string name="hdr_type_hdr10">HDR10</string>
+    <string name="hdr_type_hlg">HLG</string>
+    <string name="hdr_type_hdr10_plus">HDR10+</string>
+
+    <!-- OSUtils -->
+    <string name="dessert_name_cinnamon_bun">Cinnamon Bun</string>
+    <string name="dessert_name_baklava">Baklava</string>
+    <string name="dessert_name_vanilla_ice_cream">Vanilla Ice Cream</string>
+    <string name="dessert_name_upside_down_cake">Upside Down Cake</string>
+</resources>

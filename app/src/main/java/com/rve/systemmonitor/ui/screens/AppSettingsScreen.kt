@@ -930,6 +930,7 @@ private fun LanguageSetting(language: AppLanguage, onLanguageChange: (AppLanguag
         AppLanguage.UKRAINIAN to R.string.language_ukrainian,
         AppLanguage.CHINESE_SIMPLIFIED to R.string.language_chinese_simplified,
         AppLanguage.INDONESIAN to R.string.language_indonesian,
+        AppLanguage.JAVANESE to R.string.language_javanese,
     )
 
     Column(
@@ -1055,4 +1056,5 @@ private fun languageLabelRes(language: AppLanguage): Int = when (language) {
     AppLanguage.UKRAINIAN -> R.string.language_ukrainian
     AppLanguage.CHINESE_SIMPLIFIED -> R.string.language_chinese_simplified
     AppLanguage.INDONESIAN -> R.string.language_indonesian
+    AppLanguage.JAVANESE -> R.string.language_javanese
 }
