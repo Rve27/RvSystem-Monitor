@@ -11,4 +11,5 @@ enum class AppLanguage(val languageTag: String?) {
     CHINESE_SIMPLIFIED("zh-CN"),
     INDONESIAN("in"),
     JAVANESE("jv"),
+    SUNDANESE("su"),
 }
