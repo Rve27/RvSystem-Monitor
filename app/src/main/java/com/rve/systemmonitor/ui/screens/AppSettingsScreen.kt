@@ -117,7 +117,6 @@ fun AppSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onNavigate
     )
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun AppSettingsScreenContent(
     autoUpdateEnabled: Boolean,
@@ -836,7 +835,6 @@ private fun AppSettingsScreenContent(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun TemperatureUnitSetting(temperatureUnit: TemperatureUnit, onTemperatureUnitChange: (TemperatureUnit) -> Unit) {
     val options = listOf(
