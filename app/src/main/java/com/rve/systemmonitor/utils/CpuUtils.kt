@@ -202,6 +202,79 @@ object CpuUtils {
         "Unknown"
     }.getOrElse { "Unknown" }
 
+    /** Cortex core marketing names (e.g. "Cortex-A720") per core from /proc/cpuinfo part numbers. */
+    fun getAllCoreNames(): Array<String> = runCatching {
+        val cores = getCoreCount()
+        if (cores <= 0) return@runCatching emptyArray()
+
+        val cpuInfoFile = java.io.File("/proc/cpuinfo")
+        if (!cpuInfoFile.exists() || !cpuInfoFile.canRead()) return@runCatching emptyArray()
+
+        val namesByCore = HashMap<Int, String>()
+        var currentCore: Int? = null
+        var implementer: String? = null
+        var part: String? = null
+
+        fun flushCore() {
+            val core = currentCore
+            val corePart = part
+            if (core != null && corePart != null) {
+                namesByCore[core] = cpuCoreName(implementer, corePart)
+            }
+        }
+
+        for (line in cpuInfoFile.readText().lines()) {
+            when {
+                line.startsWith("processor") -> {
+                    flushCore()
+                    currentCore = line.substringAfter(":").trim().toIntOrNull()
+                    implementer = null
+                    part = null
+                }
+
+                line.startsWith("CPU implementer") -> implementer = line.substringAfter(":").trim()
+
+                line.startsWith("CPU part") -> part = line.substringAfter(":").trim()
+            }
+        }
+        flushCore()
+
+        Array(cores) { namesByCore[it].orEmpty() }
+    }.getOrElse {
+        Log.e(TAG, "getAllCoreNames: ${it.message}", it)
+        emptyArray()
+    }
+
+    private fun cpuCoreName(implementer: String?, part: String): String {
+        // Only ARM-designed cores (implementer 0x41) are mapped; others return blank.
+        if (!implementer.equals("0x41", ignoreCase = true)) return ""
+
+        return when (part.lowercase()) {
+            "0xd03" -> "Cortex-A53"
+            "0xd05" -> "Cortex-A55"
+            "0xd07" -> "Cortex-A57"
+            "0xd08" -> "Cortex-A72"
+            "0xd09" -> "Cortex-A73"
+            "0xd0a" -> "Cortex-A75"
+            "0xd0b" -> "Cortex-A76"
+            "0xd0c" -> "Neoverse N1"
+            "0xd0d" -> "Cortex-A77"
+            "0xd40" -> "Neoverse V1"
+            "0xd41" -> "Cortex-A78"
+            "0xd42" -> "Cortex-A78C"
+            "0xd44" -> "Cortex-X1"
+            "0xd46" -> "Cortex-A510"
+            "0xd47" -> "Cortex-A710"
+            "0xd48" -> "Cortex-X2"
+            "0xd4d" -> "Cortex-A715"
+            "0xd4e" -> "Cortex-X3"
+            "0xd80" -> "Cortex-A520"
+            "0xd81" -> "Cortex-A720"
+            "0xd82" -> "Cortex-X4"
+            else -> ""
+        }
+    }
+
     fun getAbi(): String = runCatching {
         val abi = Build.SUPPORTED_ABIS.firstOrNull() ?: "Unknown"
         val bitness = if (abi.contains("64")) "64-bit" else "32-bit"

@@ -309,27 +309,23 @@ private fun CoreDetailCard(core: CoreDetail, isLoadAvailable: Boolean, temperatu
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
 
-            Text(
-                text = stringResource(R.string.cpu_core_label, core.id),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = 0.5.sp,
-                modifier = Modifier.weight(1f),
-            )
-
-            CapturedAnimatedVisibility(
-                visible = isLoadAvailable && core.load >= 0.0,
-                enter = fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) +
-                    scaleIn(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
-                exit = fadeOut(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) +
-                    scaleOut(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
-            ) {
-                BadgeChip(
-                    text = String.format(Locale.US, "%.1f%%", core.load),
-                    containerColor = MaterialTheme.colorScheme.secondary,
-                    textColor = MaterialTheme.colorScheme.onSecondary,
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.cpu_core_label, core.id),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 0.5.sp,
+                    maxLines = 1,
                 )
+                if (core.coreName.isNotBlank()) {
+                    Text(
+                        text = core.coreName,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
             }
 
             CapturedAnimatedVisibility(
@@ -367,7 +363,7 @@ private fun CoreDetailCard(core: CoreDetail, isLoadAvailable: Boolean, temperatu
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Bottom,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = core.currentFreq,
@@ -376,6 +372,19 @@ private fun CoreDetailCard(core: CoreDetail, isLoadAvailable: Boolean, temperatu
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                     ),
                 )
+                CapturedAnimatedVisibility(
+                    visible = isLoadAvailable && core.load >= 0.0,
+                    enter = fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                        scaleIn(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
+                    exit = fadeOut(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                        scaleOut(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()),
+                ) {
+                    BadgeChip(
+                        text = String.format(Locale.US, "%.1f%%", core.load),
+                        containerColor = MaterialTheme.colorScheme.secondary,
+                        textColor = MaterialTheme.colorScheme.onSecondary,
+                    )
+                }
             }
             Spacer(modifier = Modifier.height(8.dp))
             LinearWavyProgressIndicator(

@@ -36,6 +36,7 @@ data class CoreDetail(
     val governor: String = "unknown",
     val temperature: Double = 0.0,
     val load: Double = 0.0,
+    val coreName: String = "",
 ) {
     // Computed once upon initialization to prevent allocations during Compose recomposition
     val currentFreq: String = formatFrequency(currentFreqKhz)

@@ -50,12 +50,14 @@ class CpuRepositoryImpl @Inject constructor(
 
             val staticInfo = CpuUtils.getStaticCoreInfo()
             val governors = CpuUtils.getAllCoreGovernors()
+            val coreNames = CpuUtils.getAllCoreNames()
 
             val staticCoreInfo = (0 until cores).map { i ->
                 CoreStaticInfo(
                     minFreqKhz = staticInfo.getOrElse(i * 2) { 0L },
                     maxFreqKhz = staticInfo.getOrElse(i * 2 + 1) { 0L },
                     governor = governors.getOrElse(i) { "N/A" },
+                    coreName = coreNames.getOrElse(i) { "" },
                 )
             }
 
@@ -114,6 +116,7 @@ class CpuRepositoryImpl @Inject constructor(
                             governor = static.governor,
                             temperature = currentTemp,
                             load = currentLoad,
+                            coreName = static.coreName,
                         ),
                     )
                 }
@@ -222,5 +225,5 @@ class CpuRepositoryImpl @Inject constructor(
         return result.toImmutableList()
     }
 
-    private data class CoreStaticInfo(val minFreqKhz: Long, val maxFreqKhz: Long, val governor: String)
+    private data class CoreStaticInfo(val minFreqKhz: Long, val maxFreqKhz: Long, val governor: String, val coreName: String)
 }
