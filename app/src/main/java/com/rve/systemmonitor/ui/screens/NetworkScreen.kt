@@ -84,10 +84,12 @@ import com.rve.systemmonitor.domain.model.SpeedTestResult
 import com.rve.systemmonitor.domain.model.SpeedTestState
 import com.rve.systemmonitor.domain.model.WifiSpecs
 import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
+import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBarTopPadding
 import com.rve.systemmonitor.ui.components.LiquidButton
 import com.rve.systemmonitor.ui.components.card.OverviewCard
 import com.rve.systemmonitor.ui.components.dialog.InfoDialog
 import com.rve.systemmonitor.ui.components.layout.ScreenLazyColumn
+import com.rve.systemmonitor.ui.components.topProgressiveBlur
 import com.rve.systemmonitor.ui.utils.formatBytes
 import com.rve.systemmonitor.ui.utils.formatMBps
 import com.rve.systemmonitor.ui.utils.formatMbps
@@ -120,7 +122,7 @@ fun NetworkScreen(onNavigateBack: () -> Unit, viewModel: NetworkViewModel = hilt
         containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
         val liquidBackdrop = rememberLayerBackdrop()
-        Box(modifier = Modifier.padding(innerPadding)) {
+        Box(modifier = Modifier.fillMaxSize()) {
             // Only the background is recorded: the liquid buttons must not be
             // inside the layer they sample, or hwui crashes on the
             // self-referencing render node.
@@ -130,13 +132,20 @@ fun NetworkScreen(onNavigateBack: () -> Unit, viewModel: NetworkViewModel = hilt
                     .background(MaterialTheme.colorScheme.background)
                     .layerBackdrop(liquidBackdrop),
             )
-            NetworkScreenContent(uiState = uiState, backdrop = liquidBackdrop)
+            NetworkScreenContent(
+                uiState = uiState,
+                backdrop = liquidBackdrop,
+                contentPadding = PaddingValues(
+                    top = ExitUntilCollapsedMediumTopAppBarTopPadding() + 16.dp,
+                    bottom = innerPadding.calculateBottomPadding() + 16.dp,
+                ),
+            )
         }
     }
 }
 
 @Composable
-private fun NetworkScreenContent(uiState: NetworkUiState, backdrop: Backdrop) {
+private fun NetworkScreenContent(uiState: NetworkUiState, backdrop: Backdrop, contentPadding: PaddingValues) {
     var selectedInterface by remember { mutableStateOf<NetworkInterface?>(null) }
 
     selectedInterface?.let { iface ->
@@ -161,7 +170,7 @@ private fun NetworkScreenContent(uiState: NetworkUiState, backdrop: Backdrop) {
     val interfaces = uiState.networkData.interfaces
     val totalTraffic = interfaces.sumOf { it.rxBytes + it.txBytes }.coerceAtLeast(1L)
 
-    ScreenLazyColumn(contentPadding = PaddingValues(vertical = 16.dp)) {
+    ScreenLazyColumn(modifier = Modifier.topProgressiveBlur(), contentPadding = contentPadding) {
         item(key = "network_top", contentType = "network_top") {
             NetworkTopSection(uiState = uiState)
         }

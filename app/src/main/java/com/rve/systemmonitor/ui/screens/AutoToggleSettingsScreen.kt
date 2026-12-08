@@ -54,6 +54,7 @@ import com.rve.systemmonitor.service.SystemOverlayService
 import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnValueChange
+import com.rve.systemmonitor.ui.components.topProgressiveBlur
 import com.rve.systemmonitor.ui.viewmodel.AppInfo
 import com.rve.systemmonitor.ui.viewmodel.AutoToggleSettingsViewModel
 
@@ -102,7 +103,7 @@ fun AutoToggleSettingsScreen(viewModel: AutoToggleSettingsViewModel = hiltViewMo
         containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().topProgressiveBlur(),
             contentPadding = PaddingValues(
                 top = innerPadding.calculateTopPadding() + 16.dp,
                 bottom = innerPadding.calculateBottomPadding() + 16.dp,

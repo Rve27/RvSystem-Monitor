@@ -85,6 +85,7 @@ import com.rve.systemmonitor.ui.components.card.SettingsSliderCard
 import com.rve.systemmonitor.ui.components.haptic.hapticClickable
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnValueChange
+import com.rve.systemmonitor.ui.components.topProgressiveBlur
 import com.rve.systemmonitor.ui.viewmodel.OverlaySettingsViewModel
 import java.util.Locale
 import kotlinx.coroutines.Job
@@ -273,7 +274,7 @@ fun OverlaySettingsScreen(
         containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().topProgressiveBlur(),
             contentPadding = PaddingValues(
                 top = innerPadding.calculateTopPadding() + 16.dp,
                 bottom = innerPadding.calculateBottomPadding() + 16.dp,
