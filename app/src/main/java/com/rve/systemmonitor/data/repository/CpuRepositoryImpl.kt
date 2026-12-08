@@ -1,9 +1,12 @@
 package com.rve.systemmonitor.data.repository
 
+import android.os.SystemClock
 import com.rve.systemmonitor.data.di.ApplicationScope
 import com.rve.systemmonitor.domain.model.CPU
-import com.rve.systemmonitor.domain.model.CpuLoadSource
+import com.rve.systemmonitor.domain.model.CoreCpuTime
 import com.rve.systemmonitor.domain.model.CoreDetail
+import com.rve.systemmonitor.domain.model.CpuFreqTime
+import com.rve.systemmonitor.domain.model.CpuLoadSource
 import com.rve.systemmonitor.domain.repository.CpuRepository
 import com.rve.systemmonitor.domain.repository.SettingsRepository
 import com.rve.systemmonitor.privileged.PrivilegedAccess
@@ -12,6 +15,7 @@ import com.rve.systemmonitor.utils.FlowUtils
 import com.rve.systemmonitor.utils.ThermalUtils
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -150,6 +154,73 @@ class CpuRepositoryImpl @Inject constructor(
     }
 
     override fun getCpuStream(): Flow<CPU> = sharedCpuStream
+
+    private val sharedCpuTimeInStateStream by lazy {
+        kotlinx.coroutines.flow.combine(
+            settingsRepository.cpuRefreshDelay,
+            privilegedAccess.isReady,
+        ) { delayMillis, ready ->
+            delayMillis to ready
+        }.flatMapLatest { (delayMillis, privilegedReady) ->
+            FlowUtils.pollingFlow(TAG, delayMillis) {
+                readCpuTimeInState(privilegedReady)
+            }
+        }.shareIn(
+            scope = externalScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            replay = 1,
+        )
+    }
+
+    override fun getCpuTimeInStateStream(): Flow<ImmutableList<CoreCpuTime>> = sharedCpuTimeInStateStream
+
+    private suspend fun readCpuTimeInState(privilegedReady: Boolean): ImmutableList<CoreCpuTime> {
+        val cores = CpuUtils.getCoreCount()
+        if (cores <= 0) return emptyList<CoreCpuTime>().toImmutableList()
+
+        val elapsedMillis = SystemClock.elapsedRealtime()
+        val result = ArrayList<CoreCpuTime>(cores)
+
+        for (core in 0 until cores) {
+            val path = "/sys/devices/system/cpu/cpu$core/cpufreq/stats/time_in_state"
+            val directContent = runCatching {
+                java.io.File(path).takeIf { it.canRead() }?.readText().orEmpty()
+            }.getOrDefault("")
+            val content = if (directContent.isNotBlank()) {
+                directContent
+            } else if (privilegedReady) {
+                privilegedAccess.executeCommand("cat $path")
+                    .takeUnless { it.startsWith("ERROR:") }.orEmpty()
+            } else {
+                ""
+            }
+            if (content.isBlank()) continue
+
+            // time_in_state reports cumulative ticks per frequency in USER_HZ (100) units.
+            val freqTimes = content.lines().mapNotNull { line ->
+                val parts = line.trim().split(Regex("\\s+"))
+                val freqKhz = parts.getOrNull(0)?.toLongOrNull() ?: return@mapNotNull null
+                val ticks = parts.getOrNull(1)?.toLongOrNull() ?: return@mapNotNull null
+                val durationMillis = ticks * 10L
+                if (durationMillis > 0L) CpuFreqTime(freqKhz, durationMillis) else null
+            }.sortedByDescending { it.freqKhz }
+
+            if (freqTimes.isEmpty()) continue
+
+            val freqTotalMillis = freqTimes.sumOf { it.durationMillis }
+            val deepSleepMillis = (elapsedMillis - freqTotalMillis).coerceAtLeast(0L)
+            result.add(
+                CoreCpuTime(
+                    coreId = core,
+                    freqTimes = freqTimes.toImmutableList(),
+                    deepSleepMillis = deepSleepMillis,
+                    totalMillis = freqTotalMillis + deepSleepMillis,
+                ),
+            )
+        }
+
+        return result.toImmutableList()
+    }
 
     private data class CoreStaticInfo(val minFreqKhz: Long, val maxFreqKhz: Long, val governor: String)
 }

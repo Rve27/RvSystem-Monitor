@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -50,6 +52,7 @@ import com.rve.systemmonitor.ui.components.card.StandardCard
 import com.rve.systemmonitor.ui.components.chip.BadgeChip
 import com.rve.systemmonitor.ui.components.chip.CompactInfoChip
 import com.rve.systemmonitor.ui.components.dialog.HelpBottomSheetContent
+import com.rve.systemmonitor.ui.components.haptic.hapticClickable
 import com.rve.systemmonitor.ui.components.item.InfoItem
 import com.rve.systemmonitor.ui.components.layout.ScreenLazyColumn
 import com.rve.systemmonitor.ui.components.row.TwoColumnInfoRow
@@ -60,15 +63,15 @@ import java.util.Locale
 import kotlinx.collections.immutable.persistentListOf
 
 @Composable
-fun CPUScreen(isActive: Boolean, viewModel: CPUViewModel = hiltViewModel()) {
+fun CPUScreen(isActive: Boolean, onNavigateToCpuTimes: () -> Unit, viewModel: CPUViewModel = hiltViewModel()) {
     val cpuInfo by rememberLifecycleAwareState(isActive, viewModel.cpuInfo)
     val temperatureUnit by viewModel.temperatureUnit.collectAsStateWithLifecycle()
-    CPUScreenContent(cpuInfo = cpuInfo, temperatureUnit = temperatureUnit)
+    CPUScreenContent(cpuInfo = cpuInfo, temperatureUnit = temperatureUnit, onNavigateToCpuTimes = onNavigateToCpuTimes)
 }
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-private fun CPUScreenContent(cpuInfo: CPU, temperatureUnit: TemperatureUnit) {
+private fun CPUScreenContent(cpuInfo: CPU, temperatureUnit: TemperatureUnit, onNavigateToCpuTimes: () -> Unit) {
     var showHelpSheet by remember { mutableStateOf(false) }
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
@@ -88,6 +91,10 @@ private fun CPUScreenContent(cpuInfo: CPU, temperatureUnit: TemperatureUnit) {
     ScreenLazyColumn {
         item(key = "cpu_overview", contentType = "overview_card") {
             CPUOverviewCard(cpuInfo, temperatureUnit, onHelpClick = { showHelpSheet = true })
+        }
+
+        item(key = "cpu_times_button", contentType = "cpu_times_button") {
+            CpuTimesButton(onClick = onNavigateToCpuTimes)
         }
 
         item(key = "cpu_cores_header", contentType = "section_header") {
@@ -223,6 +230,41 @@ private fun CPUOverviewCard(cpu: CPU, temperatureUnit: TemperatureUnit, onHelpCl
                     modifier = Modifier.weight(1f),
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun CpuTimesButton(onClick: () -> Unit) {
+    val shape = RoundedCornerShape(24.dp)
+    StandardCard(
+        modifier = Modifier
+            .clip(shape)
+            .hapticClickable(onClick = onClick),
+        shape = shape,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.timeline_rounded),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(24.dp),
+            )
+            Text(
+                text = stringResource(R.string.title_cpu_times),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(
+                painter = painterResource(R.drawable.arrow_forward_ios_new),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp),
+            )
         }
     }
 }

@@ -39,5 +39,8 @@ sealed interface Route : NavKey {
     data object Network : Route
 
     @Serializable
+    data object CpuTimes : Route
+
+    @Serializable
     data class Setup(val isTestFlow: Boolean = false) : Route
 }

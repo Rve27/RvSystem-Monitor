@@ -8,6 +8,7 @@ import com.rve.systemmonitor.domain.repository.SettingsRepository
 import com.rve.systemmonitor.utils.TemperatureUnit
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -51,6 +52,13 @@ class CPUViewModel @Inject constructor(cpuRepository: CpuRepository, settingsRep
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = CPU(),
     )
+
+    val cpuTimeInState = cpuRepository.getCpuTimeInStateStream()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = persistentListOf(),
+        )
 
     val temperatureUnit: StateFlow<TemperatureUnit> = settingsRepository.temperatureUnit
         .stateIn(

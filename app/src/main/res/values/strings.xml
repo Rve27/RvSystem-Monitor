@@ -89,6 +89,11 @@
     <string name="cpu_help_load_formula_desc">Per-core CPU load = (time between readings − increase in idle time) ÷ time between readings × 100%. The idle-time increase is the difference between two readings. Total CPU load is the average across all cores.</string>
     <string name="cpu_help_load_title">CPU load</string>
     <string name="cpu_help_load_desc">CPU load shows the share of time each core is busy. When /proc/stat is readable, it is calculated from CPU tick changes. Otherwise, it is estimated by comparing changes in the cores’ idle-time counters in sysfs with elapsed time. Counter availability and accuracy depend on the device. The first sample establishes a baseline.</string>
+    <string name="title_cpu_times">CPU Times</string>
+    <string name="cpu_times_freq_mhz">%1$d MHz</string>
+    <string name="cpu_times_deep_sleep">Deep sleep</string>
+    <string name="cpu_times_total">Total</string>
+    <string name="cpu_times_unavailable">CPU time-in-state data is unavailable on this device</string>
 
     <!-- GPU Screen -->
     <string name="title_graphics_info">Graphics Info</string>

@@ -26,6 +26,7 @@ import com.rve.systemmonitor.ui.screens.AboutScreen
 import com.rve.systemmonitor.ui.screens.AppSettingsScreen
 import com.rve.systemmonitor.ui.screens.AppearanceSettingsScreen
 import com.rve.systemmonitor.ui.screens.AutoToggleSettingsScreen
+import com.rve.systemmonitor.ui.screens.CpuTimesScreen
 import com.rve.systemmonitor.ui.screens.GPUScreen
 import com.rve.systemmonitor.ui.screens.MonitoringSettingsScreen
 import com.rve.systemmonitor.ui.screens.NetworkScreen
@@ -109,6 +110,7 @@ private fun EntryProviderScope<NavKey>.mainSection(navigator: Navigator) {
             onNavigateToSettings = dropUnlessResumed { navigator.navigate(Route.Settings) },
             onNavigateToGPU = dropUnlessResumed { navigator.navigate(Route.GPU) },
             onNavigateToNetwork = dropUnlessResumed { navigator.navigate(Route.Network) },
+            onNavigateToCpuTimes = dropUnlessResumed { navigator.navigate(Route.CpuTimes) },
         )
     }
 
@@ -120,6 +122,12 @@ private fun EntryProviderScope<NavKey>.mainSection(navigator: Navigator) {
 
     entry<Route.Network> {
         NetworkScreen(
+            onNavigateBack = dropUnlessResumed { navigator.goBack() },
+        )
+    }
+
+    entry<Route.CpuTimes> {
+        CpuTimesScreen(
             onNavigateBack = dropUnlessResumed { navigator.goBack() },
         )
     }
