@@ -68,6 +68,7 @@ import com.rve.systemmonitor.domain.model.GitHubContributor
 import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
 import com.rve.systemmonitor.ui.components.SectionHeader
 import com.rve.systemmonitor.ui.components.haptic.hapticClickable
+import com.rve.systemmonitor.ui.components.topProgressiveBlur
 import com.rve.systemmonitor.ui.theme.LocalBlurEffectMode
 import com.rve.systemmonitor.ui.viewmodel.AboutViewModel
 import com.rve.systemmonitor.utils.BlurEffectMode
@@ -134,7 +135,7 @@ private fun AboutScreenContent(
         containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().topProgressiveBlur(),
             contentPadding = PaddingValues(
                 top = innerPadding.calculateTopPadding() + 20.dp,
                 bottom = innerPadding.calculateBottomPadding() + 32.dp,

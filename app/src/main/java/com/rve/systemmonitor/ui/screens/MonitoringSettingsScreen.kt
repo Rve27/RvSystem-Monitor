@@ -32,6 +32,7 @@ import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
 import com.rve.systemmonitor.ui.components.SectionHeader
 import com.rve.systemmonitor.ui.components.card.SettingsSliderCard
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnValueChange
+import com.rve.systemmonitor.ui.components.topProgressiveBlur
 import com.rve.systemmonitor.ui.viewmodel.SettingsViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -287,7 +288,7 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
         containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().topProgressiveBlur(),
             contentPadding = PaddingValues(
                 top = innerPadding.calculateTopPadding() + 16.dp,
                 bottom = innerPadding.calculateBottomPadding() + 16.dp,

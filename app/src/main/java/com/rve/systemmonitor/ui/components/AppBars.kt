@@ -12,6 +12,13 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
@@ -34,14 +41,19 @@ import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.blur.BlurRadiusSpec
+import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
@@ -147,7 +159,76 @@ object AppBars {
 }
 
 /**
+ * Expanded height of [ExitUntilCollapsedMediumTopAppBar], excluding window insets.
+ * Matches the Material3 MediumTopAppBar expanded height.
+ */
+private val ExitUntilCollapsedMediumTopAppBarExpandedHeight = 112.dp
+
+/** Collapsed height of [ExitUntilCollapsedMediumTopAppBar], excluding window insets. */
+private val ExitUntilCollapsedMediumTopAppBarCollapsedHeight = 64.dp
+
+/** Smoothstep easing with zero derivative at both ends, for seamless fade falloff. */
+private fun smoothstep(t: Float): Float {
+    val x = t.coerceIn(0f, 1f)
+    return x * x * (3f - 2f * x)
+}
+
+/**
+ * Height over which the dark fade scrim and the progressive top blur both dissolve:
+ * from the top of the screen to just below the collapsed app bar's bottom edge, so
+ * the scrim and the blur end at exactly the same point.
+ */
+@Composable
+private fun ExitUntilCollapsedMediumTopAppBarFadeHeight(): Dp =
+    WindowInsets.systemBars.asPaddingValues().calculateTopPadding() + ExitUntilCollapsedMediumTopAppBarCollapsedHeight + 24.dp
+
+/**
+ * Top padding a full-screen scrolling content should reserve so its first item rests
+ * below the expanded [ExitUntilCollapsedMediumTopAppBar] while later items scroll
+ * underneath it.
+ */
+@Composable
+fun ExitUntilCollapsedMediumTopAppBarTopPadding(): Dp =
+    WindowInsets.systemBars.asPaddingValues().calculateTopPadding() + ExitUntilCollapsedMediumTopAppBarExpandedHeight
+
+/**
+ * Applies a progressive blur to scrolling content: strongest at the top of the layer and
+ * dissolving to sharp at the bottom of the dark fade scrim, so content passing underneath
+ * the transparent app bar emerges from blur into focus exactly where the fade ends.
+ * The amount follows `LocalBlurEffectMode`.
+ */
+@Composable
+fun Modifier.topProgressiveBlur(): Modifier {
+    val blurRadiusScale = LocalBlurEffectMode.current.radiusScale
+    val fadeEnd = ExitUntilCollapsedMediumTopAppBarFadeHeight()
+    return this.blur {
+        val endFraction = if (size.height > 0.dp) (fadeEnd / size.height).coerceIn(0f, 1f) else 1f
+        val maxRadius = 24.dp * blurRadiusScale
+        // Sampled smoothstep stops: the blur radius eases out with zero slope where it
+        // reaches zero, so there is no visible kink or line where the blur ends.
+        blurRadiusSpec = BlurRadiusSpec.verticalGradient(
+            stops = buildList {
+                add(BlurStop(fraction = 0f, radius = maxRadius))
+                for (i in 1..8) {
+                    val t = i / 8f
+                    add(
+                        BlurStop(
+                            fraction = endFraction * t,
+                            radius = maxRadius * (1f - smoothstep(t)),
+                        ),
+                    )
+                }
+                add(BlurStop(fraction = 1f, radius = 0.dp))
+            },
+        )
+    }
+}
+
+/**
  * A Medium Top App Bar that adjusts its title padding and navigation icon style based on scroll.
+ *
+ * The app bar itself is transparent with a dark fade gradient behind it, over scrolling
+ * content carrying a progressive top blur (see [topProgressiveBlur]).
  *
  * @param title The title to display in the app bar.
  * @param onNavigateBack Callback invoked when the navigation (back) icon is clicked.
@@ -158,68 +239,97 @@ fun ExitUntilCollapsedMediumTopAppBar(title: String, onNavigateBack: () -> Unit,
     val isCollapsed by remember(scrollBehavior) {
         computedStateOf { scrollBehavior.state.collapsedFraction > 0.5f }
     }
+    val fadeColor = MaterialTheme.colorScheme.background
+    // Sampled smoothstep alpha: the fade eases out with zero slope where it reaches
+    // transparency, so there is no visible kink or line where the scrim ends.
+    val fadeBrush = remember(fadeColor) {
+        Brush.verticalGradient(
+            colorStops = Array(9) { i ->
+                val t = i / 8f
+                t to fadeColor.copy(alpha = 0.9f * (1f - smoothstep(t)))
+            },
+        )
+    }
 
-    MediumTopAppBar(
-        title = {
-            val titleStartPadding = animateDpAsState(
-                targetValue = if (isCollapsed) 6.dp else 0.dp,
-                animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-                label = "titleStartPadding",
-            )
-            Text(
-                text = title,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.layout { measurable, constraints ->
-                    val startPx = titleStartPadding.value.coerceAtLeast(0.dp).roundToPx()
-                    val placeable = measurable.measure(constraints.offset(horizontal = -startPx))
-                    layout(
-                        width = constraints.constrainWidth(placeable.width + startPx),
-                        height = placeable.height,
-                    ) {
-                        placeable.placeRelative(startPx, 0)
-                    }
-                },
-            )
-        },
-        navigationIcon = {
-            TooltipBox(
-                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
-                    TooltipAnchorPosition.Right,
-                ),
-                tooltip = {
-                    PlainTooltip {
-                        Text(stringResource(R.string.cd_back))
-                    }
-                },
-                state = rememberTooltipState(),
-            ) {
-                Crossfade(
-                    targetState = isCollapsed,
-                    animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                ) { scrolled ->
-                    if (scrolled) {
-                        FilledIconButton(
-                            onClick = rememberHapticOnClick(onNavigateBack),
+    Box {
+        // Dark fade behind the transparent app bar, over the progressively blurred
+        // scrolling content. The scrim has exactly the same height as the blur's fade
+        // zone, so both dissolve to nothing at the same point below the bar. The color
+        // tracks the theme background (dark in dark theme, light in light theme) so it
+        // stays seamless with the Scaffold container color behind the bar.
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(ExitUntilCollapsedMediumTopAppBarFadeHeight())
+                .background(fadeBrush),
+        )
+
+        MediumTopAppBar(
+            title = {
+                val titleStartPadding = animateDpAsState(
+                    targetValue = if (isCollapsed) 6.dp else 0.dp,
+                    animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                    label = "titleStartPadding",
+                )
+                Text(
+                    text = title,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.layout { measurable, constraints ->
+                        val startPx = titleStartPadding.value.coerceAtLeast(0.dp).roundToPx()
+                        val placeable = measurable.measure(constraints.offset(horizontal = -startPx))
+                        layout(
+                            width = constraints.constrainWidth(placeable.width + startPx),
+                            height = placeable.height,
                         ) {
-                            Icon(
-                                painter = painterResource(R.drawable.arrow_back_ios_new),
-                                contentDescription = stringResource(R.string.cd_back),
-                            )
+                            placeable.placeRelative(startPx, 0)
                         }
-                    } else {
-                        FilledTonalIconButton(
-                            onClick = rememberHapticOnClick(onNavigateBack),
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.arrow_back_ios_new),
-                                contentDescription = stringResource(R.string.cd_back),
-                            )
+                    },
+                )
+            },
+            navigationIcon = {
+                TooltipBox(
+                    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                        TooltipAnchorPosition.Right,
+                    ),
+                    tooltip = {
+                        PlainTooltip {
+                            Text(stringResource(R.string.cd_back))
+                        }
+                    },
+                    state = rememberTooltipState(),
+                ) {
+                    Crossfade(
+                        targetState = isCollapsed,
+                        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                    ) { scrolled ->
+                        if (scrolled) {
+                            FilledIconButton(
+                                onClick = rememberHapticOnClick(onNavigateBack),
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.arrow_back_ios_new),
+                                    contentDescription = stringResource(R.string.cd_back),
+                                )
+                            }
+                        } else {
+                            FilledTonalIconButton(
+                                onClick = rememberHapticOnClick(onNavigateBack),
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.arrow_back_ios_new),
+                                    contentDescription = stringResource(R.string.cd_back),
+                                )
+                            }
                         }
                     }
                 }
-            }
-        },
-        scrollBehavior = scrollBehavior,
-    )
+            },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Color.Transparent,
+                scrolledContainerColor = Color.Transparent,
+            ),
+            scrollBehavior = scrollBehavior,
+        )
+    }
 }

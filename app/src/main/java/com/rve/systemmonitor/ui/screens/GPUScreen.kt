@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -51,6 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.domain.model.GPU
 import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
+import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBarTopPadding
 import com.rve.systemmonitor.ui.components.card.OverviewCard
 import com.rve.systemmonitor.ui.components.card.StandardCard
 import com.rve.systemmonitor.ui.components.chip.BadgeChip
@@ -58,6 +60,7 @@ import com.rve.systemmonitor.ui.components.haptic.hapticClickable
 import com.rve.systemmonitor.ui.components.item.InfoItem
 import com.rve.systemmonitor.ui.components.layout.ScreenLazyColumn
 import com.rve.systemmonitor.ui.components.row.TwoColumnInfoRow
+import com.rve.systemmonitor.ui.components.topProgressiveBlur
 import com.rve.systemmonitor.ui.viewmodel.GPUViewModel
 import com.rve.systemmonitor.utils.GpuUtils
 import com.rve.systemmonitor.utils.TemperatureUnit
@@ -80,22 +83,29 @@ fun GPUScreen(onNavigateBack: () -> Unit, viewModel: GPUViewModel = hiltViewMode
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
-        Box(modifier = Modifier.padding(innerPadding)) {
-            GPUScreenContent(gpuInfo = gpuInfo, temperatureUnit = temperatureUnit)
+        Box(modifier = Modifier.fillMaxSize()) {
+            GPUScreenContent(
+                gpuInfo = gpuInfo,
+                temperatureUnit = temperatureUnit,
+                contentPadding = PaddingValues(
+                    top = ExitUntilCollapsedMediumTopAppBarTopPadding() + 16.dp,
+                    bottom = innerPadding.calculateBottomPadding() + 16.dp,
+                ),
+            )
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit) {
+private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit, contentPadding: PaddingValues) {
     var showVulkanExtensions by remember { mutableStateOf(false) }
     var showVulkanInstanceExtensions by remember { mutableStateOf(false) }
     var showOpenGlExtensions by remember { mutableStateOf(false) }
     var showOpenGlLimits by remember { mutableStateOf(false) }
     var showVulkanLimits by remember { mutableStateOf(false) }
 
-    ScreenLazyColumn(contentPadding = PaddingValues(vertical = 16.dp)) {
+    ScreenLazyColumn(modifier = Modifier.topProgressiveBlur(), contentPadding = contentPadding) {
         item(key = "gpu_overview", contentType = "overview_card") {
             OverviewCard(
                 iconResId = R.drawable.view_in_ar_filled,
