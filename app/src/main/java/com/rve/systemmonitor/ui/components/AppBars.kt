@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.offset
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
 import com.rve.systemmonitor.ui.theme.LocalBlurEffectMode
+import com.rve.systemmonitor.utils.BlurEffectMode
 
 /**
  * A collection of Top App Bars used in the application.
@@ -200,6 +201,7 @@ fun ExitUntilCollapsedMediumTopAppBarTopPadding(): Dp =
 @Composable
 fun Modifier.topProgressiveBlur(): Modifier {
     val blurRadiusScale = LocalBlurEffectMode.current.radiusScale
+    if (blurRadiusScale == 0f) return this
     val fadeEnd = ExitUntilCollapsedMediumTopAppBarFadeHeight()
     return this.blur {
         val endFraction = if (size.height > 0.dp) (fadeEnd / size.height).coerceIn(0f, 1f) else 1f
@@ -228,7 +230,9 @@ fun Modifier.topProgressiveBlur(): Modifier {
  * A Medium Top App Bar that adjusts its title padding and navigation icon style based on scroll.
  *
  * The app bar itself is transparent with a dark fade gradient behind it, over scrolling
- * content carrying a progressive top blur (see [topProgressiveBlur]).
+ * content carrying a progressive top blur (see [topProgressiveBlur]). When blur is
+ * disabled (`BlurEffectMode.DISABLED`), the bar falls back to its default solid colors
+ * with no scrim, exactly as a plain MediumTopAppBar.
  *
  * @param title The title to display in the app bar.
  * @param onNavigateBack Callback invoked when the navigation (back) icon is clicked.
@@ -239,6 +243,7 @@ fun ExitUntilCollapsedMediumTopAppBar(title: String, onNavigateBack: () -> Unit,
     val isCollapsed by remember(scrollBehavior) {
         computedStateOf { scrollBehavior.state.collapsedFraction > 0.5f }
     }
+    val blurEnabled = LocalBlurEffectMode.current != BlurEffectMode.DISABLED
     val fadeColor = MaterialTheme.colorScheme.background
     // Sampled smoothstep alpha: the fade eases out with zero slope where it reaches
     // transparency, so there is no visible kink or line where the scrim ends.
@@ -252,17 +257,19 @@ fun ExitUntilCollapsedMediumTopAppBar(title: String, onNavigateBack: () -> Unit,
     }
 
     Box {
-        // Dark fade behind the transparent app bar, over the progressively blurred
-        // scrolling content. The scrim has exactly the same height as the blur's fade
-        // zone, so both dissolve to nothing at the same point below the bar. The color
-        // tracks the theme background (dark in dark theme, light in light theme) so it
-        // stays seamless with the Scaffold container color behind the bar.
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(ExitUntilCollapsedMediumTopAppBarFadeHeight())
-                .background(fadeBrush),
-        )
+        if (blurEnabled) {
+            // Dark fade behind the transparent app bar, over the progressively blurred
+            // scrolling content. The scrim has exactly the same height as the blur's fade
+            // zone, so both dissolve to nothing at the same point below the bar. The color
+            // tracks the theme background (dark in dark theme, light in light theme) so it
+            // stays seamless with the Scaffold container color behind the bar.
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(ExitUntilCollapsedMediumTopAppBarFadeHeight())
+                    .background(fadeBrush),
+            )
+        }
 
         MediumTopAppBar(
             title = {
@@ -325,10 +332,14 @@ fun ExitUntilCollapsedMediumTopAppBar(title: String, onNavigateBack: () -> Unit,
                     }
                 }
             },
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = Color.Transparent,
-                scrolledContainerColor = Color.Transparent,
-            ),
+            colors = if (blurEnabled) {
+                TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent,
+                    scrolledContainerColor = Color.Transparent,
+                )
+            } else {
+                TopAppBarDefaults.topAppBarColors()
+            },
             scrollBehavior = scrollBehavior,
         )
     }
