@@ -164,7 +164,7 @@ private fun CardContent(data: InfoCardData) {
                             painter = painterResource(R.drawable.help_filled),
                             contentDescription = stringResource(R.string.cd_help),
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp),
+                            modifier = Modifier.size(24.dp),
                         )
                     }
                 }
