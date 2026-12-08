@@ -118,6 +118,8 @@ private fun AboutScreenContent(
         }
     }
 
+    val backdrop = rememberLayerBackdrop()
+
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
@@ -125,12 +127,17 @@ private fun AboutScreenContent(
                 title = stringResource(R.string.title_about),
                 onNavigateBack = onNavigateBack,
                 scrollBehavior = scrollBehavior,
+                backdrop = backdrop,
             )
         },
         containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
+
         LazyColumn(
-            modifier = Modifier.fillMaxSize().topProgressiveBlur(),
+            modifier = Modifier
+                .fillMaxSize()
+                .topProgressiveBlur()
+                .layerBackdrop(backdrop),
             contentPadding = PaddingValues(
                 top = innerPadding.calculateTopPadding() + 20.dp,
                 bottom = innerPadding.calculateBottomPadding() + 32.dp,

@@ -110,6 +110,8 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
     }
 
+    val backdrop = rememberLayerBackdrop()
+
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
@@ -117,12 +119,17 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                 title = stringResource(R.string.title_appearance),
                 onNavigateBack = onNavigateBack,
                 scrollBehavior = scrollBehavior,
+                backdrop = backdrop,
             )
         },
         containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
+
         LazyColumn(
-            modifier = Modifier.fillMaxSize().topProgressiveBlur(),
+            modifier = Modifier
+                .fillMaxSize()
+                .topProgressiveBlur()
+                .layerBackdrop(backdrop),
             contentPadding = PaddingValues(
                 top = innerPadding.calculateTopPadding() + 16.dp,
                 bottom = innerPadding.calculateBottomPadding() + 16.dp,

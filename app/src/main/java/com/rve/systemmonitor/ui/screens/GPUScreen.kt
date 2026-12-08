@@ -73,6 +73,7 @@ fun GPUScreen(onNavigateBack: () -> Unit, viewModel: GPUViewModel = hiltViewMode
     val gpuInfo by viewModel.gpuInfo.collectAsStateWithLifecycle()
     val temperatureUnit by viewModel.temperatureUnit.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val backdrop = rememberLayerBackdrop()
 
     Scaffold(
         topBar = {
@@ -80,6 +81,7 @@ fun GPUScreen(onNavigateBack: () -> Unit, viewModel: GPUViewModel = hiltViewMode
                 title = stringResource(R.string.title_graphics_info),
                 onNavigateBack = onNavigateBack,
                 scrollBehavior = scrollBehavior,
+                backdrop = backdrop,
             )
         },
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -96,15 +98,21 @@ fun GPUScreen(onNavigateBack: () -> Unit, viewModel: GPUViewModel = hiltViewMode
                     .background(MaterialTheme.colorScheme.background)
                     .layerBackdrop(liquidBackdrop),
             )
-            GPUScreenContent(
-                gpuInfo = gpuInfo,
-                temperatureUnit = temperatureUnit,
-                backdrop = liquidBackdrop,
-                contentPadding = PaddingValues(
-                    top = ExitUntilCollapsedMediumTopAppBarTopPadding() + 16.dp,
-                    bottom = innerPadding.calculateBottomPadding() + 16.dp,
-                ),
-            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .layerBackdrop(backdrop),
+            ) {
+                GPUScreenContent(
+                    gpuInfo = gpuInfo,
+                    temperatureUnit = temperatureUnit,
+                    backdrop = liquidBackdrop,
+                    contentPadding = PaddingValues(
+                        top = ExitUntilCollapsedMediumTopAppBarTopPadding() + 16.dp,
+                        bottom = innerPadding.calculateBottomPadding() + 16.dp,
+                    ),
+                )
+            }
         }
     }
 }

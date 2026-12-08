@@ -109,6 +109,7 @@ import kotlin.math.sin
 fun NetworkScreen(onNavigateBack: () -> Unit, viewModel: NetworkViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val backdrop = rememberLayerBackdrop()
 
     Scaffold(
         topBar = {
@@ -116,6 +117,7 @@ fun NetworkScreen(onNavigateBack: () -> Unit, viewModel: NetworkViewModel = hilt
                 title = stringResource(R.string.title_network_info),
                 onNavigateBack = onNavigateBack,
                 scrollBehavior = scrollBehavior,
+                backdrop = backdrop,
             )
         },
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -132,14 +134,20 @@ fun NetworkScreen(onNavigateBack: () -> Unit, viewModel: NetworkViewModel = hilt
                     .background(MaterialTheme.colorScheme.background)
                     .layerBackdrop(liquidBackdrop),
             )
-            NetworkScreenContent(
-                uiState = uiState,
-                backdrop = liquidBackdrop,
-                contentPadding = PaddingValues(
-                    top = ExitUntilCollapsedMediumTopAppBarTopPadding() + 16.dp,
-                    bottom = innerPadding.calculateBottomPadding() + 16.dp,
-                ),
-            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .layerBackdrop(backdrop),
+            ) {
+                NetworkScreenContent(
+                    uiState = uiState,
+                    backdrop = liquidBackdrop,
+                    contentPadding = PaddingValues(
+                        top = ExitUntilCollapsedMediumTopAppBarTopPadding() + 16.dp,
+                        bottom = innerPadding.calculateBottomPadding() + 16.dp,
+                    ),
+                )
+            }
         }
     }
 }
