@@ -76,6 +76,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.domain.model.OverlayPosition
 import com.rve.systemmonitor.service.SystemOverlayService
@@ -262,6 +264,8 @@ fun OverlaySettingsScreen(
         }
     }
 
+    val backdrop = rememberLayerBackdrop()
+
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
@@ -269,12 +273,17 @@ fun OverlaySettingsScreen(
                 title = stringResource(R.string.title_floating_overlay_settings),
                 onNavigateBack = onNavigateBack,
                 scrollBehavior = scrollBehavior,
+                backdrop = backdrop,
             )
         },
         containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
+
         LazyColumn(
-            modifier = Modifier.fillMaxSize().topProgressiveBlur(),
+            modifier = Modifier
+                .fillMaxSize()
+                .topProgressiveBlur()
+                .layerBackdrop(backdrop),
             contentPadding = PaddingValues(
                 top = innerPadding.calculateTopPadding() + 16.dp,
                 bottom = innerPadding.calculateBottomPadding() + 16.dp,

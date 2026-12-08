@@ -68,6 +68,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.rve.systemmonitor.BuildConfig
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
@@ -186,6 +188,8 @@ private fun AppSettingsScreenContent(
     val currentDate = remember { LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE) }
     val backupFileName = "RvSystem-Monitor-$currentDate-backup-settings.json"
 
+    val backdrop = rememberLayerBackdrop()
+
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
@@ -193,13 +197,18 @@ private fun AppSettingsScreenContent(
                 title = stringResource(R.string.title_app),
                 onNavigateBack = onNavigateBack,
                 scrollBehavior = scrollBehavior,
+                backdrop = backdrop,
             )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         containerColor = MaterialTheme.colorScheme.background,
     ) { innerPadding ->
+
         LazyColumn(
-            modifier = Modifier.fillMaxSize().topProgressiveBlur(),
+            modifier = Modifier
+                .fillMaxSize()
+                .topProgressiveBlur()
+                .layerBackdrop(backdrop),
             contentPadding = PaddingValues(
                 top = innerPadding.calculateTopPadding() + 16.dp,
                 bottom = innerPadding.calculateBottomPadding() + 16.dp,

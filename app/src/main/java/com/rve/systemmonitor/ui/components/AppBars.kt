@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
@@ -40,6 +42,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.BlurEffect
@@ -52,14 +56,23 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
+import androidx.compose.ui.util.lerp
+import com.kyant.backdrop.Backdrop
+import com.kyant.backdrop.drawBackdrop
+import com.kyant.backdrop.effects.blur as backdropBlur
+import com.kyant.backdrop.effects.lens
+import com.kyant.backdrop.effects.vibrancy
 import com.rve.systemmonitor.R
+import com.rve.systemmonitor.ui.components.haptic.hapticClickable
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
+import com.rve.systemmonitor.ui.navigation.InteractiveHighlight
 import com.rve.systemmonitor.ui.theme.LocalBlurEffectMode
 import com.rve.systemmonitor.utils.BlurEffectMode
 
@@ -237,9 +250,16 @@ fun Modifier.topProgressiveBlur(): Modifier {
  * @param title The title to display in the app bar.
  * @param onNavigateBack Callback invoked when the navigation (back) icon is clicked.
  * @param scrollBehavior The [TopAppBarScrollBehavior] that dictates how the app bar responds to scrolling.
+ * @param backdrop The backdrop recorded from the scrolling content behind the back button,
+ * sampled by its liquid glass rendering when blur is enabled.
  */
 @Composable
-fun ExitUntilCollapsedMediumTopAppBar(title: String, onNavigateBack: () -> Unit, scrollBehavior: TopAppBarScrollBehavior) {
+fun ExitUntilCollapsedMediumTopAppBar(
+    title: String,
+    onNavigateBack: () -> Unit,
+    scrollBehavior: TopAppBarScrollBehavior,
+    backdrop: Backdrop,
+) {
     val isCollapsed by remember(scrollBehavior) {
         computedStateOf { scrollBehavior.state.collapsedFraction > 0.5f }
     }
@@ -306,27 +326,34 @@ fun ExitUntilCollapsedMediumTopAppBar(title: String, onNavigateBack: () -> Unit,
                     },
                     state = rememberTooltipState(),
                 ) {
-                    Crossfade(
-                        targetState = isCollapsed,
-                        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                    ) { scrolled ->
-                        if (scrolled) {
-                            FilledIconButton(
-                                onClick = rememberHapticOnClick(onNavigateBack),
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.arrow_back_ios_new),
-                                    contentDescription = stringResource(R.string.cd_back),
-                                )
-                            }
-                        } else {
-                            FilledTonalIconButton(
-                                onClick = rememberHapticOnClick(onNavigateBack),
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.arrow_back_ios_new),
-                                    contentDescription = stringResource(R.string.cd_back),
-                                )
+                    if (blurEnabled) {
+                        LiquidGlassBackButton(
+                            onNavigateBack = onNavigateBack,
+                            backdrop = backdrop,
+                        )
+                    } else {
+                        Crossfade(
+                            targetState = isCollapsed,
+                            animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                        ) { scrolled ->
+                            if (scrolled) {
+                                FilledIconButton(
+                                    onClick = rememberHapticOnClick(onNavigateBack),
+                                ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.arrow_back_ios_new),
+                                        contentDescription = stringResource(R.string.cd_back),
+                                    )
+                                }
+                            } else {
+                                FilledTonalIconButton(
+                                    onClick = rememberHapticOnClick(onNavigateBack),
+                                ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.arrow_back_ios_new),
+                                        contentDescription = stringResource(R.string.cd_back),
+                                    )
+                                }
                             }
                         }
                     }
@@ -341,6 +368,60 @@ fun ExitUntilCollapsedMediumTopAppBar(title: String, onNavigateBack: () -> Unit,
                 TopAppBarDefaults.topAppBarColors()
             },
             scrollBehavior = scrollBehavior,
+        )
+    }
+}
+
+/**
+ * Circular liquid glass back button sampling [backdrop], mirroring `LiquidButton`'s
+ * vibrancy/blur/lens effects with an interactive press scale. Used when blur is enabled;
+ * the solid filled buttons are the fallback when blur is disabled.
+ */
+@Composable
+private fun LiquidGlassBackButton(onNavigateBack: () -> Unit, backdrop: Backdrop) {
+    val blurRadiusScale = LocalBlurEffectMode.current.radiusScale
+    val animationScope = rememberCoroutineScope()
+    val interactiveHighlight = remember(animationScope) {
+        InteractiveHighlight(animationScope = animationScope)
+    }
+
+    Box(
+        Modifier
+            .size(40.dp)
+            .drawBackdrop(
+                backdrop = backdrop,
+                shape = { CircleShape },
+                effects = {
+                    vibrancy()
+                    backdropBlur(2.dp.toPx() * blurRadiusScale)
+                    lens(
+                        refractionHeight = 12.dp.toPx() * blurRadiusScale,
+                        refractionAmount = 24.dp.toPx() * blurRadiusScale,
+                        chromaticAberration = true,
+                    )
+                },
+                // No drop shadow under the glass button; the edge highlight stays.
+                shadow = { null },
+                layerBlock = {
+                    val progress = interactiveHighlight.pressProgress
+                    val scale = lerp(1f, 1f + 4.dp.toPx() / size.height, progress)
+                    scaleX = scale
+                    scaleY = scale
+                },
+            )
+            .then(interactiveHighlight.modifier)
+            .then(interactiveHighlight.gestureModifier)
+            .hapticClickable(
+                ripple = false,
+                role = Role.Button,
+                onClick = onNavigateBack,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.arrow_back_ios_new),
+            contentDescription = stringResource(R.string.cd_back),
+            tint = MaterialTheme.colorScheme.onSurface,
         )
     }
 }
