@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.1] - 2026-12-10
+
+### Added
+- **network**: Add network traffic monitoring screen with Wi-Fi connection details, internet provider, public IP and approximate location, and an internet speed test with an animated speedometer.
+- **cpu**: Add CPU times screen with per-core time-in-state, Cortex core name display, and a CPU load fallback with a data-source help sheet.
+- **i18n**: Add Indonesian, Javanese, and Sundanese language support.
+- **ui**: Add selectable blur effect intensity with progressive blur and dark fade, and collapsible GPU limits sections.
+- **overlay**: Show a placeholder when no overlay metrics are enabled.
+
+### Improved
+- **ui**: Redesign setup, about, appearance, app settings, monitoring settings, overlay settings, and Rust library screens.
+- **navigation**: Drive predictive-back animations from gesture progress, mirrored to the swipe edge.
+- **performance**: Optimize Jetpack Compose rendering, state, and lazy layouts.
+
+### Fixed
+- **ui**: Restore a solid top app bar when blur is disabled, fix a negative x offset on the About screen, and remove excess bottom navigation space from the GPU and Network screens.
+
+### Build & CI
+- Update Kotlin, Compose BOM, Material 3, Hilt, and KSP dependencies.
+
 ## [1.0] - 2026-12-03
 
 ### Added

@@ -1,0 +1,7 @@
+- Added network traffic monitoring, Wi-Fi details, ISP/public IP info, and internet speed test
+- Added CPU times screen with per-core time-in-state and Cortex core names
+- Added Indonesian, Javanese, and Sundanese language support
+- Added selectable blur intensity and collapsible GPU limits sections
+- Redesigned setup, about, settings, and Rust library screens
+- Improved predictive-back navigation and Compose performance
+- Updated dependencies
