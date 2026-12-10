@@ -78,9 +78,9 @@ import com.rve.systemmonitor.ui.theme.LocalBlurEffectMode
 import com.rve.systemmonitor.ui.utils.rememberLifecycleAwareState
 import com.rve.systemmonitor.ui.viewmodel.BatteryViewModel
 import com.rve.systemmonitor.utils.TemperatureUnit
+import kotlin.math.abs
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
-import kotlin.math.abs
 
 @Composable
 fun BatteryScreen(isActive: Boolean, viewModel: BatteryViewModel = hiltViewModel()) {

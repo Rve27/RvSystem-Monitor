@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.rve.systemmonitor.domain.repository.CpuRepository
 import com.rve.systemmonitor.domain.repository.HardwareRepository
 import com.rve.systemmonitor.domain.repository.NetworkRepository
+import com.rve.systemmonitor.domain.repository.SensorRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,6 +20,7 @@ constructor(
     private val hardwareRepository: HardwareRepository,
     private val cpuRepository: CpuRepository,
     private val networkRepository: NetworkRepository,
+    private val sensorRepository: SensorRepository,
 ) : ViewModel() {
 
     private val staticHomeData = HomeUiState(
@@ -27,6 +29,7 @@ constructor(
         display = hardwareRepository.getDisplayInfo(),
         cpu = cpuRepository.getCpuInfo(),
         gpu = hardwareRepository.getGpuInfo(),
+        sensorCount = sensorRepository.getSensors().size,
     )
 
     val uiState: StateFlow<HomeUiState> = networkRepository.getNetworkData()

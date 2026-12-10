@@ -48,6 +48,9 @@
     <string name="home_title_processor">Processor</string>
     <string name="home_title_graphics">Graphics</string>
     <string name="home_title_network">Network</string>
+    <string name="home_title_sensors">Sensors</string>
+    <string name="home_sensors_count">%1$d Sensors</string>
+    <string name="home_sensors_subhead">Motion, environment, and position sensors</string>
     <string name="home_os_name_version">%1$s %2$s</string>
     <string name="home_badge_api">API %1$s</string>
     <string name="home_badge_patch">Patch: %1$s</string>
@@ -94,6 +97,43 @@
     <string name="cpu_times_deep_sleep">Deep sleep</string>
     <string name="cpu_times_total">Total</string>
     <string name="cpu_times_unavailable">CPU time-in-state data is unavailable on this device</string>
+
+    <!-- Sensors Screen -->
+    <string name="title_sensors">Sensors</string>
+    <string name="sensors_live_values">Live Values</string>
+    <string name="sensors_values_unavailable">Live values are unavailable for this sensor</string>
+    <string name="sensors_select_prompt">Select a sensor to see its details</string>
+    <string name="sensors_empty">No sensors found on this device</string>
+    <string name="sensors_label_type">Type</string>
+    <string name="sensors_label_string_type">String Type</string>
+    <string name="sensors_label_vendor">Vendor</string>
+    <string name="sensors_label_version">Version</string>
+    <string name="sensors_label_resolution">Resolution</string>
+    <string name="sensors_label_max_range">Maximum Range</string>
+    <string name="sensors_label_power">Power</string>
+    <string name="sensors_label_min_delay">Min Delay</string>
+    <string name="sensors_label_max_delay">Max Delay</string>
+    <string name="sensors_label_reporting_mode">Reporting Mode</string>
+    <string name="sensors_label_wake_up">Wake-up Sensor</string>
+    <string name="sensors_value_yes">Yes</string>
+    <string name="sensors_value_no">No</string>
+    <string name="sensors_light_level_dark">Dark</string>
+    <string name="sensors_light_level_dim">Dim</string>
+    <string name="sensors_light_level_indoor">Indoor</string>
+    <string name="sensors_light_level_shade">Shade</string>
+    <string name="sensors_light_level_sun">Direct sun</string>
+    <string name="sensors_proximity_near">Near</string>
+    <string name="sensors_proximity_far">Far</string>
+    <string name="sensors_orientation_portrait">Portrait</string>
+    <string name="sensors_orientation_landscape">Landscape</string>
+    <string name="sensors_orientation_reverse_portrait">Reverse portrait</string>
+    <string name="sensors_orientation_reverse_landscape">Reverse landscape</string>
+    <string name="sensors_orientation_undetermined">Undetermined</string>
+    <string name="sensors_orientation_recent">Recent states</string>
+    <string name="sensors_channel_slot">Slot %1$d</string>
+    <string name="sensors_channel_changing">Changing (%1$d)</string>
+    <string name="sensors_channel_steady">Steady (%1$d)</string>
+    <string name="sensors_channel_silent_note">Slots %1$s stay at zero</string>
 
     <!-- GPU Screen -->
     <string name="title_graphics_info">Graphics Info</string>
