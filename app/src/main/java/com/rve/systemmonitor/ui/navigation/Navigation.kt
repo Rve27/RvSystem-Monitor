@@ -32,6 +32,7 @@ import com.rve.systemmonitor.ui.screens.MonitoringSettingsScreen
 import com.rve.systemmonitor.ui.screens.NetworkScreen
 import com.rve.systemmonitor.ui.screens.OverlaySettingsScreen
 import com.rve.systemmonitor.ui.screens.RustLibraryScreen
+import com.rve.systemmonitor.ui.screens.SensorsScreen
 import com.rve.systemmonitor.ui.screens.SettingsScreen
 import com.rve.systemmonitor.ui.screens.SetupScreen
 
@@ -111,6 +112,7 @@ private fun EntryProviderScope<NavKey>.mainSection(navigator: Navigator) {
             onNavigateToGPU = dropUnlessResumed { navigator.navigate(Route.GPU) },
             onNavigateToNetwork = dropUnlessResumed { navigator.navigate(Route.Network) },
             onNavigateToCpuTimes = dropUnlessResumed { navigator.navigate(Route.CpuTimes) },
+            onNavigateToSensors = dropUnlessResumed { navigator.navigate(Route.Sensors) },
         )
     }
 
@@ -128,6 +130,12 @@ private fun EntryProviderScope<NavKey>.mainSection(navigator: Navigator) {
 
     entry<Route.CpuTimes> {
         CpuTimesScreen(
+            onNavigateBack = dropUnlessResumed { navigator.goBack() },
+        )
+    }
+
+    entry<Route.Sensors> {
+        SensorsScreen(
             onNavigateBack = dropUnlessResumed { navigator.goBack() },
         )
     }

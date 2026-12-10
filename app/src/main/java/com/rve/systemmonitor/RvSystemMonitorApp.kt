@@ -45,6 +45,7 @@ fun RvSystemMonitorApp(
     onNavigateToGPU: () -> Unit,
     onNavigateToNetwork: () -> Unit,
     onNavigateToCpuTimes: () -> Unit,
+    onNavigateToSensors: () -> Unit,
 ) {
     val pagerState = rememberPagerState(pageCount = { 4 })
     val coroutineScope = rememberCoroutineScope()
@@ -118,6 +119,7 @@ fun RvSystemMonitorApp(
                             onNavigateToCPU = { navigateToTab(1) },
                             onNavigateToGPU = onNavigateToGPU,
                             onNavigateToNetwork = onNavigateToNetwork,
+                            onNavigateToSensors = onNavigateToSensors,
                         )
 
                         1 -> CPUScreen(

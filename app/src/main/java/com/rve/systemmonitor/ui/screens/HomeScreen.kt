@@ -34,6 +34,7 @@ fun HomeScreen(
     onNavigateToCPU: () -> Unit,
     onNavigateToGPU: () -> Unit,
     onNavigateToNetwork: () -> Unit,
+    onNavigateToSensors: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val uiState by rememberLifecycleAwareState(isActive, viewModel.uiState)
@@ -42,6 +43,7 @@ fun HomeScreen(
         onNavigateToCPU = onNavigateToCPU,
         onNavigateToGPU = onNavigateToGPU,
         onNavigateToNetwork = onNavigateToNetwork,
+        onNavigateToSensors = onNavigateToSensors,
     )
 }
 
@@ -52,6 +54,7 @@ private fun HomeScreenContent(
     onNavigateToCPU: () -> Unit,
     onNavigateToGPU: () -> Unit,
     onNavigateToNetwork: () -> Unit,
+    onNavigateToSensors: () -> Unit,
 ) {
     var showHelpSheet by remember { mutableStateOf(false) }
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
@@ -144,6 +147,13 @@ private fun HomeScreenContent(
                 },
                 iconRes = R.drawable.wifi,
                 onClick = onNavigateToNetwork,
+            ),
+            InfoCardData(
+                title = context.getString(R.string.home_title_sensors),
+                headline = context.getString(R.string.home_sensors_count, uiState.sensorCount),
+                subhead = context.getString(R.string.home_sensors_subhead),
+                iconRes = R.drawable.sensors,
+                onClick = onNavigateToSensors,
             ),
         ).toImmutableList()
     }

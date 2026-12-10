@@ -16,4 +16,5 @@ data class HomeUiState(
     val cpu: CPU = CPU(),
     val gpu: GPU = GPU(),
     val networkData: NetworkData = NetworkData(),
+    val sensorCount: Int = 0,
 )
