@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.domain.model.CoreCpuTime
 import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
@@ -48,12 +50,15 @@ fun CpuTimesScreen(onNavigateBack: () -> Unit, viewModel: CPUViewModel = hiltVie
     val coreTimes by viewModel.cpuTimeInState.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
+    val backdrop = rememberLayerBackdrop()
+
     Scaffold(
         topBar = {
             ExitUntilCollapsedMediumTopAppBar(
                 title = stringResource(R.string.title_cpu_times),
                 onNavigateBack = onNavigateBack,
                 scrollBehavior = scrollBehavior,
+                backdrop = backdrop,
             )
         },
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -61,7 +66,9 @@ fun CpuTimesScreen(onNavigateBack: () -> Unit, viewModel: CPUViewModel = hiltVie
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize()) {
             ScreenLazyColumn(
-                modifier = Modifier.topProgressiveBlur(),
+                modifier = Modifier
+                    .topProgressiveBlur()
+                    .layerBackdrop(backdrop),
                 contentPadding = PaddingValues(
                     top = ExitUntilCollapsedMediumTopAppBarTopPadding() + 16.dp,
                     bottom = innerPadding.calculateBottomPadding() + 16.dp,

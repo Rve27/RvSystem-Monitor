@@ -497,7 +497,7 @@ fun HeroCard() {
 
                 FlexBox(
                     modifier = Modifier.fillMaxWidth(),
-                    config = FlexBoxConfig {
+                    config = {
                         wrap(FlexWrap.Wrap)
                         gap(8.dp)
                     },
