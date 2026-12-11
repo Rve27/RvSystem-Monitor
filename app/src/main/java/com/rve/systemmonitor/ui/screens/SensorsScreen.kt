@@ -71,6 +71,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.domain.model.SensorInfo
 import com.rve.systemmonitor.domain.model.SensorReading
@@ -111,6 +113,8 @@ fun SensorsScreen(onNavigateBack: () -> Unit, viewModel: SensorsViewModel = hilt
     val selectedSensor = remember(selectedId, sensors) { sensors.firstOrNull { it.id == selectedId } }
     val isListPaneHidden = navigator.scaffoldValue[ListDetailPaneScaffoldRole.List] == PaneAdaptedValue.Hidden
 
+    val backdrop = rememberLayerBackdrop()
+
     Scaffold(
         topBar = {
             ExitUntilCollapsedMediumTopAppBar(
@@ -125,6 +129,7 @@ fun SensorsScreen(onNavigateBack: () -> Unit, viewModel: SensorsViewModel = hilt
                     }
                 },
                 scrollBehavior = scrollBehavior,
+                backdrop = backdrop,
             )
         },
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -137,7 +142,9 @@ fun SensorsScreen(onNavigateBack: () -> Unit, viewModel: SensorsViewModel = hilt
 
         NavigableListDetailPaneScaffold(
             navigator = navigator,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .layerBackdrop(backdrop),
             listPane = {
                 AnimatedPane {
                     ScreenLazyColumn(
