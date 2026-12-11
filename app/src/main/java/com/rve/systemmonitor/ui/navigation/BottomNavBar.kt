@@ -35,6 +35,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -94,10 +95,17 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sign
+import kotlin.math.PI
+import kotlin.math.sin
 
 // Ported from Kyant0/AndroidLiquidGlass (kmp branch), catalog/components/LiquidBottomTabs.kt
 internal val LocalLiquidBottomTabScale =
     staticCompositionLocalOf { { 1f } }
+
+private fun tabShrinkWidth(progress: Float, tabsCount: Int): Float {
+    val shrink = abs(sin(progress * PI.toFloat()))
+    return lerp(1f / tabsCount, 0.55f / tabsCount, shrink)
+}
 
 @Composable
 fun RowScope.LiquidBottomTab(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
@@ -126,6 +134,7 @@ fun RowScope.LiquidBottomTab(onClick: () -> Unit, modifier: Modifier = Modifier,
 @Composable
 fun LiquidBottomTabs(
     selectedTabIndex: () -> Int,
+    pagerProgress: () -> Float,
     onTabSelected: (index: Int) -> Unit,
     backdrop: Backdrop,
     tabsCount: Int,
@@ -161,6 +170,7 @@ fun LiquidBottomTabs(
 
         val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
         val animationScope = rememberCoroutineScope()
+        var isPillDragging by remember { mutableStateOf(false) }
         var currentIndex by remember(selectedTabIndex) {
             mutableIntStateOf(selectedTabIndex())
         }
@@ -172,8 +182,11 @@ fun LiquidBottomTabs(
                 visibilityThreshold = 0.001f,
                 initialScale = 1f,
                 pressedScale = 78f / 56f,
-                onDragStarted = {},
+                onDragStarted = {
+                    isPillDragging = true
+                },
                 onDragStopped = {
+                    isPillDragging = false
                     val targetIndex = targetValue.fastRoundToInt().fastCoerceIn(0, tabsCount - 1)
                     currentIndex = targetIndex
                     animateToValue(targetIndex.toFloat())
@@ -195,6 +208,9 @@ fun LiquidBottomTabs(
                 },
             )
         }
+        val indicatorProgress: () -> Float = {
+            if (isPillDragging) dampedDragAnimation.value else pagerProgress()
+        }
         LaunchedEffect(selectedTabIndex) {
             snapshotFlow { selectedTabIndex() }
                 .collectLatest { index ->
@@ -213,10 +229,15 @@ fun LiquidBottomTabs(
         val interactiveHighlight = remember(animationScope) {
             InteractiveHighlight(
                 animationScope = animationScope,
+                progress = {
+                    val progress = indicatorProgress()
+                    abs(sin(progress * PI.toFloat()))
+                },
                 position = { size, _ ->
+                    val progress = indicatorProgress()
                     Offset(
-                        if (isLtr) (dampedDragAnimation.value + 0.5f) * tabWidth + panelOffset
-                        else size.width - (dampedDragAnimation.value + 0.5f) * tabWidth + panelOffset,
+                        if (isLtr) (progress + 0.5f) * tabWidth + panelOffset
+                        else size.width - (progress + 0.5f) * tabWidth + panelOffset,
                         size.height / 2f,
                     )
                 },
@@ -317,9 +338,10 @@ fun LiquidBottomTabs(
             Modifier
                 .padding(horizontal = 4f.dp)
                 .graphicsLayer {
+                    val progress = indicatorProgress()
                     translationX =
-                        if (isLtr) dampedDragAnimation.value * tabWidth + panelOffset
-                        else size.width - (dampedDragAnimation.value + 1f) * tabWidth + panelOffset
+                        if (isLtr) progress * tabWidth + panelOffset
+                        else size.width - (progress + 1f) * tabWidth + panelOffset
                 }
                 .then(interactiveHighlight.gestureModifier)
                 .then(dampedDragAnimation.modifier)
@@ -367,7 +389,9 @@ fun LiquidBottomTabs(
                     },
                 )
                 .height(56f.dp)
-                .fillMaxWidth(1f / tabsCount),
+                .fillMaxWidth(
+                    tabShrinkWidth(indicatorProgress(), tabsCount),
+                ),
         )
     }
 }
@@ -377,7 +401,13 @@ object BottomNavBar {
 
     @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     @Composable
-    fun BottomNavigationBar(selectedTabIndex: () -> Int, onTabSelected: (Int) -> Unit, backdrop: Backdrop, modifier: Modifier = Modifier) {
+    fun BottomNavigationBar(
+        selectedTabIndex: () -> Int,
+        pagerProgress: () -> Float = { selectedTabIndex().toFloat() },
+        onTabSelected: (Int) -> Unit,
+        backdrop: Backdrop,
+        modifier: Modifier = Modifier,
+    ) {
         val navBarIsFloating = LocalNavBarIsFloating.current
         val navBarBlurEffectEnabled = LocalNavBarBlurEffectEnabled.current
         val context = LocalContext.current
@@ -433,6 +463,7 @@ object BottomNavBar {
             SolidFloatingNavigationBar(
                 items = items,
                 selectedTabIndex = selectedTabIndex,
+                pagerProgress = pagerProgress,
                 onTabSelected = onTabSelected,
                 modifier = modifier,
             )
@@ -441,6 +472,7 @@ object BottomNavBar {
 
         LiquidBottomTabs(
             selectedTabIndex = selectedTabIndex,
+            pagerProgress = pagerProgress,
             onTabSelected = onTabSelected,
             backdrop = backdrop,
             tabsCount = items.size,
@@ -460,6 +492,7 @@ object BottomNavBar {
     private fun SolidFloatingNavigationBar(
         items: List<NavItem>,
         selectedTabIndex: () -> Int,
+        pagerProgress: () -> Float,
         onTabSelected: (Int) -> Unit,
         modifier: Modifier = Modifier,
     ) {
@@ -498,7 +531,7 @@ object BottomNavBar {
                             }
                             .graphicsLayer {
                                 val spacingPx = spacing.toPx()
-                                val offset = selectedTabIndex().toFloat()
+                                val offset = pagerProgress()
                                 translationX = offset * (size.width + spacingPx)
                             }
                             .clip(CircleShape)

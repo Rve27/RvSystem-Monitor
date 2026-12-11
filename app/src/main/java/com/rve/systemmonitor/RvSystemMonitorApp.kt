@@ -24,6 +24,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -50,6 +52,18 @@ fun RvSystemMonitorApp(
     val pagerState = rememberPagerState(pageCount = { 4 })
     val coroutineScope = rememberCoroutineScope()
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
+
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.settledPage }.collect { page ->
+            selectedTabIndex = page
+        }
+    }
+
+    val pagerProgress = remember(pagerState) {
+        {
+            pagerState.currentPage.toFloat() + pagerState.currentPageOffsetFraction
+        }
+    }
 
     val navigateToTab: (Int) -> Unit = { index ->
         selectedTabIndex = index
@@ -106,7 +120,7 @@ fun RvSystemMonitorApp(
                     modifier = Modifier
                         .fillMaxSize()
                         .layerBackdrop(backdrop),
-                    userScrollEnabled = false,
+                    userScrollEnabled = true,
                     beyondViewportPageCount = 1,
                     key = { it },
                 ) { page ->
@@ -144,6 +158,7 @@ fun RvSystemMonitorApp(
 
             BottomNavigationBar(
                 selectedTabIndex = selectedTabIndexProvider,
+                pagerProgress = pagerProgress,
                 onTabSelected = navigateToTab,
                 backdrop = backdrop,
                 modifier = Modifier
