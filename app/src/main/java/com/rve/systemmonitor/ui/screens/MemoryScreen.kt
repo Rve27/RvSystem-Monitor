@@ -35,6 +35,8 @@ import com.rve.systemmonitor.ui.components.dialog.InfoDialog
 import com.rve.systemmonitor.ui.components.layout.ScreenLazyColumn
 import com.rve.systemmonitor.ui.components.row.MemoryStorageProgressRow
 import com.rve.systemmonitor.ui.components.row.TwoColumnInfoRow
+import com.rve.systemmonitor.ui.icons.DatabaseFilled
+import com.rve.systemmonitor.ui.icons.MemoryAltFilled
 import com.rve.systemmonitor.ui.utils.rememberLifecycleAwareState
 import com.rve.systemmonitor.ui.viewmodel.MemoryUiState
 import com.rve.systemmonitor.ui.viewmodel.MemoryViewModel
@@ -55,7 +57,6 @@ fun MemoryScreen(isActive: Boolean, viewModel: MemoryViewModel = hiltViewModel()
     )
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MemoryScreenContent(uiState: MemoryUiState) {
     var selectedDetail by remember { mutableStateOf<Pair<String, String>?>(null) }
@@ -158,7 +159,7 @@ private fun DetailedMemoryCard(ram: RAM, onItemClick: (String, String) -> Unit) 
 @Composable
 private fun StorageCard(storage: Storage) {
     OverviewCard(
-        iconResId = R.drawable.database_filled,
+        icon = DatabaseFilled,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             MemoryStorageProgressRow(
@@ -262,7 +263,7 @@ private fun MemoryDetailItem(
 @Composable
 private fun MemoryCard(ram: RAM, zram: ZRAM) {
     OverviewCard(
-        iconResId = R.drawable.memory_alt_filled,
+        icon = MemoryAltFilled,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
             MemoryStorageProgressRow(

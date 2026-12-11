@@ -72,6 +72,7 @@ import com.kyant.backdrop.effects.vibrancy
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.ui.components.haptic.hapticClickable
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
+import com.rve.systemmonitor.ui.icons.SettingsFilled
 import com.rve.systemmonitor.ui.navigation.InteractiveHighlight
 import com.rve.systemmonitor.ui.theme.LocalBlurEffectMode
 import com.rve.systemmonitor.utils.BlurEffectMode
@@ -159,7 +160,7 @@ object AppBars {
                         onClick = rememberHapticOnClick(onNavigateToSettings),
                     ) {
                         Icon(
-                            painterResource(R.drawable.settings_filled),
+                            imageVector = SettingsFilled,
                             contentDescription = stringResource(R.string.cd_settings),
                         )
                     }

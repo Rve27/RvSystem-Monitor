@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -87,8 +86,10 @@ import com.rve.systemmonitor.ui.components.item.InfoItem
 import com.rve.systemmonitor.ui.components.layout.ScreenLazyColumn
 import com.rve.systemmonitor.ui.components.row.TwoColumnInfoRow
 import com.rve.systemmonitor.ui.components.topProgressiveBlur
+import com.rve.systemmonitor.ui.icons.SensorsRounded
 import com.rve.systemmonitor.ui.viewmodel.SensorsViewModel
 import com.rve.systemmonitor.utils.SensorUtils
+import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -99,9 +100,7 @@ import kotlin.math.max
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
-import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SensorsScreen(onNavigateBack: () -> Unit, viewModel: SensorsViewModel = hiltViewModel()) {
     val sensors = viewModel.sensors
@@ -226,7 +225,7 @@ private fun SensorCard(sensor: SensorInfo, isSelected: Boolean, onClick: () -> U
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.sensors),
+                    imageVector = SensorsRounded,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimary,
                 )
@@ -286,7 +285,7 @@ private fun SensorDetailContent(sensor: SensorInfo?, reading: SensorReading?, co
         }
 
         item(key = "sensor_overview", contentType = "overview_card") {
-            OverviewCard(iconResId = R.drawable.sensors) {
+            OverviewCard(icon = SensorsRounded) {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Column {
                         Text(
@@ -747,8 +746,8 @@ private fun DrawScope.drawDeviceBox(camera: Camera3D, rotation: Rotation3D, offs
         3 to 7,
     )
     edges
-        .sortedByDescending { (start, end) -> corners[start].depth + corners[end].depth }
-        .forEach { (start, end) ->
+        .sortedByDescending { [start, end] -> corners[start].depth + corners[end].depth }
+        .forEach { [start, end] ->
             val depth = (corners[start].depth + corners[end].depth) / 2f
             drawLine(
                 color = style.edgeColor.copy(alpha = (0.65f - depth * 0.35f).coerceIn(0.3f, 1f) * alpha),

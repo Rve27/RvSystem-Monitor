@@ -32,7 +32,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -59,6 +58,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -90,6 +90,8 @@ import com.rve.systemmonitor.ui.components.card.OverviewCard
 import com.rve.systemmonitor.ui.components.dialog.InfoDialog
 import com.rve.systemmonitor.ui.components.layout.ScreenLazyColumn
 import com.rve.systemmonitor.ui.components.topProgressiveBlur
+import com.rve.systemmonitor.ui.icons.Public
+import com.rve.systemmonitor.ui.icons.WifiRounded
 import com.rve.systemmonitor.ui.utils.formatBytes
 import com.rve.systemmonitor.ui.utils.formatMBps
 import com.rve.systemmonitor.ui.utils.formatMbps
@@ -104,7 +106,6 @@ import kotlin.math.ln1p
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NetworkScreen(onNavigateBack: () -> Unit, viewModel: NetworkViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -253,7 +254,7 @@ internal fun NetworkTopSection(uiState: NetworkUiState) {
 @Composable
 private fun WifiSpecsCard(specs: WifiSpecs) {
     OverviewCard(
-        iconResId = R.drawable.wifi,
+        icon = WifiRounded,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
@@ -261,7 +262,7 @@ private fun WifiSpecsCard(specs: WifiSpecs) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.wifi),
+                    imageVector = WifiRounded,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp),
@@ -327,7 +328,7 @@ private fun NetworkOverviewCard(total: NetworkInterface, internetProvider: Inter
     val totalSent = remember(total.txBytes) { formatBytes(total.txBytes) }
 
     OverviewCard(
-        iconResId = R.drawable.ic_public,
+        icon = Public,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(
@@ -820,7 +821,7 @@ private fun SpeedTestSpeedometer(current: SpeedTestState.Running) {
     val hubColor = MaterialTheme.colorScheme.surface
     val labelStyle = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum")
     val textMeasurer = rememberTextMeasurer()
-    val locale = Locale.getDefault()
+    val locale = LocalLocale.current.platformLocale
     val tickLabels = remember(textMeasurer, labelStyle, locale) {
         speedometerTicksMbps.map { mbps ->
             textMeasurer.measure(String.format(locale, "%,d", mbps), labelStyle)

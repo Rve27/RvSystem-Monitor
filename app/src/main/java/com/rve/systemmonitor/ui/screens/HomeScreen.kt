@@ -20,6 +20,13 @@ import com.rve.systemmonitor.ui.components.card.InfoCardData
 import com.rve.systemmonitor.ui.components.card.InfoOverviewCard
 import com.rve.systemmonitor.ui.components.dialog.HelpBottomSheetContent
 import com.rve.systemmonitor.ui.components.layout.ScreenLazyColumn
+import com.rve.systemmonitor.ui.icons.AndroidRounded
+import com.rve.systemmonitor.ui.icons.MemoryFilled
+import com.rve.systemmonitor.ui.icons.Mobile3Filled
+import com.rve.systemmonitor.ui.icons.MobileFilled
+import com.rve.systemmonitor.ui.icons.SensorsRounded
+import com.rve.systemmonitor.ui.icons.ViewInArFilled
+import com.rve.systemmonitor.ui.icons.WifiRounded
 import com.rve.systemmonitor.ui.utils.formatBytes
 import com.rve.systemmonitor.ui.utils.formatRate
 import com.rve.systemmonitor.ui.utils.rememberLifecycleAwareState
@@ -80,7 +87,7 @@ private fun HomeScreenContent(
                     uiState.device.model
                 },
                 subhead = context.getString(R.string.label_by, uiState.device.brand),
-                iconRes = R.drawable.mobile_filled,
+                icon = MobileFilled,
                 badges = listOf(uiState.device.device).toImmutableList(),
                 onHelpClick = { showHelpSheet = true },
             ),
@@ -89,7 +96,7 @@ private fun HomeScreenContent(
                 headline = "${context.getString(R.string.home_os_name_version, uiState.os.name, uiState.os.version)} " +
                     "(${context.getString(uiState.os.dessertNameRes)})",
                 subhead = uiState.os.hyperOSVersion?.let { "HyperOS $it" } ?: "",
-                iconRes = R.drawable.android_filled,
+                icon = AndroidRounded,
                 backgroundIconOffset = 45.dp,
                 badges = listOf(
                     context.getString(R.string.home_badge_api, uiState.os.sdk),
@@ -104,7 +111,7 @@ private fun HomeScreenContent(
                     val displaySubhead = context.getString(R.string.home_screen_size, uiState.display.screenSizeInches)
                     if (displaySupported.isNotEmpty()) "$displaySubhead\n$displaySupported" else displaySubhead
                 },
-                iconRes = R.drawable.mobile_3_filled,
+                icon = Mobile3Filled,
                 backgroundIconOffset = 20.dp,
                 badges = buildList {
                     add(context.getString(R.string.home_badge_density, uiState.display.densityDpi))
@@ -119,7 +126,7 @@ private fun HomeScreenContent(
                 title = context.getString(R.string.home_title_processor),
                 headline = uiState.cpu.model,
                 subhead = context.getString(R.string.label_by, uiState.cpu.manufacturer),
-                iconRes = R.drawable.memory_filled,
+                icon = MemoryFilled,
                 badges = listOf(context.getString(R.string.home_cores_count, uiState.cpu.cores)).toImmutableList(),
                 onClick = onNavigateToCPU,
             ),
@@ -127,7 +134,7 @@ private fun HomeScreenContent(
                 title = context.getString(R.string.home_title_graphics),
                 headline = uiState.gpu.renderer,
                 subhead = context.getString(R.string.label_by, uiState.gpu.vendor),
-                iconRes = R.drawable.view_in_ar_filled,
+                icon = ViewInArFilled,
                 badges = listOf(
                     context.getString(R.string.home_badge_opengl_es, uiState.gpu.glesVersion),
                     context.getString(R.string.home_badge_vulkan, uiState.gpu.vulkanVersion),
@@ -145,14 +152,14 @@ private fun HomeScreenContent(
                     append(": ")
                     append(formatBytes(uiState.networkData.total.txBytes))
                 },
-                iconRes = R.drawable.wifi,
+                icon = WifiRounded,
                 onClick = onNavigateToNetwork,
             ),
             InfoCardData(
                 title = context.getString(R.string.home_title_sensors),
                 headline = context.getString(R.string.home_sensors_count, uiState.sensorCount),
                 subhead = context.getString(R.string.home_sensors_subhead),
-                iconRes = R.drawable.sensors,
+                icon = SensorsRounded,
                 onClick = onNavigateToSensors,
             ),
         ).toImmutableList()

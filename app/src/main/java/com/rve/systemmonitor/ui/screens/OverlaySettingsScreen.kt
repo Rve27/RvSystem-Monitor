@@ -34,7 +34,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -88,10 +87,11 @@ import com.rve.systemmonitor.ui.components.haptic.hapticClickable
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnValueChange
 import com.rve.systemmonitor.ui.components.topProgressiveBlur
+import com.rve.systemmonitor.ui.icons.AcuteFilled
 import com.rve.systemmonitor.ui.viewmodel.OverlaySettingsViewModel
-import java.util.Locale
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 private val OverlayTextColors = listOf(
     Color.Green,
@@ -102,7 +102,6 @@ private val OverlayTextColors = listOf(
     Color.Magenta,
 )
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun OverlaySettingsScreen(
     viewModel: OverlaySettingsViewModel = hiltViewModel(),
@@ -796,7 +795,7 @@ fun OverlaySettingsScreen(
                     SettingsSliderCard(
                         title = stringResource(R.string.overlay_update_interval),
                         description = stringResource(R.string.overlay_update_interval_desc),
-                        iconRes = R.drawable.acute_filled,
+                        icon = AcuteFilled,
                         sliderState = delaySliderState,
                         onValueChange = onDelayValueChange,
                         onValueChangeFinished = onDelayValueChangeFinished,
@@ -965,7 +964,6 @@ fun OverlaySettingsScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun AppearanceSlider(
     label: String,
@@ -1050,7 +1048,6 @@ private fun AppearanceSlider(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LayoutOptionCard(
     modifier: Modifier = Modifier,

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlexBox
-import androidx.compose.foundation.layout.FlexBoxConfig
 import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -43,8 +43,8 @@ import kotlinx.collections.immutable.persistentListOf
  * @property title The title of the card.
  * @property headline The main headline text.
  * @property subhead The subhead text.
- * @property iconRes The resource ID of the main icon.
- * @property backgroundIconRes The resource ID of the background icon (defaults to [iconRes]).
+ * @property icon The resource ID of the main icon.
+ * @property backgroundIcon The resource ID of the background icon (defaults to [icon]).
  * @property backgroundIconOffset The vertical offset of the background icon.
  * @property badges A list of strings to be displayed as badges.
  * @property secondaryBadgeIndices Indices of badges that should use the secondary color scheme.
@@ -55,8 +55,8 @@ data class InfoCardData(
     val title: String,
     val headline: String,
     val subhead: String,
-    val iconRes: Int,
-    val backgroundIconRes: Int = iconRes,
+    val icon: ImageVector,
+    val backgroundIcon: ImageVector = icon,
     val backgroundIconOffset: Dp = 30.dp,
     val badges: ImmutableList<String> = persistentListOf(),
     val secondaryBadgeIndices: ImmutableList<Int> = persistentListOf(0),
@@ -110,7 +110,7 @@ fun InfoOverviewCard(data: InfoCardData, modifier: Modifier = Modifier) {
 private fun CardContent(data: InfoCardData) {
     Box(modifier = Modifier.fillMaxWidth()) {
         Icon(
-            painter = painterResource(data.backgroundIconRes),
+            imageVector = data.backgroundIcon,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier
@@ -141,7 +141,7 @@ private fun CardContent(data: InfoCardData) {
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            painter = painterResource(data.iconRes),
+                            imageVector = data.icon,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onPrimary,
                         )
@@ -190,7 +190,7 @@ private fun CardContent(data: InfoCardData) {
             if (data.badges.isNotEmpty()) {
                 FlexBox(
                     modifier = Modifier.fillMaxWidth(),
-                    config = FlexBoxConfig {
+                    config = {
                         wrap(FlexWrap.Wrap)
                         gap(8.dp)
                     },
