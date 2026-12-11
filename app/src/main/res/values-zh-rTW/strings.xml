@@ -1,0 +1,496 @@
+<resources>
+    <!-- App -->
+    <string name="app_title">RvSystem Monitor</string>
+
+    <!-- Common / Shared -->
+    <string name="value_unknown">未知</string>
+    <string name="label_by">由 %1$s 提供</string>
+    <string name="cd_help">幫助</string>
+    <string name="cd_settings">設定</string>
+    <string name="cd_back">返回</string>
+    <string name="cd_reset_to_default">恢復默認設定</string>
+    <string name="cd_avatar">頭像</string>
+    <string name="cd_update_icon">更新圖標</string>
+    <string name="cd_setup_icon">設定圖標</string>
+    <string name="cd_open_setup_flow">打開設定流程</string>
+    <string name="cd_theme_icon">主題圖標</string>
+    <string name="cd_amoled_icon">Amoled 圖標</string>
+    <string name="cd_haptic_icon">觸感圖標</string>
+    <string name="cd_metric_icon">%1$s 圖標</string>
+    <string name="button_close">關閉</string>
+    <string name="button_cancel">取消</string>
+    <string name="button_pause">暫停</string>
+    <string name="button_later">稍後</string>
+    <string name="button_download">下載</string>
+    <string name="button_install">安裝</string>
+    <string name="button_keep">保留</string>
+
+    <!-- Theme -->
+    <string name="theme_light">淺色</string>
+    <string name="theme_dark">深色</string>
+    <string name="theme_system">系統</string>
+
+    <!-- Vibration Intensity -->
+    <string name="vibration_light">輕度</string>
+    <string name="vibration_medium">中度</string>
+    <string name="vibration_strong">強</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_label_home">首頁</string>
+    <string name="nav_label_cpu">CPU</string>
+    <string name="nav_label_memory">記憶體</string>
+    <string name="nav_label_battery">電池</string>
+
+    <!-- Home Screen -->
+    <string name="home_title_device">裝置</string>
+    <string name="home_title_os">作業系統</string>
+    <string name="home_title_display">顯示屏</string>
+    <string name="home_title_processor">處理器</string>
+    <string name="home_title_graphics">圖形</string>
+    <string name="home_title_network">網路</string>
+    <string name="home_os_name_version">%1$s %2$s</string>
+    <string name="home_badge_api">API %1$s</string>
+    <string name="home_badge_patch">修補程式：%1$s</string>
+    <string name="home_screen_size">螢幕尺寸：%1$s&quot;</string>
+    <string name="home_badge_refresh_rate">%1$sHz</string>
+    <string name="home_badge_density">%1$s dpi</string>
+    <string name="home_badge_hdr">HDR</string>
+    <string name="home_cores_count">%1$s 個核心</string>
+    <string name="home_badge_opengl_es">OpenGL ES %1$s</string>
+    <string name="home_badge_vulkan">Vulkan %1$s</string>
+    <!-- Home Screen Help -->
+    <string name="home_help_device_os_title">裝置與作業系統</string>
+    <string name="home_help_device_os_desc">裝置型號、製造商、代號和 Android 版本取自系統 Build 屬性；SDK 級別、安全修補程式和 HyperOS 版本同樣讀取自系統。</string>
+    <string name="home_help_display_title">顯示屏</string>
+    <string name="home_help_display_desc">螢幕尺寸、解析度、支持的更新率、像素密度和 HDR 能力通過 Android 的 WindowManager 與 Display API 查詢。</string>
+    <string name="home_help_processor_title">處理器（CPU）</string>
+    <string name="home_help_processor_desc">CPU 型號、製造商、核心數量和架構通過高性能 Rust 後端從 Linux 核心檔案（/proc/cpuinfo）解析。</string>
+    <string name="home_help_graphics_title">圖形（GPU）</string>
+    <string name="home_help_graphics_desc">圖形渲染器、供應商和 OpenGL ES 版本通過 EGL 上下文從裝置 GPU 獲取。Vulkan 詳情（API 版本、驅動、裝置類型、硬體限制和支持的擴展）通過動態加載 libvulkan.so 讀取。</string>
+    <string name="home_help_network_title">網路</string>
+    <string name="home_help_network_desc">實時傳輸速率和總流量解析自 /proc/net；Wi-Fi 鏈路詳情來自 Android API，公網 IP 地址和大致位置描述互聯網出口——啓用 VPN 時可能指向 VPN 服務器。</string>
+
+    <!-- CPU Screen -->
+    <string name="cpu_cores_section_title">核心</string>
+    <string name="cpu_cores_count">%1$d 個核心</string>
+    <string name="cpu_peak_frequency">%1$s</string>
+    <string name="cpu_label_architecture">架構</string>
+    <string name="cpu_label_abi">ABI</string>
+    <string name="cpu_label_board">主板</string>
+    <string name="cpu_label_hardware">硬體</string>
+    <string name="cpu_core_label">核心 %1$d</string>
+    <string name="cpu_label_minimum">最小值</string>
+    <string name="cpu_label_maximum">最大值</string>
+
+    <!-- GPU Screen -->
+    <string name="title_graphics_info">圖形資訊</string>
+    <string name="gpu_opengl_es">OpenGL ES</string>
+    <string name="gpu_label_gl_version">GL 版本</string>
+    <string name="gpu_label_es_level">ES 級別 (ES Level)</string>
+    <string name="gpu_label_egl_version">EGL 版本 (EGL Version)</string>
+    <string name="gpu_label_egl_vendor">EGL 供應商 (EGL Vendor)</string>
+    <string name="gpu_label_glsl_version">GLSL 版本</string>
+    <string name="gpu_label_max_texture_size">最大紋理尺寸</string>
+    <string name="gpu_label_max_cube_map_size">最大立方體貼圖尺寸</string>
+    <string name="gpu_label_max_3d_texture_size">最大3D紋理尺寸</string>
+    <string name="gpu_label_max_renderbuffer_size">最大渲染緩衝區尺寸</string>
+    <string name="gpu_label_max_msaa_samples">最大MSAA採樣數</string>
+    <string name="gpu_label_max_vertex_attribs">最大頂點屬性數</string>
+    <string name="gpu_label_max_varying_vectors">最大Varying (組件/向量)</string>
+    <string name="gpu_label_max_vertex_uniform_vectors">最大頂點Uniform向量數</string>
+    <string name="gpu_label_max_fragment_uniform_vectors">最大片段Uniform向量數</string>
+    <string name="gpu_label_max_texture_image_units">最大紋理圖像單元數</string>
+    <string name="gpu_label_max_vertex_texture_image_units">最大頂點紋理圖像單元數</string>
+    <string name="gpu_label_max_combined_texture_image_units">最大組合紋理圖像單元數</string>
+    <string name="gpu_label_max_viewport_dims">最大視口尺寸 (Viewport Dims)</string>
+    <string name="gpu_label_max_array_texture_layers">最大數組紋理層數</string>
+    <string name="gpu_label_max_color_attachments">最大幀緩衝顏色附件數</string>
+    <string name="gpu_label_max_vertex_uniform_blocks">最大頂點一致塊 (Vertex Uniform Blocks)</string>
+    <string name="gpu_label_max_fragment_uniform_blocks">最大片段一致塊 (Fragment Uniform Blocks)</string>
+    <string name="gpu_label_max_combined_uniform_blocks">最大組合一致塊 (Combined Uniform Blocks)</string>
+    <string name="gpu_label_max_compute_uniform_blocks">最大計算一致塊 (Compute Uniform Blocks)</string>
+    <string name="gpu_label_max_geometry_uniform_blocks">最大幾何一致塊 (Geometry Uniform Blocks)</string>
+    <string name="gpu_label_max_tess_control_uniform_blocks">最大細分控制一致塊 (Tess Control Uniform Blocks)</string>
+    <string name="gpu_label_max_tess_evaluation_uniform_blocks">最大細分評估一致塊 (Tess Evaluation Uniform Blocks)</string>
+    <string name="gpu_label_subpixel_bits">子像素位數 (Subpixel Bits)</string>
+    <string name="gpu_label_aliased_line_width">鋸齒線寬 (Aliased Line Width)</string>
+    <string name="gpu_label_compressed_texture_formats">壓縮紋理格式 (Compressed Texture Formats)</string>
+    <string name="gpu_label_extensions">擴展</string>
+    <string name="gpu_label_device_extensions">裝置擴展 (Device Extensions)</string>
+    <string name="gpu_label_instance_extensions">實例擴展 (Instance Extensions)</string>
+    <string name="gpu_btn_show_instance_extensions">顯示實例擴展</string>
+    <string name="gpu_btn_show_all_extensions">顯示所有擴展</string>
+    <string name="gpu_btn_show_device_extensions">顯示裝置擴展</string>
+    <string name="gpu_vulkan">Vulkan</string>
+    <string name="gpu_label_api_version">裝置 API</string>
+    <string name="gpu_label_instance_api_version">實例 API</string>
+    <string name="gpu_label_driver_version">驅動版本</string>
+    <string name="gpu_label_device_type">裝置類型</string>
+    <string name="gpu_max_texture_size_format">%1$d px</string>
+
+    <!-- Memory Screen -->
+    <string name="memory_label_ram">RAM</string>
+    <string name="memory_label_zram">ZRAM</string>
+    <string name="memory_detailed_breakdown">詳細分解</string>
+    <string name="memory_internal_storage">內部儲存</string>
+    <string name="memory_label_cached">快取</string>
+    <string name="memory_cached_description">用於檔案系統快取以加快檔案訪問的記憶體。系統需要時可以回收這部分記憶體。</string>
+    <string name="memory_label_buffers">緩衝區</string>
+    <string name="memory_buffers_description">用於原始磁盤塊和元數據的記憶體。在 Android 裝置上通常很小。</string>
+    <string name="memory_label_active">活動</string>
+    <string name="memory_active_description">當前正在使用或最近使用過的記憶體。這部分記憶體近期不太可能被回收。</string>
+    <string name="memory_label_inactive">非活動</string>
+    <string name="memory_inactive_description">一段時間未使用的記憶體。這部分記憶體很可能會被移至 Swap/ZRAM 或被回收。</string>
+    <string name="memory_label_slab">Slab</string>
+    <string name="memory_slab_description">核心內部數據結構和對象使用的記憶體。</string>
+    <string name="memory_label_mount_path">掛載路徑</string>
+    <string name="memory_label_filesystem">檔案系統</string>
+
+    <!-- Network Screen -->
+    <string name="title_network_info">網路資訊</string>
+    <string name="network_overview_title">網路活動</string>
+    <string name="network_provider_title">互聯網服務提供商</string>
+    <string name="network_provider_ip_label">公網 IP 地址</string>
+    <string name="network_provider_location_label">大致位置（按 IP）</string>
+    <string name="network_provider_loading">正在檢測服務提供商…</string>
+    <string name="network_lookup_loading">正在檢測…</string>
+    <string name="network_provider_unavailable">不可用</string>
+    <string name="network_provider_vpn_hint">VPN 已啓用。服務提供商、IP 地址和位置可能指向 VPN 服務器。</string>
+    <string name="wifi_specs_link_speed">連接速率</string>
+    <string name="wifi_specs_frequency">頻率</string>
+    <string name="wifi_specs_signal">信號</string>
+    <string name="wifi_specs_standard">標準</string>
+    <string name="network_download">下載</string>
+    <string name="network_upload">上傳</string>
+    <string name="network_total_received">已接收總計</string>
+    <string name="network_total_sent">已發送總計</string>
+    <string name="network_section_interfaces">介面</string>
+    <string name="network_interfaces_empty">暫無介面數據</string>
+    <string name="network_interfaces_empty_hint">授予使用情況訪問權限或連接 Shizuku 以查看各介面的統計數據</string>
+    <string name="network_state_up">已啓用</string>
+    <string name="network_state_down">已禁用</string>
+    <string name="network_label_data_received">接收數據</string>
+    <string name="network_label_data_sent">發送數據</string>
+    <string name="network_label_packets_received">接收數據包</string>
+    <string name="network_label_packets_sent">發送數據包</string>
+    <string name="network_label_errors_received">接收錯誤</string>
+    <string name="network_label_errors_sent">發送錯誤</string>
+    <string name="network_label_dropped_received">接收丟棄</string>
+    <string name="network_label_dropped_sent">發送丟棄</string>
+    <string name="network_iface_wifi">Wi-Fi</string>
+    <string name="network_iface_mobile">行動數據</string>
+    <string name="network_iface_bluetooth">藍牙</string>
+    <string name="network_iface_ethernet">以太網</string>
+    <string name="network_speed_test_title">網速測試</string>
+    <string name="network_speed_test_desc">通過 Cloudflare 服務器測量延遲、下載和上傳速度</string>
+    <string name="network_speed_start">開始測試</string>
+    <string name="network_speed_cancel">取消</string>
+    <string name="network_speed_retry">重新測試</string>
+    <string name="network_speed_failed">測試失敗</string>
+    <string name="network_speed_failed_hint">請檢查網路連接後重試。</string>
+    <string name="network_speed_failed_airplane">已開啓飛行模式。請關閉後重試。</string>
+    <string name="network_speed_phase_ping">正在測量延遲…</string>
+    <string name="network_speed_ping">延遲</string>
+    <string name="network_speed_jitter">抖動</string>
+
+    <!-- Battery Screen -->
+    <string name="battery_charging_speed">充電速度</string>
+    <string name="battery_discharging_speed">放電速度</string>
+    <string name="battery_current_speed">當前速度</string>
+    <string name="battery_hyper_charging">超級充電</string>
+    <string name="battery_fast_charging">快速充電</string>
+    <string name="battery_charging">充電中</string>
+    <string name="battery_details_title">電池詳情</string>
+    <string name="battery_label_voltage">電壓</string>
+    <string name="battery_label_temperature">溫度</string>
+    <string name="battery_label_power_source">電源</string>
+    <string name="battery_label_cycle_count">循環次數</string>
+    <string name="battery_label_design_capacity">設計容量</string>
+    <string name="battery_label_uptime">執行時間</string>
+    <string name="battery_label_deep_sleep">深度睡眠</string>
+    <string name="battery_graph_max">最大：%1$s mA</string>
+    <string name="battery_graph_min">最小：%1$s mA</string>
+    <!-- Battery Screen Help -->
+    <string name="battery_help_voltage_temp_title">電壓與溫度</string>
+    <string name="battery_help_voltage_temp_desc">數據通過 Android BatteryManager API 從實時系統廣播中獲取。</string>
+    <string name="battery_help_power_source_title">電源與狀態</string>
+    <string name="battery_help_power_source_desc">通過系統 Intent 根據當前充電狀態（交流電、USB 或無線）檢測。</string>
+    <string name="battery_help_charging_speed_title">充電速度</string>
+    <string name="battery_help_charging_speed_desc">根據實時功率估算：快速充電（15W 以上）和超級充電（25W 以上）。</string>
+    <string name="battery_help_wattage_title">功率（瓦特）</string>
+    <string name="battery_help_wattage_desc">通過電壓（V）乘以電流（A）實時計算。</string>
+    <string name="battery_help_current_title">電流（mA）</string>
+    <string name="battery_help_current_desc">直接讀取電池充電計數器屬性中的硬體數據。</string>
+    <string name="battery_help_design_capacity_title">設計容量</string>
+    <string name="battery_help_design_capacity_desc">從 Android PowerProfile 中提取，表示電池的出廠額定容量。</string>
+    <string name="battery_help_cycle_count_title">循環次數</string>
+    <string name="battery_help_cycle_count_desc">Android 14 及更高版本提供的原生屬性，表示已完成的充電循環總數。</string>
+    <string name="battery_help_uptime_title">執行時間與深度睡眠</string>
+    <string name="battery_help_uptime_desc">執行時間是裝置開機後的總時長。深度睡眠是 CPU 處於低功耗狀態的時長。</string>
+
+    <!-- Settings Screen -->
+    <string name="title_settings">設定</string>
+    <string name="settings_item_app">應用</string>
+    <string name="settings_item_app_desc">應用通用設定</string>
+    <string name="settings_item_appearance">外觀</string>
+    <string name="settings_item_appearance_desc">主題、觸感反饋和視覺樣式</string>
+    <string name="settings_item_overlay">懸浮窗</string>
+    <string name="settings_item_overlay_desc">全局系統監控懸浮窗</string>
+    <string name="settings_item_monitoring">監控</string>
+    <string name="settings_item_monitoring_desc">更新間隔和圖表歷史記錄</string>
+    <string name="settings_item_rust_library">Rust 庫</string>
+    <string name="settings_item_rust_library_desc">原生核心規格和 API 參考</string>
+    <string name="settings_item_about">關於</string>
+    <string name="settings_item_about_desc">開發者和項目資訊</string>
+
+    <!-- About Screen -->
+    <string name="title_about">關於</string>
+    <string name="label_project_owner">項目所有者</string>
+    <string name="about_owner_name">Radika</string>
+    <string name="about_owner_role">首席開發者與架構師</string>
+    <string name="label_contributors">貢獻者</string>
+    <string name="error_no_internet">無網路連接</string>
+    <string name="action_try_again">重試</string>
+    <string name="contributors_empty">暫未找到其他貢獻者。</string>
+    <string name="badge_free">免費</string>
+    <string name="badge_open_source">開源</string>
+    <string name="badge_rust">Rust</string>
+    <string name="badge_kotlin">Kotlin</string>
+    <string name="badge_material3_expressive">Material 3 Expressive</string>
+    <string name="about_app_description">適用於 Android 的高性能系統監控</string>
+    <string name="error_no_browser">未找到網頁瀏覽器</string>
+
+    <!-- App Settings Screen -->
+    <string name="title_app">應用</string>
+    <string name="label_language">語言</string>
+    <string name="settings_language">語言</string>
+    <string name="settings_language_description">選擇應用使用的語言</string>
+    <string name="language_system">系統默認</string>
+    <string name="language_english">English</string>
+    <string name="language_russian">Русский</string>
+    <string name="language_ukrainian">Українська</string>
+    <string name="language_chinese_simplified">簡體中文</string>
+    <string name="language_chinese_traditional">繁體中文</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
+    <string name="language_javanese">Basa Jawa</string>
+    <string name="language_sundanese">Basa Sunda</string>
+    <string name="label_units">單位</string>
+    <string name="settings_temperature_unit">溫度單位</string>
+    <string name="settings_temperature_unit_description">選擇溫度的顯示方式</string>
+    <string name="temperature_celsius">攝氏度 (°C)</string>
+    <string name="temperature_fahrenheit">華氏度 (°F)</string>
+    <string name="label_updates">更新</string>
+    <string name="settings_check_for_updates">檢查更新</string>
+    <string name="settings_check_updates_description">啓動時自動檢查更新</string>
+    <string name="label_backup">備份與恢復</string>
+    <string name="settings_export_title">匯出設定</string>
+    <string name="settings_export_description">將所有設定保存為 JSON 檔案</string>
+    <string name="settings_import_title">匯入設定</string>
+    <string name="settings_import_description">從 JSON 檔案恢復所有設定</string>
+    <string name="backup_export_success">設定匯出成功</string>
+    <string name="backup_export_failed">設定匯出失敗</string>
+    <string name="backup_import_success">設定匯入成功</string>
+    <string name="backup_import_failed">設定匯入失敗</string>
+    <string name="backup_import_confirm_title">匯入設定？</string>
+    <string name="backup_import_confirm_message">這將用備份檔案覆蓋當前設定。</string>
+    <string name="backup_import_confirm_action">匯入</string>
+    <string name="label_testing">測試</string>
+    <string name="settings_test_setup_flow">測試設定流程</string>
+    <string name="settings_test_setup_description">在不重置應用設定的情況下啓動設定流程</string>
+
+    <!-- Shizuku -->
+    <string name="label_shizuku">特權訪問</string>
+    <string name="settings_use_shizuku">Shizuku</string>
+    <string name="settings_use_shizuku_description">通過 Shizuku 解鎖更深入的系統遙測</string>
+    <string name="shizuku_status_running_authorized">執行中且已授權</string>
+    <string name="shizuku_status_permission_required">需要權限</string>
+    <string name="shizuku_status_not_running">未運行</string>
+    <string name="button_grant_permission">授予權限</string>
+    <string name="cd_shizuku_icon">Shizuku 圖標</string>
+    <string name="settings_use_root">Root</string>
+    <string name="settings_use_root_description">通過 su 讀取系統遙測</string>
+    <string name="root_status_granted">已授權</string>
+    <string name="root_status_not_granted">未授權</string>
+    <string name="button_request_root">請求 Root</string>
+    <string name="cd_root_icon">Root 圖標</string>
+    <string name="privileged_status_disabled">已在設定中禁用</string>
+
+    <!-- Appearance Settings Screen -->
+    <string name="title_appearance">外觀</string>
+    <string name="label_visual_style">視覺樣式</string>
+    <string name="settings_app_theme">應用主題</string>
+    <string name="settings_app_theme_description">選擇你偏好的視覺樣式</string>
+    <string name="settings_amoled_mode">Amoled 模式</string>
+    <string name="settings_amoled_description_enabled">為 OLED 螢幕提供純黑背景</string>
+    <string name="settings_amoled_description_disabled">需要深色模式才能使用 Amoled 模式</string>
+    <string name="settings_haptic_feedback">觸感反饋</string>
+    <string name="settings_haptic_description">交互時提供輕微振動</string>
+    <string name="settings_vibration_intensity">振動強度</string>
+    <string name="settings_blur_effect">模糊效果</string>
+    <string name="settings_blur_description">選擇過渡期間模糊效果的強度</string>
+    <string name="blur_effect_enabled">啓用</string>
+    <string name="blur_effect_disabled">禁用</string>
+    <string name="blur_effect_reduced">減弱</string>
+    <string name="appearance_hero_subtitle">讓界面漂亮到足以放進截圖炫耀。</string>
+
+    <!-- Monitoring Settings Screen -->
+    <string name="title_monitoring">監控</string>
+    <string name="monitoring_refresh_intervals">更新間隔</string>
+    <string name="monitoring_cpu_interval">CPU 更新間隔</string>
+    <string name="monitoring_cpu_interval_desc">調整 CPU 統計資訊的更新頻率</string>
+    <string name="monitoring_gpu_interval">GPU 更新間隔</string>
+    <string name="monitoring_gpu_interval_desc">調整 GPU 統計資訊的更新頻率</string>
+    <string name="monitoring_memory_interval">記憶體更新間隔</string>
+    <string name="monitoring_memory_interval_desc">調整記憶體統計資訊的更新頻率</string>
+    <string name="monitoring_battery_interval">電池更新間隔</string>
+    <string name="monitoring_battery_interval_desc">調整執行時間和電流（mA）的更新頻率</string>
+    <string name="monitoring_network_interval">網路更新間隔</string>
+    <string name="monitoring_network_interval_desc">調整網路流量統計的更新頻率</string>
+    <string name="monitoring_battery_graph_history">電池圖表歷史</string>
+    <string name="monitoring_battery_graph_desc">設定圖表中顯示的數據量</string>
+    <string name="monitoring_history_duration">歷史時長</string>
+
+    <!-- Overlay Settings Screen -->
+    <string name="title_floating_overlay_settings">懸浮窗設定</string>
+    <string name="overlay_enable_title">啓用懸浮窗</string>
+    <string name="overlay_no_metrics_placeholder">未選擇任何指標</string>
+    <string name="overlay_label_metrics">指標</string>
+    <string name="overlay_fps">FPS</string>
+    <string name="overlay_fps_desc">顯示實時幀率</string>
+    <string name="overlay_ram_gb">RAM 使用量（GB）</string>
+    <string name="overlay_ram_gb_desc">實時顯示已用和總 RAM（GB）</string>
+    <string name="overlay_ram_percentage">RAM 百分比</string>
+    <string name="overlay_ram_percentage_desc">顯示實時 RAM 使用率</string>
+    <string name="overlay_battery_temp">電池溫度</string>
+    <string name="overlay_battery_temp_desc">顯示實時電池溫度</string>
+    <string name="overlay_cpu_temp">CPU 溫度</string>
+    <string name="overlay_cpu_temp_desc">顯示實時 CPU 溫度</string>
+    <string name="overlay_label_layout">佈局</string>
+    <string name="overlay_layout_horizontal">水平</string>
+    <string name="overlay_layout_vertical">垂直</string>
+    <string name="overlay_label_configuration">配置</string>
+    <string name="overlay_update_interval">更新間隔</string>
+    <string name="overlay_update_interval_desc">調整懸浮窗中指標的更新頻率</string>
+    <string name="overlay_label_appearance">外觀</string>
+    <string name="overlay_text_color">文字顏色</string>
+    <string name="overlay_text_size">文字大小</string>
+    <string name="overlay_bg_opacity">背景不透明度</string>
+    <string name="overlay_padding">內邊距</string>
+    <string name="overlay_corner_radius">圓角半徑</string>
+    <string name="overlay_permission_required">需要“在其他應用上層顯示”權限</string>
+
+    <!-- Rust Library Screen -->
+    <string name="title_rust_library">Rust 庫</string>
+    <string name="rust_library_name">librvsystem_monitor.so</string>
+    <string name="rust_library_version">版本：v%1$s</string>
+    <string name="rust_public_methods">公共方法</string>
+    <string name="rust_public_method_detail">公共方法詳情</string>
+    <string name="rust_method_desc_get_version">返回 Cargo.toml 中定義的原生庫語義化版本。</string>
+    <string name="rust_method_desc_get_vulkan">查詢系統 Vulkan 驅動，並返回格式化的 API 和驅動版本。</string>
+    <string name="rust_method_desc_get_gpu_temp">通過核心 sysfs 節點讀取 GPU 溫度傳感器。</string>
+    <string name="rust_method_desc_get_memory">通過一次 JNI 調用批量獲取完整的 RAM 和 ZRAM 指標。</string>
+    <string name="rust_method_desc_get_ram">返回詳細的 RAM 統計資訊（總量、可用、快取等）。</string>
+    <string name="rust_method_desc_get_zram">返回 ZRAM 專屬指標，包括壓縮率和交換空間使用情況。</string>
+    <string name="rust_method_desc_get_all_freq">獲取所有在線 CPU 核心的當前時鐘頻率。</string>
+    <string name="rust_method_desc_get_core_count">返回核心檢測到的 CPU 核心總數。</string>
+    <string name="rust_method_desc_get_core_freq">返回指定核心 ID 的特定頻率類型（當前、最小、最大）。</string>
+    <string name="rust_method_desc_get_governor">返回指定 CPU 核心當前使用的頻率調節器。</string>
+    <string name="rust_method_desc_get_cpu_temp">獲取 CPU 封裝/復合溫度。</string>
+    <string name="rust_method_desc_get_all_temps">返回每個 CPU 核心的溫度數組。</string>
+    <string name="rust_method_desc_get_dynamic">批量獲取溫度和頻率，以便與界面同步。</string>
+    <string name="rust_method_desc_calculate_load">解析 /proc/stat 字符串，通過與之前的狀態比較計算總 CPU 和各核心的負載百分比。</string>
+
+    <!-- Setup Screen -->
+    <string name="setup_continue">繼續</string>
+    <string name="setup_grant_permission">授予權限</string>
+    <string name="setup_finish">完成設定</string>
+    <string name="setup_permission_granted_footer">權限已授予。繼續下一步。</string>
+    <string name="setup_permission_required_footer">顯示監控懸浮窗所需</string>
+    <string name="setup_updates_footer">始終保持最新</string>
+    <string name="setup_theme_footer">之後可以在設定中更改</string>
+    <string name="setup_overlay_title">顯示在頂部</string>
+    <string name="setup_overlay_description">要在使用其他應用時顯示 FPS、RAM 使用量和溫度，RvSystem Monitor 需要在其他應用上層顯示的權限。</string>
+    <string name="setup_updates_title">檢查更新</string>
+    <string name="setup_updates_description">啓動時自動檢查應用更新，以便及時使用最新功能。</string>
+    <string name="setup_auto_update">自動更新</string>
+    <string name="setup_check_on_startup">啓動時檢查</string>
+    <string name="setup_theme_title">選擇主題</string>
+    <string name="setup_theme_description">選擇你偏好的應用視覺樣式。</string>
+    <string name="setup_backup_title">恢復設定</string>
+    <string name="setup_backup_description">匯入之前匯出的備份檔案以恢復配置。</string>
+    <string name="setup_skip">跳過</string>
+    <string name="setup_restore">恢復備份</string>
+    <string name="setup_backup_footer">之後也可以在應用設定中匯入備份</string>
+
+    <!-- Update Dialog -->
+    <string name="update_available_title">有可用更新</string>
+    <string name="downloading_update_title">正在下載更新</string>
+    <string name="downloading_update_subtitle">請保持應用打開，直到 APK 準備就緒。</string>
+    <string name="download_progress_label">下載進度</string>
+    <string name="update_ready_title">更新已準備就緒</string>
+    <string name="update_ready_subtitle">APK 已下載完成，現在可以安裝。</string>
+    <string name="install_description">Android 將為此檔案打開安裝程式。</string>
+    <string name="update_failed_title">更新失敗</string>
+    <string name="update_failed_subtitle">更新未能完成。</string>
+    <string name="error_details_title">錯誤詳情</string>
+    <string name="cancel_download_dialog_title">取消下載？</string>
+    <string name="cancel_download_dialog_message">更新仍在下載中。如果現在取消，稍後需要重新開始下載。</string>
+    <string name="whats_new_title">更新內容</string>
+    <string name="no_changelog_message">此版本沒有提供更新日誌。</string>
+    <string name="pause_for_dialog_title">暫停時長…</string>
+    <string name="pause_3_hours">3 小時</string>
+    <string name="pause_6_hours">6 小時</string>
+    <string name="pause_12_hours">12 小時</string>
+    <string name="pause_24_hours">24 小時</string>
+
+    <!-- SettingsSliderCard -->
+    <string name="default_value_label_refresh_rate">更新率</string>
+
+    <!-- HelpBottomSheet -->
+    <string name="help_default_title">數據來源</string>
+
+    <!-- SystemOverlayService -->
+    <string name="overlay_position">位置</string>
+    <string name="overlay_position_free">自由（可拖動）</string>
+    <string name="overlay_position_top_left">左上</string>
+    <string name="overlay_position_top_center">頂部居中</string>
+    <string name="overlay_position_top_right">右上</string>
+    <string name="notification_channel_overlay">懸浮窗服務</string>
+    <string name="notification_title_overlay_active">懸浮窗已啓用</string>
+    <string name="notification_text_overlay">正在監控系統性能（FPS 和 RAM）</string>
+    <string name="overlay_format_fps">FPS：%1$d</string>
+    <string name="overlay_format_ram_gb_percent">RAM：%1$.1f/%2$.1f GB（%3$.0f%%）</string>
+    <string name="overlay_format_ram_gb">RAM：%1$.1f/%2$.1f GB</string>
+    <string name="overlay_format_ram_percent">RAM：%1$.0f%%</string>
+    <string name="overlay_format_cpu_temp">CPU：%1$.1f%2$s</string>
+    <string name="overlay_format_battery_temp">電池：%1$.1f%2$s</string>
+
+    <!-- BatteryUtils -->
+    <string name="battery_health_good">良好</string>
+    <string name="battery_health_overheat">過熱</string>
+    <string name="battery_health_dead">故障</string>
+    <string name="battery_health_over_voltage">過壓</string>
+    <string name="battery_health_unspecified_failure">未指定故障</string>
+    <string name="battery_health_cold">過冷</string>
+    <string name="battery_status_charging">充電中</string>
+    <string name="battery_status_discharging">放電中</string>
+    <string name="battery_status_full">已充滿</string>
+    <string name="battery_status_not_charging">未充電</string>
+    <string name="battery_power_source_ac">交流充電器</string>
+    <string name="battery_power_source_usb">USB 連接埠</string>
+    <string name="battery_power_source_wireless">無線充電</string>
+    <string name="battery_power_source_battery">電池</string>
+
+    <!-- DisplayUtils -->
+    <string name="hdr_type_dolby_vision">Dolby Vision</string>
+    <string name="hdr_type_hdr10">HDR10</string>
+    <string name="hdr_type_hlg">HLG</string>
+    <string name="hdr_type_hdr10_plus">HDR10+</string>
+
+    <!-- OSUtils -->
+    <string name="dessert_name_daifuku">大福</string>
+    <string name="dessert_name_cinnamon_bun">肉桂捲</string>
+    <string name="dessert_name_baklava">巴克拉瓦</string>
+    <string name="dessert_name_vanilla_ice_cream">香草冰淇淋</string>
+    <string name="dessert_name_upside_down_cake">倒置蛋糕</string>
+</resources>
