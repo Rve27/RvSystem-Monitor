@@ -5,7 +5,6 @@ package com.rve.systemmonitor.ui.components
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.EnterExitState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
@@ -21,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -260,6 +261,9 @@ fun ExitUntilCollapsedMediumTopAppBar(
     scrollBehavior: TopAppBarScrollBehavior,
     backdrop: Backdrop,
 ) {
+    val collapsedFraction by remember(scrollBehavior) {
+        computedStateOf { scrollBehavior.state.collapsedFraction.coerceIn(0f, 1f) }
+    }
     val isCollapsed by remember(scrollBehavior) {
         computedStateOf { scrollBehavior.state.collapsedFraction > 0.5f }
     }
@@ -293,17 +297,16 @@ fun ExitUntilCollapsedMediumTopAppBar(
 
         MediumTopAppBar(
             title = {
-                val titleStartPadding = animateDpAsState(
-                    targetValue = if (isCollapsed) 6.dp else 0.dp,
-                    animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-                    label = "titleStartPadding",
-                )
                 Text(
                     text = title,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.layout { measurable, constraints ->
-                        val startPx = titleStartPadding.value.coerceAtLeast(0.dp).roundToPx()
+                    modifier = Modifier
+                        .pointerInput(Unit) {
+                            detectVerticalDragGestures { _, _ -> }
+                        }
+                        .layout { measurable, constraints ->
+                        val startPx = (6.dp * collapsedFraction).roundToPx()
                         val placeable = measurable.measure(constraints.offset(horizontal = -startPx))
                         layout(
                             width = constraints.constrainWidth(placeable.width + startPx),
@@ -330,6 +333,7 @@ fun ExitUntilCollapsedMediumTopAppBar(
                         LiquidGlassBackButton(
                             onNavigateBack = onNavigateBack,
                             backdrop = backdrop,
+                            collapsedFraction = collapsedFraction,
                         )
                     } else {
                         Crossfade(
@@ -378,37 +382,23 @@ fun ExitUntilCollapsedMediumTopAppBar(
  * the solid filled buttons are the fallback when blur is disabled.
  */
 @Composable
-private fun LiquidGlassBackButton(onNavigateBack: () -> Unit, backdrop: Backdrop) {
+private fun LiquidGlassBackButton(
+    onNavigateBack: () -> Unit,
+    backdrop: Backdrop,
+    collapsedFraction: Float,
+) {
     val blurRadiusScale = LocalBlurEffectMode.current.radiusScale
     val animationScope = rememberCoroutineScope()
     val interactiveHighlight = remember(animationScope) {
-        InteractiveHighlight(animationScope = animationScope)
+        InteractiveHighlight(
+            animationScope = animationScope,
+            progress = { collapsedFraction },
+        )
     }
 
     Box(
         Modifier
             .size(40.dp)
-            .drawBackdrop(
-                backdrop = backdrop,
-                shape = { CircleShape },
-                effects = {
-                    vibrancy()
-                    backdropBlur(2.dp.toPx() * blurRadiusScale)
-                    lens(
-                        refractionHeight = 12.dp.toPx() * blurRadiusScale,
-                        refractionAmount = 24.dp.toPx() * blurRadiusScale,
-                        chromaticAberration = true,
-                    )
-                },
-                // No drop shadow under the glass button; the edge highlight stays.
-                shadow = { null },
-                layerBlock = {
-                    val progress = interactiveHighlight.pressProgress
-                    val scale = lerp(1f, 1f + 4.dp.toPx() / size.height, progress)
-                    scaleX = scale
-                    scaleY = scale
-                },
-            )
             .then(interactiveHighlight.modifier)
             .then(interactiveHighlight.gestureModifier)
             .hapticClickable(
@@ -418,6 +408,32 @@ private fun LiquidGlassBackButton(onNavigateBack: () -> Unit, backdrop: Backdrop
             ),
         contentAlignment = Alignment.Center,
     ) {
+        Box(
+            Modifier
+                .matchParentSize()
+                .graphicsLayer {
+                    alpha = lerp(0f, 1f, collapsedFraction)
+                    val press = interactiveHighlight.pressProgress
+                    val scale = lerp(1f, 1f + 4.dp.toPx() / size.height, press)
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .drawBackdrop(
+                    backdrop = backdrop,
+                    shape = { CircleShape },
+                    effects = {
+                        vibrancy()
+                        backdropBlur(2.dp.toPx() * blurRadiusScale)
+                        lens(
+                            refractionHeight = 12.dp.toPx() * blurRadiusScale * collapsedFraction,
+                            refractionAmount = 24.dp.toPx() * blurRadiusScale * collapsedFraction,
+                            chromaticAberration = true,
+                        )
+                    },
+                    // No drop shadow under the glass button; the edge highlight stays.
+                    shadow = { null },
+                ),
+        )
         Icon(
             painter = painterResource(R.drawable.arrow_back_ios_new),
             contentDescription = stringResource(R.string.cd_back),
