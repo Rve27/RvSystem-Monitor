@@ -49,12 +49,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -78,14 +78,22 @@ import com.kyant.backdrop.shadow.Shadow
 import com.kyant.shapes.Capsule
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.ui.components.haptic.hapticClickable
+import com.rve.systemmonitor.ui.icons.BatteryAndroid0Rounded
+import com.rve.systemmonitor.ui.icons.BatteryAndroidFullRounded
+import com.rve.systemmonitor.ui.icons.HomeFilled
+import com.rve.systemmonitor.ui.icons.HomeRounded
+import com.rve.systemmonitor.ui.icons.MemoryAltFilled
+import com.rve.systemmonitor.ui.icons.MemoryAltRounded
+import com.rve.systemmonitor.ui.icons.MemoryFilled
+import com.rve.systemmonitor.ui.icons.MemoryRounded
 import com.rve.systemmonitor.ui.theme.LocalNavBarBlurEffectEnabled
 import com.rve.systemmonitor.ui.theme.LocalNavBarIsFloating
-import kotlin.math.abs
-import kotlin.math.roundToInt
-import kotlin.math.sign
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.roundToInt
+import kotlin.math.sign
 
 // Ported from Kyant0/AndroidLiquidGlass (kmp branch), catalog/components/LiquidBottomTabs.kt
 internal val LocalLiquidBottomTabScale =
@@ -205,7 +213,7 @@ fun LiquidBottomTabs(
         val interactiveHighlight = remember(animationScope) {
             InteractiveHighlight(
                 animationScope = animationScope,
-                position = { size, offset ->
+                position = { size, _ ->
                     Offset(
                         if (isLtr) (dampedDragAnimation.value + 0.5f) * tabWidth + panelOffset
                         else size.width - (dampedDragAnimation.value + 0.5f) * tabWidth + panelOffset,
@@ -365,7 +373,7 @@ fun LiquidBottomTabs(
 }
 
 object BottomNavBar {
-    data class NavItem(val label: String, val iconUnselected: Int, val iconSelected: Int)
+    data class NavItem(val label: String, val iconUnselected: ImageVector, val iconSelected: ImageVector)
 
     @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     @Composable
@@ -378,23 +386,23 @@ object BottomNavBar {
             listOf(
                 NavItem(
                     label = context.getString(R.string.nav_label_home),
-                    iconUnselected = R.drawable.home,
-                    iconSelected = R.drawable.home_filled,
+                    iconUnselected = HomeRounded,
+                    iconSelected = HomeFilled,
                 ),
                 NavItem(
                     label = context.getString(R.string.nav_label_cpu),
-                    iconUnselected = R.drawable.memory,
-                    iconSelected = R.drawable.memory_filled,
+                    iconUnselected = MemoryRounded,
+                    iconSelected = MemoryFilled,
                 ),
                 NavItem(
                     label = context.getString(R.string.nav_label_memory),
-                    iconUnselected = R.drawable.memory_alt,
-                    iconSelected = R.drawable.memory_alt_filled,
+                    iconUnselected = MemoryAltRounded,
+                    iconSelected = MemoryAltFilled,
                 ),
                 NavItem(
                     label = context.getString(R.string.nav_label_battery),
-                    iconUnselected = R.drawable.battery_android_0,
-                    iconSelected = R.drawable.battery_android_full,
+                    iconUnselected = BatteryAndroid0Rounded,
+                    iconSelected = BatteryAndroidFullRounded,
                 ),
             )
         }
@@ -408,7 +416,7 @@ object BottomNavBar {
                         onClick = { onTabSelected(index) },
                         icon = {
                             Icon(
-                                painter = painterResource(if (isSelected) item.iconSelected else item.iconUnselected),
+                                imageVector = if (isSelected) item.iconSelected else item.iconUnselected,
                                 contentDescription = item.label,
                             )
                         },
@@ -567,7 +575,7 @@ object BottomNavBar {
                 label = "Icon Crossfade Animation",
             ) {
                 Icon(
-                    painter = painterResource(if (it) item.iconSelected else item.iconUnselected),
+                    imageVector = if (it) item.iconSelected else item.iconUnselected,
                     contentDescription = item.label,
                     tint = contentColor,
                     modifier = Modifier.size(28.dp),
