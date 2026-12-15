@@ -270,6 +270,7 @@
     <string name="language_russian">Русский</string>
     <string name="language_ukrainian">Українська</string>
     <string name="language_chinese_simplified">简体中文</string>
+    <string name="language_chinese_traditional">繁體中文</string>
     <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_javanese">Basa Jawa</string>
     <string name="language_sundanese">Basa Sunda</string>
@@ -487,7 +488,8 @@
     <string name="hdr_type_hdr10_plus">HDR10+</string>
 
     <!-- OSUtils -->
-    <string name="dessert_name_cinnamon_bun">肉桂面包</string>
+    <string name="dessert_name_daifuku">大福</string>
+    <string name="dessert_name_cinnamon_bun">肉桂卷</string>
     <string name="dessert_name_baklava">巴克拉瓦</string>
     <string name="dessert_name_vanilla_ice_cream">香草冰淇淋</string>
     <string name="dessert_name_upside_down_cake">倒置蛋糕</string>
