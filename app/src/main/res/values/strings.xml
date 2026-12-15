@@ -55,7 +55,6 @@
     <string name="home_badge_api">API %1$s</string>
     <string name="home_badge_patch">Patch: %1$s</string>
     <string name="home_screen_size">%1$s\" Screen Size</string>
-    <string name="home_badge_refresh_rate">%1$sHz</string>
     <string name="home_badge_density">%1$s dpi</string>
     <string name="home_badge_hdr">HDR</string>
     <string name="home_cores_count">%1$s Cores</string>
@@ -262,7 +261,6 @@
     <string name="battery_label_temperature">Temperature</string>
     <string name="battery_label_power_source">Power Source</string>
     <string name="battery_label_cycle_count">Cycle Count</string>
-    <string name="battery_label_design_capacity">Design Capacity</string>
     <string name="battery_label_uptime">Uptime</string>
     <string name="battery_label_deep_sleep">Deep Sleep</string>
     <string name="battery_graph_max">MAX: %1$s mA</string>
@@ -489,13 +487,11 @@
     <string name="setup_updates_title">Check for Updates</string>
     <string name="setup_updates_description">Automatically check for app updates on startup to stay up to date with the latest features.</string>
     <string name="setup_auto_update">Auto Update</string>
-    <string name="setup_check_on_startup">Check on startup</string>
     <string name="setup_theme_title">Choose Theme</string>
     <string name="setup_theme_description">Select your preferred visual style for the application.</string>
     <string name="setup_backup_title">Restore Settings</string>
     <string name="setup_backup_description">Import a previously exported backup file to restore your configuration.</string>
     <string name="setup_skip">Skip</string>
-    <string name="setup_restore">Restore Backup</string>
     <string name="setup_backup_footer">You can also import backups later in App Settings</string>
     <string name="setup_permission_granted">Permission granted</string>
     <string name="setup_permission_required">Permission required</string>

@@ -52,7 +52,6 @@
     <string name="home_badge_api">API %1$s</string>
     <string name="home_badge_patch">补丁：%1$s</string>
     <string name="home_screen_size">屏幕尺寸：%1$s&quot;</string>
-    <string name="home_badge_refresh_rate">%1$sHz</string>
     <string name="home_badge_density">%1$s dpi</string>
     <string name="home_badge_hdr">HDR</string>
     <string name="home_cores_count">%1$s 个核心</string>
@@ -205,7 +204,6 @@
     <string name="battery_label_temperature">温度</string>
     <string name="battery_label_power_source">电源</string>
     <string name="battery_label_cycle_count">循环次数</string>
-    <string name="battery_label_design_capacity">设计容量</string>
     <string name="battery_label_uptime">运行时间</string>
     <string name="battery_label_deep_sleep">深度睡眠</string>
     <string name="battery_graph_max">最大：%1$s mA</string>
@@ -413,13 +411,11 @@
     <string name="setup_updates_title">检查更新</string>
     <string name="setup_updates_description">启动时自动检查应用更新，以便及时使用最新功能。</string>
     <string name="setup_auto_update">自动更新</string>
-    <string name="setup_check_on_startup">启动时检查</string>
     <string name="setup_theme_title">选择主题</string>
     <string name="setup_theme_description">选择你偏好的应用视觉样式。</string>
     <string name="setup_backup_title">恢复设置</string>
     <string name="setup_backup_description">导入之前导出的备份文件以恢复配置。</string>
     <string name="setup_skip">跳过</string>
-    <string name="setup_restore">恢复备份</string>
     <string name="setup_backup_footer">之后也可以在应用设置中导入备份</string>
 
     <!-- Update Dialog -->

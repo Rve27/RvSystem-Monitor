@@ -52,7 +52,6 @@
     <string name="home_badge_api">API %1$s</string>
     <string name="home_badge_patch">Patch: %1$s</string>
     <string name="home_screen_size">Ukuran Layar %1$s\"</string>
-    <string name="home_badge_refresh_rate">%1$sHz</string>
     <string name="home_badge_density">%1$s dpi</string>
     <string name="home_badge_hdr">HDR</string>
     <string name="home_cores_count">%1$s Inti</string>
@@ -209,7 +208,6 @@
     <string name="battery_label_temperature">Suhu</string>
     <string name="battery_label_power_source">Sumber Daya</string>
     <string name="battery_label_cycle_count">Jumlah Siklus</string>
-    <string name="battery_label_design_capacity">Kapasitas Desain</string>
     <string name="battery_label_uptime">Waktos Aktip</string>
     <string name="battery_label_deep_sleep">Saré Jero</string>
     <string name="battery_graph_max">MAKS: %1$s mA</string>
@@ -435,13 +433,11 @@
     <string name="setup_updates_title">Pariksa Pamutahiran</string>
     <string name="setup_updates_description">Pariksa pamutahiran aplikasi sacara otomatis nalika muka sangkan salawasna meunang fitur paling anyar.</string>
     <string name="setup_auto_update">Pamutahiran Otomatis</string>
-    <string name="setup_check_on_startup">Pariksa nalika muka</string>
     <string name="setup_theme_title">Pilih Tema</string>
     <string name="setup_theme_description">Pilih gaya visual anu dipikaresep pikeun aplikasi.</string>
     <string name="setup_backup_title">Pulihkeun Setelan</string>
     <string name="setup_backup_description">Impor file cadangan anu geus diekspor saméméhna pikeun mulangkeun konfigurasi anjeun.</string>
     <string name="setup_skip">Léwati</string>
-    <string name="setup_restore">Pulihkeun Cadangan</string>
     <string name="setup_backup_footer">Cadangan ogé bisa diimpor engke dina Setelan Aplikasi</string>
     <string name="setup_permission_granted">Idin dibéré</string>
     <string name="setup_permission_required">Butuh idin</string>
