@@ -88,12 +88,12 @@ import com.rve.systemmonitor.ui.icons.MemoryFilled
 import com.rve.systemmonitor.ui.icons.MemoryRounded
 import com.rve.systemmonitor.ui.theme.LocalNavBarBlurEffectEnabled
 import com.rve.systemmonitor.ui.theme.LocalNavBarIsFloating
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sign
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 
 // Ported from Kyant0/AndroidLiquidGlass (kmp branch), catalog/components/LiquidBottomTabs.kt
 internal val LocalLiquidBottomTabScale =

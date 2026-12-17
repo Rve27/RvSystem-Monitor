@@ -63,6 +63,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -88,10 +89,18 @@ import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnValueChange
 import com.rve.systemmonitor.ui.components.topProgressiveBlur
 import com.rve.systemmonitor.ui.icons.AcuteFilled
+import com.rve.systemmonitor.ui.icons.AppRegistrationFilled
+import com.rve.systemmonitor.ui.icons.ArrowForwardiOSRounded
+import com.rve.systemmonitor.ui.icons.CheckRounded
+import com.rve.systemmonitor.ui.icons.CloseRounded
+import com.rve.systemmonitor.ui.icons.DeviceThermostatRounded
+import com.rve.systemmonitor.ui.icons.MemoryAltFilled
+import com.rve.systemmonitor.ui.icons.ResetSettingsRounded
+import com.rve.systemmonitor.ui.icons.SixtyFpsSelectRounded
 import com.rve.systemmonitor.ui.viewmodel.OverlaySettingsViewModel
+import java.util.Locale
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 private val OverlayTextColors = listOf(
     Color.Green,
@@ -403,7 +412,7 @@ fun OverlaySettingsScreen(
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
-                                painter = painterResource(R.drawable.app_registration),
+                                imageVector = AppRegistrationFilled,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.size(32.dp),
@@ -426,7 +435,7 @@ fun OverlaySettingsScreen(
                         }
 
                         Icon(
-                            painter = painterResource(R.drawable.arrow_forward_ios_new),
+                            imageVector = ArrowForwardiOSRounded,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                             modifier = Modifier.size(16.dp),
@@ -445,7 +454,7 @@ fun OverlaySettingsScreen(
                     MetricToggleCard(
                         title = stringResource(R.string.overlay_fps),
                         description = stringResource(R.string.overlay_fps_desc),
-                        icon = R.drawable.sixty_fps_select_rounded,
+                        icon = SixtyFpsSelectRounded,
                         isEnabled = isFpsEnabled,
                         hasPermission = hasOverlayPermission,
                         enabled = isOverlayActive && isPrivilegedReady,
@@ -467,7 +476,7 @@ fun OverlaySettingsScreen(
                     MetricToggleCard(
                         title = stringResource(R.string.overlay_ram_gb),
                         description = stringResource(R.string.overlay_ram_gb_desc),
-                        icon = R.drawable.memory_alt_filled,
+                        icon = MemoryAltFilled,
                         isEnabled = isRamGbEnabled,
                         hasPermission = hasOverlayPermission,
                         enabled = isOverlayActive,
@@ -489,7 +498,7 @@ fun OverlaySettingsScreen(
                     MetricToggleCard(
                         title = stringResource(R.string.overlay_ram_percentage),
                         description = stringResource(R.string.overlay_ram_percentage_desc),
-                        icon = R.drawable.memory_alt_filled,
+                        icon = MemoryAltFilled,
                         isEnabled = isRamPercentageEnabled,
                         hasPermission = hasOverlayPermission,
                         enabled = isOverlayActive,
@@ -511,7 +520,7 @@ fun OverlaySettingsScreen(
                     MetricToggleCard(
                         title = stringResource(R.string.overlay_battery_temp),
                         description = stringResource(R.string.overlay_battery_temp_desc),
-                        icon = R.drawable.device_thermostat_filled,
+                        icon = DeviceThermostatRounded,
                         isEnabled = isBatteryTempEnabled,
                         hasPermission = hasOverlayPermission,
                         enabled = isOverlayActive,
@@ -533,7 +542,7 @@ fun OverlaySettingsScreen(
                     MetricToggleCard(
                         title = stringResource(R.string.overlay_cpu_temp),
                         description = stringResource(R.string.overlay_cpu_temp_desc),
-                        icon = R.drawable.device_thermostat_filled,
+                        icon = DeviceThermostatRounded,
                         isEnabled = isCpuTempEnabled,
                         hasPermission = hasOverlayPermission,
                         enabled = isOverlayActive,
@@ -1017,7 +1026,7 @@ private fun AppearanceSlider(
                             modifier = Modifier.size(24.dp),
                         ) {
                             Icon(
-                                painter = painterResource(R.drawable.reset_settings_rounded),
+                                imageVector = ResetSettingsRounded,
                                 contentDescription = stringResource(R.string.cd_reset_to_default),
                                 modifier = Modifier.size(16.dp),
                                 tint = MaterialTheme.colorScheme.primary,
@@ -1116,7 +1125,7 @@ private fun LayoutOptionCard(
 private fun MetricToggleCard(
     title: String,
     description: String? = null,
-    icon: Int? = null,
+    icon: ImageVector? = null,
     isEnabled: Boolean,
     hasPermission: Boolean,
     enabled: Boolean = true,
@@ -1162,7 +1171,7 @@ private fun MetricToggleCard(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        painter = painterResource(icon),
+                        imageVector = icon,
                         contentDescription = stringResource(R.string.cd_metric_icon, title),
                         tint = if (enabled && hasPermission)
                             MaterialTheme.colorScheme.onPrimary
@@ -1215,7 +1224,7 @@ private fun MetricToggleCard(
                         label = "Switch Icon Fade",
                     ) { enabledState ->
                         Icon(
-                            painter = painterResource(if (enabledState) R.drawable.check_rounded else R.drawable.close_rounded),
+                            imageVector = if (enabledState) CheckRounded else CloseRounded,
                             contentDescription = null,
                             modifier = Modifier.size(SwitchDefaults.IconSize),
                         )

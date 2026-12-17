@@ -39,7 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -50,12 +49,13 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
-import com.rve.systemmonitor.R
 import com.rve.systemmonitor.service.SystemOverlayService
 import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnValueChange
 import com.rve.systemmonitor.ui.components.topProgressiveBlur
+import com.rve.systemmonitor.ui.icons.CheckRounded
+import com.rve.systemmonitor.ui.icons.CloseRounded
 import com.rve.systemmonitor.ui.viewmodel.AppInfo
 import com.rve.systemmonitor.ui.viewmodel.AutoToggleSettingsViewModel
 
@@ -191,7 +191,7 @@ fun AutoToggleSettingsScreen(viewModel: AutoToggleSettingsViewModel = hiltViewMo
                                     label = "Auto Toggle Switch Icon",
                                 ) { enabledState ->
                                     Icon(
-                                        painter = painterResource(if (enabledState) R.drawable.check_rounded else R.drawable.close_rounded),
+                                        imageVector = if (enabledState) CheckRounded else CloseRounded,
                                         contentDescription = null,
                                         modifier = Modifier.size(SwitchDefaults.IconSize),
                                     )

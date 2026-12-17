@@ -86,10 +86,10 @@ import com.rve.systemmonitor.ui.components.item.InfoItem
 import com.rve.systemmonitor.ui.components.layout.ScreenLazyColumn
 import com.rve.systemmonitor.ui.components.row.TwoColumnInfoRow
 import com.rve.systemmonitor.ui.components.topProgressiveBlur
+import com.rve.systemmonitor.ui.icons.ArrowForwardiOSRounded
 import com.rve.systemmonitor.ui.icons.SensorsRounded
 import com.rve.systemmonitor.ui.viewmodel.SensorsViewModel
 import com.rve.systemmonitor.utils.SensorUtils
-import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -100,6 +100,7 @@ import kotlin.math.max
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
+import kotlinx.coroutines.launch
 
 @Composable
 fun SensorsScreen(onNavigateBack: () -> Unit, viewModel: SensorsViewModel = hiltViewModel()) {
@@ -257,7 +258,7 @@ private fun SensorCard(sensor: SensorInfo, isSelected: Boolean, onClick: () -> U
             }
 
             Icon(
-                painter = painterResource(R.drawable.arrow_forward_ios_new),
+                imageVector = ArrowForwardiOSRounded,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp),
@@ -746,8 +747,8 @@ private fun DrawScope.drawDeviceBox(camera: Camera3D, rotation: Rotation3D, offs
         3 to 7,
     )
     edges
-        .sortedByDescending { [start, end] -> corners[start].depth + corners[end].depth }
-        .forEach { [start, end] ->
+        .sortedByDescending { (start, end) -> corners[start].depth + corners[end].depth }
+        .forEach { (start, end) ->
             val depth = (corners[start].depth + corners[end].depth) / 2f
             drawLine(
                 color = style.edgeColor.copy(alpha = (0.65f - depth * 0.35f).coerceIn(0.3f, 1f) * alpha),

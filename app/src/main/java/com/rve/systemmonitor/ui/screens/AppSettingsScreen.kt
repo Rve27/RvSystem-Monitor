@@ -29,7 +29,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -77,6 +76,15 @@ import com.rve.systemmonitor.ui.components.SectionHeader
 import com.rve.systemmonitor.ui.components.haptic.hapticClickable
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
 import com.rve.systemmonitor.ui.components.topProgressiveBlur
+import com.rve.systemmonitor.ui.icons.ArrowForwardiOSRounded
+import com.rve.systemmonitor.ui.icons.CheckRounded
+import com.rve.systemmonitor.ui.icons.CloseRounded
+import com.rve.systemmonitor.ui.icons.CloudUploadFilled
+import com.rve.systemmonitor.ui.icons.DeviceThermostatRounded
+import com.rve.systemmonitor.ui.icons.HomeStorageGearFilled
+import com.rve.systemmonitor.ui.icons.RestorePageFilled
+import com.rve.systemmonitor.ui.icons.TranslateRounded
+import com.rve.systemmonitor.ui.icons.UpdateRounded
 import com.rve.systemmonitor.ui.viewmodel.SettingsViewModel
 import com.rve.systemmonitor.utils.AppLanguage
 import com.rve.systemmonitor.utils.TemperatureUnit
@@ -267,7 +275,7 @@ private fun AppSettingsScreenContent(
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Icon(
-                                            painter = painterResource(R.drawable.update_rounded),
+                                            imageVector = UpdateRounded,
                                             contentDescription = stringResource(R.string.cd_update_icon),
                                             tint = MaterialTheme.colorScheme.onSecondary,
                                         )
@@ -301,9 +309,7 @@ private fun AppSettingsScreenContent(
                                             label = "Auto Update Switch Icon",
                                         ) { enabled ->
                                             Icon(
-                                                painter = painterResource(
-                                                    if (enabled) R.drawable.check_rounded else R.drawable.close_rounded,
-                                                ),
+                                                imageVector = if (enabled) CheckRounded else CloseRounded,
                                                 contentDescription = null,
                                                 modifier = Modifier.size(SwitchDefaults.IconSize),
                                             )
@@ -387,9 +393,7 @@ private fun AppSettingsScreenContent(
                                             label = "Shizuku Switch Icon",
                                         ) { enabled ->
                                             Icon(
-                                                painter = painterResource(
-                                                    if (enabled) R.drawable.check_rounded else R.drawable.close_rounded,
-                                                ),
+                                                imageVector = if (enabled) CheckRounded else CloseRounded,
                                                 contentDescription = null,
                                                 modifier = Modifier.size(SwitchDefaults.IconSize),
                                             )
@@ -548,9 +552,7 @@ private fun AppSettingsScreenContent(
                                             label = "Root Switch Icon",
                                         ) { enabled ->
                                             Icon(
-                                                painter = painterResource(
-                                                    if (enabled) R.drawable.check_rounded else R.drawable.close_rounded,
-                                                ),
+                                                imageVector = if (enabled) CheckRounded else CloseRounded,
                                                 contentDescription = null,
                                                 modifier = Modifier.size(SwitchDefaults.IconSize),
                                             )
@@ -663,7 +665,7 @@ private fun AppSettingsScreenContent(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(
-                                        painter = painterResource(R.drawable.backup_filled),
+                                        imageVector = CloudUploadFilled,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onPrimary,
                                     )
@@ -684,7 +686,7 @@ private fun AppSettingsScreenContent(
                                 }
 
                                 Icon(
-                                    painter = painterResource(R.drawable.arrow_forward_ios_new),
+                                    imageVector = ArrowForwardiOSRounded,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                                     modifier = Modifier.size(16.dp),
@@ -712,7 +714,7 @@ private fun AppSettingsScreenContent(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(
-                                        painter = painterResource(R.drawable.restore_page_filled),
+                                        imageVector = RestorePageFilled,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onPrimary,
                                     )
@@ -733,7 +735,7 @@ private fun AppSettingsScreenContent(
                                 }
 
                                 Icon(
-                                    painter = painterResource(R.drawable.arrow_forward_ios_new),
+                                    imageVector = ArrowForwardiOSRounded,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                                     modifier = Modifier.size(16.dp),
@@ -779,7 +781,7 @@ private fun AppSettingsScreenContent(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Icon(
-                                        painter = painterResource(R.drawable.home_storage_gear_filled),
+                                        imageVector = HomeStorageGearFilled,
                                         contentDescription = stringResource(R.string.cd_setup_icon),
                                         tint = MaterialTheme.colorScheme.onSecondary,
                                     )
@@ -801,7 +803,7 @@ private fun AppSettingsScreenContent(
                             }
 
                             Icon(
-                                painter = painterResource(R.drawable.arrow_forward_ios_new),
+                                imageVector = ArrowForwardiOSRounded,
                                 contentDescription = stringResource(R.string.cd_open_setup_flow),
                                 modifier = Modifier.size(20.dp),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -882,7 +884,7 @@ private fun TemperatureUnitSetting(temperatureUnit: TemperatureUnit, onTemperatu
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            painter = painterResource(R.drawable.device_thermostat_filled),
+                            imageVector = DeviceThermostatRounded,
                             contentDescription = stringResource(R.string.settings_temperature_unit),
                             tint = MaterialTheme.colorScheme.onPrimary,
                         )
@@ -974,7 +976,7 @@ private fun LanguageSetting(language: AppLanguage, onLanguageChange: (AppLanguag
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.translate),
+                        imageVector = TranslateRounded,
                         contentDescription = stringResource(R.string.settings_language),
                         tint = MaterialTheme.colorScheme.onPrimary,
                     )
@@ -1008,7 +1010,7 @@ private fun LanguageSetting(language: AppLanguage, onLanguageChange: (AppLanguag
                 }
 
                 Icon(
-                    painter = painterResource(R.drawable.arrow_forward_ios_new),
+                    imageVector = ArrowForwardiOSRounded,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                     modifier = Modifier.size(16.dp),

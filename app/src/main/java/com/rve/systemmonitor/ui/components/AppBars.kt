@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class)
 
 package com.rve.systemmonitor.ui.components
 
@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -54,7 +53,6 @@ import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -72,6 +70,7 @@ import com.kyant.backdrop.effects.vibrancy
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.ui.components.haptic.hapticClickable
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
+import com.rve.systemmonitor.ui.icons.ArrowBackiOSRounded
 import com.rve.systemmonitor.ui.icons.SettingsFilled
 import com.rve.systemmonitor.ui.navigation.InteractiveHighlight
 import com.rve.systemmonitor.ui.theme.LocalBlurEffectMode
@@ -342,7 +341,7 @@ fun ExitUntilCollapsedMediumTopAppBar(
                                     onClick = rememberHapticOnClick(onNavigateBack),
                                 ) {
                                     Icon(
-                                        painter = painterResource(R.drawable.arrow_back_ios_new),
+                                        imageVector = ArrowBackiOSRounded,
                                         contentDescription = stringResource(R.string.cd_back),
                                     )
                                 }
@@ -351,7 +350,7 @@ fun ExitUntilCollapsedMediumTopAppBar(
                                     onClick = rememberHapticOnClick(onNavigateBack),
                                 ) {
                                     Icon(
-                                        painter = painterResource(R.drawable.arrow_back_ios_new),
+                                        imageVector = ArrowBackiOSRounded,
                                         contentDescription = stringResource(R.string.cd_back),
                                     )
                                 }
@@ -420,7 +419,7 @@ private fun LiquidGlassBackButton(onNavigateBack: () -> Unit, backdrop: Backdrop
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            painter = painterResource(R.drawable.arrow_back_ios_new),
+            imageVector = ArrowBackiOSRounded,
             contentDescription = stringResource(R.string.cd_back),
             tint = MaterialTheme.colorScheme.onSurface,
         )

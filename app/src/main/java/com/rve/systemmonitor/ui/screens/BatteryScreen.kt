@@ -74,6 +74,18 @@ import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
 import com.rve.systemmonitor.ui.components.item.InfoItem
 import com.rve.systemmonitor.ui.components.layout.ScreenLazyColumn
 import com.rve.systemmonitor.ui.components.row.TwoColumnInfoRow
+import com.rve.systemmonitor.ui.icons.BatteryAndroid0Rounded
+import com.rve.systemmonitor.ui.icons.BatteryAndroid1Rounded
+import com.rve.systemmonitor.ui.icons.BatteryAndroid2Rounded
+import com.rve.systemmonitor.ui.icons.BatteryAndroid3Rounded
+import com.rve.systemmonitor.ui.icons.BatteryAndroid4Rounded
+import com.rve.systemmonitor.ui.icons.BatteryAndroid5Rounded
+import com.rve.systemmonitor.ui.icons.BatteryAndroid6Rounded
+import com.rve.systemmonitor.ui.icons.BatteryAndroidFullRounded
+import com.rve.systemmonitor.ui.icons.BoltBoostRounded
+import com.rve.systemmonitor.ui.icons.BoltFilled
+import com.rve.systemmonitor.ui.icons.HelpFilled
+import com.rve.systemmonitor.ui.icons.MobileChargeFilled
 import com.rve.systemmonitor.ui.theme.LocalBlurEffectMode
 import com.rve.systemmonitor.ui.utils.rememberLifecycleAwareState
 import com.rve.systemmonitor.ui.viewmodel.BatteryViewModel
@@ -314,9 +326,9 @@ private fun ChargingSpeedCard(battery: Battery, history: ImmutableList<BatteryDa
 }
 
 private val ChargingIcons = setOf(
-    R.drawable.mobile_charge_filled,
-    R.drawable.bolt_filled,
-    R.drawable.bolt_boost_filled,
+    MobileChargeFilled,
+    BoltFilled,
+    BoltBoostRounded,
 )
 
 @Composable
@@ -331,20 +343,20 @@ private fun BatteryOverviewCard(battery: Battery) {
     val batteryIcon = remember(battery.level, isCharging, battery.wattage) {
         if (isCharging) {
             when {
-                battery.wattage >= 25.0 -> R.drawable.bolt_boost_filled
-                battery.wattage >= 15.0 -> R.drawable.bolt_filled
-                else -> R.drawable.mobile_charge_filled
+                battery.wattage >= 25.0 -> BoltBoostRounded
+                battery.wattage >= 15.0 -> BoltFilled
+                else -> MobileChargeFilled
             }
         } else {
             when {
-                battery.level >= 100 -> R.drawable.battery_android_full
-                battery.level >= 85 -> R.drawable.battery_android_6
-                battery.level >= 70 -> R.drawable.battery_android_5
-                battery.level >= 55 -> R.drawable.battery_android_4
-                battery.level >= 40 -> R.drawable.battery_android_3
-                battery.level >= 25 -> R.drawable.battery_android_2
-                battery.level >= 10 -> R.drawable.battery_android_1
-                else -> R.drawable.battery_android_0
+                battery.level >= 100 -> BatteryAndroidFullRounded
+                battery.level >= 85 -> BatteryAndroid6Rounded
+                battery.level >= 70 -> BatteryAndroid5Rounded
+                battery.level >= 55 -> BatteryAndroid4Rounded
+                battery.level >= 40 -> BatteryAndroid3Rounded
+                battery.level >= 25 -> BatteryAndroid2Rounded
+                battery.level >= 10 -> BatteryAndroid1Rounded
+                else -> BatteryAndroid0Rounded
             }
         }
     }
@@ -410,7 +422,7 @@ private fun BatteryOverviewCard(battery: Battery) {
                 }
 
                 Icon(
-                    painter = painterResource(id = icBattery),
+                    imageVector = icBattery,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier
@@ -534,7 +546,7 @@ private fun BatteryDetailsCard(battery: Battery, temperatureUnit: TemperatureUni
                     modifier = Modifier.size(24.dp),
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.help_filled),
+                        imageVector = HelpFilled,
                         contentDescription = stringResource(R.string.cd_help),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp),

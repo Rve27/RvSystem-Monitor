@@ -39,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.constrainHeight
@@ -63,6 +62,7 @@ import com.rve.systemmonitor.ui.components.item.InfoItem
 import com.rve.systemmonitor.ui.components.layout.ScreenLazyColumn
 import com.rve.systemmonitor.ui.components.row.TwoColumnInfoRow
 import com.rve.systemmonitor.ui.components.topProgressiveBlur
+import com.rve.systemmonitor.ui.icons.ArrowForwardiOSRounded
 import com.rve.systemmonitor.ui.icons.ViewInArFilled
 import com.rve.systemmonitor.ui.viewmodel.GPUViewModel
 import com.rve.systemmonitor.utils.GpuUtils
@@ -119,12 +119,7 @@ fun GPUScreen(onNavigateBack: () -> Unit, viewModel: GPUViewModel = hiltViewMode
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun GPUScreenContent(
-    gpuInfo: GPU,
-    temperatureUnit: TemperatureUnit,
-    backdrop: Backdrop,
-    contentPadding: PaddingValues,
-) {
+private fun GPUScreenContent(gpuInfo: GPU, temperatureUnit: TemperatureUnit, backdrop: Backdrop, contentPadding: PaddingValues) {
     var showVulkanExtensions by remember { mutableStateOf(false) }
     var showVulkanInstanceExtensions by remember { mutableStateOf(false) }
     var showOpenGlExtensions by remember { mutableStateOf(false) }
@@ -845,7 +840,7 @@ private fun ExpandableLimitsSection(title: String, expanded: Boolean, onToggle: 
                 label = "Section Chevron Rotation",
             )
             Icon(
-                painter = painterResource(R.drawable.arrow_forward_ios_new),
+                imageVector = ArrowForwardiOSRounded,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier

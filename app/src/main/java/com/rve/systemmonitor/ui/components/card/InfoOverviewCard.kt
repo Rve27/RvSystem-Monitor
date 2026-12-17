@@ -27,13 +27,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
+import com.rve.systemmonitor.ui.icons.HelpFilled
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -161,7 +161,7 @@ private fun CardContent(data: InfoCardData) {
                         modifier = Modifier.size(24.dp),
                     ) {
                         Icon(
-                            painter = painterResource(R.drawable.help_filled),
+                            imageVector = HelpFilled,
                             contentDescription = stringResource(R.string.cd_help),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(24.dp),

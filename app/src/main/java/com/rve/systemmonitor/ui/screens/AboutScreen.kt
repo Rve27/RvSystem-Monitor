@@ -74,6 +74,9 @@ import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
 import com.rve.systemmonitor.ui.components.SectionHeader
 import com.rve.systemmonitor.ui.components.haptic.hapticClickable
 import com.rve.systemmonitor.ui.components.topProgressiveBlur
+import com.rve.systemmonitor.ui.icons.ArrowForwardiOSRounded
+import com.rve.systemmonitor.ui.icons.Globe2CancelRounded
+import com.rve.systemmonitor.ui.icons.PaidFilled
 import com.rve.systemmonitor.ui.theme.LocalBlurEffectMode
 import com.rve.systemmonitor.ui.viewmodel.AboutViewModel
 import com.rve.systemmonitor.utils.BlurEffectMode
@@ -282,7 +285,7 @@ private fun ContributorsErrorCard(onRetry: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Icon(
-                painter = painterResource(R.drawable.globe_2_cancel_rounded),
+                imageVector = Globe2CancelRounded,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(48.dp),
@@ -457,7 +460,7 @@ fun HeroCard() {
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .size(150.dp)
-                        .offset(x = -28.dp, y = 34.dp)
+                        .offset(x = (-28).dp, y = 34.dp)
                         .graphicsLayer { scaleX = -1f }
                         .alpha(0.9f),
                 )
@@ -593,7 +596,7 @@ fun ProfileCard(name: String, role: String, githubUsername: String, onClick: () 
             }
 
             Icon(
-                painter = painterResource(R.drawable.arrow_forward_ios_new),
+                imageVector = ArrowForwardiOSRounded,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                 modifier = Modifier.size(18.dp),
@@ -653,7 +656,7 @@ fun ContributorRow(contributor: GitHubContributor, onClick: () -> Unit) {
         }
 
         Icon(
-            painter = painterResource(R.drawable.arrow_forward_ios_new),
+            imageVector = ArrowForwardiOSRounded,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
             modifier = Modifier.size(16.dp),
@@ -686,7 +689,7 @@ fun SponsorCard(onClick: () -> Unit) {
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.paid),
+                    imageVector = PaidFilled,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onTertiary,
                     modifier = Modifier.size(28.dp),
@@ -707,7 +710,7 @@ fun SponsorCard(onClick: () -> Unit) {
             }
 
             Icon(
-                painter = painterResource(R.drawable.arrow_forward_ios_new),
+                imageVector = ArrowForwardiOSRounded,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.6f),
                 modifier = Modifier.size(18.dp),

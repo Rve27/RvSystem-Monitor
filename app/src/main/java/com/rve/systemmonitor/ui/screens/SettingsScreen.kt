@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -28,11 +27,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kyant.backdrop.backdrops.layerBackdrop
@@ -41,10 +40,15 @@ import com.rve.systemmonitor.R
 import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
 import com.rve.systemmonitor.ui.components.haptic.hapticClickable
 import com.rve.systemmonitor.ui.components.topProgressiveBlur
+import com.rve.systemmonitor.ui.icons.ArrowBackiOSRounded
+import com.rve.systemmonitor.ui.icons.BrightnessMediumFilled
+import com.rve.systemmonitor.ui.icons.BuildFilled
+import com.rve.systemmonitor.ui.icons.DvrFilled
+import com.rve.systemmonitor.ui.icons.InfoFilled
+import com.rve.systemmonitor.ui.icons.LayersFilled
 
-private data class SettingsItem(val title: String, val subtitle: String, val iconRes: Int, val onClick: () -> Unit)
+private data class SettingsItem(val title: String, val subtitle: String, val icon: ImageVector, val onClick: () -> Unit)
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SettingsScreen(
     onNavigateBack: () -> Unit,
@@ -57,9 +61,11 @@ fun SettingsScreen(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val context = LocalContext.current
+    val rustLogo = ImageVector.vectorResource(R.drawable.ic_rust_logo)
 
     val settingsItems = remember(
         context,
+        rustLogo,
         onNavigateToApp,
         onNavigateToAppearance,
         onNavigateToMonitoring,
@@ -71,37 +77,37 @@ fun SettingsScreen(
             SettingsItem(
                 title = context.getString(R.string.settings_item_app),
                 subtitle = context.getString(R.string.settings_item_app_desc),
-                iconRes = R.drawable.build_filled,
+                icon = BuildFilled,
                 onClick = onNavigateToApp,
             ),
             SettingsItem(
                 title = context.getString(R.string.settings_item_appearance),
                 subtitle = context.getString(R.string.settings_item_appearance_desc),
-                iconRes = R.drawable.brightness_medium_filled,
+                icon = BrightnessMediumFilled,
                 onClick = onNavigateToAppearance,
             ),
             SettingsItem(
                 title = context.getString(R.string.settings_item_overlay),
                 subtitle = context.getString(R.string.settings_item_overlay_desc),
-                iconRes = R.drawable.layers_filled,
+                icon = LayersFilled,
                 onClick = onNavigateToOverlay,
             ),
             SettingsItem(
                 title = context.getString(R.string.settings_item_monitoring),
                 subtitle = context.getString(R.string.settings_item_monitoring_desc),
-                iconRes = R.drawable.dvr_filled,
+                icon = DvrFilled,
                 onClick = onNavigateToMonitoring,
             ),
             SettingsItem(
                 title = context.getString(R.string.settings_item_rust_library),
                 subtitle = context.getString(R.string.settings_item_rust_library_desc),
-                iconRes = R.drawable.ic_rust_logo,
+                icon = rustLogo,
                 onClick = onNavigateToRustLibrary,
             ),
             SettingsItem(
                 title = context.getString(R.string.settings_item_about),
                 subtitle = context.getString(R.string.settings_item_about_desc),
-                iconRes = R.drawable.info_filled,
+                icon = InfoFilled,
                 onClick = onNavigateToAbout,
             ),
         )
@@ -149,7 +155,7 @@ fun SettingsScreen(
                 SettingsMenuItem(
                     title = item.title,
                     subtitle = item.subtitle,
-                    icon = painterResource(item.iconRes),
+                    icon = item.icon,
                     shape = shape,
                     onClick = item.onClick,
                 )
@@ -159,7 +165,7 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun SettingsMenuItem(title: String, subtitle: String, icon: Painter, shape: Shape, onClick: () -> Unit) {
+private fun SettingsMenuItem(title: String, subtitle: String, icon: ImageVector, shape: Shape, onClick: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = shape,
@@ -184,7 +190,7 @@ private fun SettingsMenuItem(title: String, subtitle: String, icon: Painter, sha
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    painter = icon,
+                    imageVector = icon,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimary,
                 )
@@ -205,7 +211,7 @@ private fun SettingsMenuItem(title: String, subtitle: String, icon: Painter, sha
             }
 
             Icon(
-                painter = painterResource(R.drawable.arrow_back_ios_new),
+                imageVector = ArrowBackiOSRounded,
                 contentDescription = null,
                 modifier = Modifier
                     .size(16.dp)
