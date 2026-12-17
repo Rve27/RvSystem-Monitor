@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
@@ -54,7 +53,6 @@ import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -302,20 +300,16 @@ fun ExitUntilCollapsedMediumTopAppBar(
                     text = title,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .pointerInput(Unit) {
-                            detectVerticalDragGestures { _, _ -> }
+                    modifier = Modifier.layout { measurable, constraints ->
+                        val startPx = (6.dp * collapsedFraction).roundToPx()
+                        val placeable = measurable.measure(constraints.offset(horizontal = -startPx))
+                        layout(
+                            width = constraints.constrainWidth(placeable.width + startPx),
+                            height = placeable.height,
+                        ) {
+                            placeable.placeRelative(startPx, 0)
                         }
-                        .layout { measurable, constraints ->
-                            val startPx = (6.dp * collapsedFraction).roundToPx()
-                            val placeable = measurable.measure(constraints.offset(horizontal = -startPx))
-                            layout(
-                                width = constraints.constrainWidth(placeable.width + startPx),
-                                height = placeable.height,
-                            ) {
-                                placeable.placeRelative(startPx, 0)
-                            }
-                        }
+                    },
                 )
             },
             navigationIcon = {

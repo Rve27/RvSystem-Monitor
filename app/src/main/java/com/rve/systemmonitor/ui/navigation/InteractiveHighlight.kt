@@ -61,7 +61,9 @@ half4 main(float2 coord) {
 
     val modifier: Modifier =
         Modifier.drawWithContent {
-            val progress = maxOf(pressProgressAnimation.value, stateProgress())
+            val pressProgress = pressProgressAnimation.value
+            val stateProgressValue = stateProgress()
+            val progress = maxOf(pressProgress, stateProgressValue)
             if (progress > 0f) {
                 if (shader != null) {
                     drawRect(
@@ -69,7 +71,11 @@ half4 main(float2 coord) {
                         blendMode = BlendMode.Plus,
                     )
                     shader.apply {
-                        val position = position(size, positionAnimation.value)
+                        val position = if (pressProgress > 0f) {
+                            position(size, positionAnimation.value)
+                        } else {
+                            Offset(size.width / 2f, size.height / 2f)
+                        }
                         setFloatUniform("size", size.width, size.height)
                         setColorUniform("color", Color.White.copy(0.15f * progress))
                         setFloatUniform("radius", size.minDimension * 1.5f)
