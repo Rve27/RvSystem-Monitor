@@ -307,15 +307,15 @@ fun ExitUntilCollapsedMediumTopAppBar(
                             detectVerticalDragGestures { _, _ -> }
                         }
                         .layout { measurable, constraints ->
-                        val startPx = (6.dp * collapsedFraction).roundToPx()
-                        val placeable = measurable.measure(constraints.offset(horizontal = -startPx))
-                        layout(
-                            width = constraints.constrainWidth(placeable.width + startPx),
-                            height = placeable.height,
-                        ) {
-                            placeable.placeRelative(startPx, 0)
+                            val startPx = (6.dp * collapsedFraction).roundToPx()
+                            val placeable = measurable.measure(constraints.offset(horizontal = -startPx))
+                            layout(
+                                width = constraints.constrainWidth(placeable.width + startPx),
+                                height = placeable.height,
+                            ) {
+                                placeable.placeRelative(startPx, 0)
+                            }
                         }
-                    },
                 )
             },
             navigationIcon = {
@@ -393,7 +393,7 @@ private fun LiquidGlassBackButton(
     val interactiveHighlight = remember(animationScope) {
         InteractiveHighlight(
             animationScope = animationScope,
-            progress = { collapsedFraction },
+            stateProgress = { collapsedFraction },
         )
     }
 

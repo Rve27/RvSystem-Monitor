@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 // Ported from Kyant0/AndroidLiquidGlass (kmp branch), catalog/utils/InteractiveHighlight.kt
 class InteractiveHighlight(
     val animationScope: CoroutineScope,
-    val progress: () -> Float = { 0f },
+    val stateProgress: () -> Float = { 0f },
     val position: (size: Size, offset: Offset) -> Offset = { _, offset -> offset },
 ) {
 
@@ -61,7 +61,7 @@ half4 main(float2 coord) {
 
     val modifier: Modifier =
         Modifier.drawWithContent {
-            val progress = maxOf(pressProgressAnimation.value, progress())
+            val progress = maxOf(pressProgressAnimation.value, stateProgress())
             if (progress > 0f) {
                 if (shader != null) {
                     drawRect(
