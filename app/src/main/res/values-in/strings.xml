@@ -52,7 +52,6 @@
     <string name="home_badge_api">API %1$s</string>
     <string name="home_badge_patch">Patch: %1$s</string>
     <string name="home_screen_size">Ukuran Layar %1$s\"</string>
-    <string name="home_badge_refresh_rate">%1$sHz</string>
     <string name="home_badge_density">%1$s dpi</string>
     <string name="home_badge_hdr">HDR</string>
     <string name="home_cores_count">%1$s Inti</string>
@@ -209,7 +208,6 @@
     <string name="battery_label_temperature">Suhu</string>
     <string name="battery_label_power_source">Sumber Daya</string>
     <string name="battery_label_cycle_count">Jumlah Siklus</string>
-    <string name="battery_label_design_capacity">Kapasitas Desain</string>
     <string name="battery_label_uptime">Waktu Aktif</string>
     <string name="battery_label_deep_sleep">Tidur Dalam</string>
     <string name="battery_graph_max">MAKS: %1$s mA</string>
@@ -435,13 +433,11 @@
     <string name="setup_updates_title">Periksa Pembaruan</string>
     <string name="setup_updates_description">Periksa pembaruan aplikasi secara otomatis saat mulai agar tetap mutakhir dengan fitur terbaru.</string>
     <string name="setup_auto_update">Pembaruan Otomatis</string>
-    <string name="setup_check_on_startup">Periksa saat mulai</string>
     <string name="setup_theme_title">Pilih Tema</string>
     <string name="setup_theme_description">Pilih gaya visual yang Anda sukai untuk aplikasi.</string>
     <string name="setup_backup_title">Pulihkan Pengaturan</string>
     <string name="setup_backup_description">Impor file cadangan yang sebelumnya diekspor untuk memulihkan konfigurasi Anda.</string>
     <string name="setup_skip">Lewati</string>
-    <string name="setup_restore">Pulihkan Cadangan</string>
     <string name="setup_backup_footer">Anda juga dapat mengimpor cadangan nanti di Pengaturan Aplikasi</string>
     <string name="setup_permission_granted">Izin diberikan</string>
     <string name="setup_permission_required">Izin diperlukan</string>
@@ -514,6 +510,7 @@
     <string name="hdr_type_hdr10_plus">HDR10+</string>
 
     <!-- OSUtils -->
+    <string name="dessert_name_daifuku">Daifuku</string>
     <string name="dessert_name_cinnamon_bun">Cinnamon Bun</string>
     <string name="dessert_name_baklava">Baklava</string>
     <string name="dessert_name_vanilla_ice_cream">Vanilla Ice Cream</string>

@@ -16,7 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 
 /**
@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
  * @param modifier The [Modifier] to be applied to the card.
  * @param containerColor The background color of the card.
  * @param contentColor The color of the content inside the card.
- * @param iconResId Optional drawable resource ID to be displayed as a large background icon.
+ * @param icon Optional drawable resource ID to be displayed as a large background icon.
  * @param backgroundIcon A slot for a background icon or any other background decoration.
  * @param content The main content to be displayed in the card.
  */
@@ -34,11 +34,11 @@ fun OverviewCard(
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
     contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
-    iconResId: Int? = null,
+    icon: ImageVector? = null,
     backgroundIcon: @Composable BoxScope.() -> Unit = {
-        if (iconResId != null) {
+        if (icon != null) {
             Icon(
-                painter = painterResource(iconResId),
+                imageVector = icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier

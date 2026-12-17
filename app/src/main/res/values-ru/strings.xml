@@ -52,7 +52,6 @@
     <string name="home_badge_api">API %1$s</string>
     <string name="home_badge_patch">Патч: %1$s</string>
     <string name="home_screen_size">Экран %1$s\"</string>
-    <string name="home_badge_refresh_rate">%1$s Гц</string>
     <string name="home_badge_density">%1$s dpi</string>
     <string name="home_badge_hdr">HDR</string>
     <string name="home_cores_count">Ядер: %1$s</string>
@@ -206,7 +205,6 @@
     <string name="battery_label_temperature">Температура</string>
     <string name="battery_label_power_source">Источник питания</string>
     <string name="battery_label_cycle_count">Количество циклов</string>
-    <string name="battery_label_design_capacity">Номинальная емкость</string>
     <string name="battery_label_uptime">Время работы</string>
     <string name="battery_label_deep_sleep">Глубокий сон</string>
     <string name="battery_graph_max">МАКС: %1$s мА</string>
@@ -378,7 +376,6 @@
     <string name="setup_updates_title">Проверка обновлений</string>
     <string name="setup_updates_description">Автоматически проверять наличие обновлений приложения при запуске, чтобы всегда использовать новейшие функции.</string>
     <string name="setup_auto_update">Автообновление</string>
-    <string name="setup_check_on_startup">Проверять при запуске</string>
     <string name="setup_theme_title">Выберите тему</string>
     <string name="setup_theme_description">Выберите предпочтительный визуальный стиль для приложения.</string>
 
@@ -443,6 +440,7 @@
     <string name="hdr_type_hdr10_plus">HDR10+</string>
 
     <!-- OSUtils -->
+    <string name="dessert_name_daifuku">Daifuku</string>
     <string name="dessert_name_cinnamon_bun">Cinnamon Bun</string>
     <string name="dessert_name_baklava">Baklava</string>
     <string name="dessert_name_vanilla_ice_cream">Vanilla Ice Cream</string>

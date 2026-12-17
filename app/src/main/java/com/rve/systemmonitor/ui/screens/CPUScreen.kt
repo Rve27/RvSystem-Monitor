@@ -56,6 +56,7 @@ import com.rve.systemmonitor.ui.components.haptic.hapticClickable
 import com.rve.systemmonitor.ui.components.item.InfoItem
 import com.rve.systemmonitor.ui.components.layout.ScreenLazyColumn
 import com.rve.systemmonitor.ui.components.row.TwoColumnInfoRow
+import com.rve.systemmonitor.ui.icons.MemoryFilled
 import com.rve.systemmonitor.ui.utils.rememberLifecycleAwareState
 import com.rve.systemmonitor.ui.viewmodel.CPUViewModel
 import com.rve.systemmonitor.utils.TemperatureUnit
@@ -126,7 +127,7 @@ private fun CPUOverviewCard(cpu: CPU, temperatureUnit: TemperatureUnit, onHelpCl
     }
 
     OverviewCard(
-        iconResId = R.drawable.memory,
+        icon = MemoryFilled,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -158,7 +159,7 @@ private fun CPUOverviewCard(cpu: CPU, temperatureUnit: TemperatureUnit, onHelpCl
 
             FlexBox(
                 modifier = Modifier.fillMaxWidth(),
-                config = FlexBoxConfig {
+                config = {
                     wrap(FlexWrap.Wrap)
                     gap(8.dp)
                 },
@@ -284,7 +285,6 @@ private fun CpuLoadHelpContent(loadSource: CpuLoadSource) {
     HelpBottomSheetContent(helpItems = helpItems)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CoreDetailCard(core: CoreDetail, isLoadAvailable: Boolean, temperatureUnit: TemperatureUnit) {
     val progress = if (isLoadAvailable && core.load >= 0.0) {

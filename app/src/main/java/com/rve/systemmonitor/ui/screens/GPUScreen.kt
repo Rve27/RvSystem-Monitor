@@ -63,11 +63,11 @@ import com.rve.systemmonitor.ui.components.item.InfoItem
 import com.rve.systemmonitor.ui.components.layout.ScreenLazyColumn
 import com.rve.systemmonitor.ui.components.row.TwoColumnInfoRow
 import com.rve.systemmonitor.ui.components.topProgressiveBlur
+import com.rve.systemmonitor.ui.icons.ViewInArFilled
 import com.rve.systemmonitor.ui.viewmodel.GPUViewModel
 import com.rve.systemmonitor.utils.GpuUtils
 import com.rve.systemmonitor.utils.TemperatureUnit
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GPUScreen(onNavigateBack: () -> Unit, viewModel: GPUViewModel = hiltViewModel()) {
     val gpuInfo by viewModel.gpuInfo.collectAsStateWithLifecycle()
@@ -134,7 +134,7 @@ private fun GPUScreenContent(
     ScreenLazyColumn(modifier = Modifier.topProgressiveBlur(), contentPadding = contentPadding) {
         item(key = "gpu_overview", contentType = "overview_card") {
             OverviewCard(
-                iconResId = R.drawable.view_in_ar_filled,
+                icon = ViewInArFilled,
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Column {

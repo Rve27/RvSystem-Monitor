@@ -4,6 +4,8 @@
 
 ### Added
 - **network**: Add network traffic monitoring screen with Wi-Fi connection details, internet provider, public IP and approximate location, and an internet speed test with an animated speedometer.
+- **os**: Add Android 18 (Daifuku) dessert name mapping.
+- **i18n**: Add Traditional Chinese support and use natural Chinese names for Android dessert names.
 - **cpu**: Add CPU times screen with per-core time-in-state, Cortex core name display, and a CPU load fallback with a data-source help sheet.
 - **i18n**: Add Indonesian, Javanese, and Sundanese language support.
 - **ui**: Add selectable blur effect intensity with progressive blur and dark fade, and collapsible GPU limits sections.

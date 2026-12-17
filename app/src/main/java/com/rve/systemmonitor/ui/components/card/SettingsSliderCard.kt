@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -44,12 +44,11 @@ import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
 /**
  * A reusable card for settings that involve a slider.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SettingsSliderCard(
     title: String,
     description: String,
-    iconRes: Int,
+    icon: ImageVector,
     sliderState: SliderState,
     onValueChange: (Float) -> Unit,
     currentDisplayValue: Float,
@@ -91,7 +90,7 @@ fun SettingsSliderCard(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        painter = painterResource(iconRes),
+                        imageVector = icon,
                         contentDescription = null,
                         tint = if (enabled) MaterialTheme.colorScheme.onPrimary
                         else MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.38f),

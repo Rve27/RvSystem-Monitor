@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
@@ -35,11 +34,16 @@ import com.rve.systemmonitor.ui.components.SectionHeader
 import com.rve.systemmonitor.ui.components.card.SettingsSliderCard
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnValueChange
 import com.rve.systemmonitor.ui.components.topProgressiveBlur
+import com.rve.systemmonitor.ui.icons.BatteryAndroidFullRounded
+import com.rve.systemmonitor.ui.icons.MemoryAltFilled
+import com.rve.systemmonitor.ui.icons.MemoryFilled
+import com.rve.systemmonitor.ui.icons.TimelineRounded
+import com.rve.systemmonitor.ui.icons.ViewInArFilled
+import com.rve.systemmonitor.ui.icons.WifiRounded
 import com.rve.systemmonitor.ui.viewmodel.SettingsViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onNavigateBack: () -> Unit) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -316,7 +320,7 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                     SettingsSliderCard(
                         title = stringResource(R.string.monitoring_cpu_interval),
                         description = stringResource(R.string.monitoring_cpu_interval_desc),
-                        iconRes = R.drawable.memory_filled,
+                        icon = MemoryFilled,
                         sliderState = cpuSliderState,
                         onValueChange = onCpuValueChange,
                         onValueChangeFinished = onCpuValueChangeFinished,
@@ -329,7 +333,7 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                     SettingsSliderCard(
                         title = stringResource(R.string.monitoring_gpu_interval),
                         description = stringResource(R.string.monitoring_gpu_interval_desc),
-                        iconRes = R.drawable.view_in_ar_filled,
+                        icon = ViewInArFilled,
                         sliderState = gpuSliderState,
                         onValueChange = onGpuValueChange,
                         onValueChangeFinished = onGpuValueChangeFinished,
@@ -342,7 +346,7 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                     SettingsSliderCard(
                         title = stringResource(R.string.monitoring_memory_interval),
                         description = stringResource(R.string.monitoring_memory_interval_desc),
-                        iconRes = R.drawable.memory_alt_filled,
+                        icon = MemoryAltFilled,
                         sliderState = memorySliderState,
                         onValueChange = onMemoryValueChange,
                         onValueChangeFinished = onMemoryValueChangeFinished,
@@ -355,7 +359,7 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                     SettingsSliderCard(
                         title = stringResource(R.string.monitoring_battery_interval),
                         description = stringResource(R.string.monitoring_battery_interval_desc),
-                        iconRes = R.drawable.battery_android_full,
+                        icon = BatteryAndroidFullRounded,
                         sliderState = batterySliderState,
                         onValueChange = onBatteryValueChange,
                         onValueChangeFinished = onBatteryValueChangeFinished,
@@ -368,7 +372,7 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                     SettingsSliderCard(
                         title = stringResource(R.string.monitoring_network_interval),
                         description = stringResource(R.string.monitoring_network_interval_desc),
-                        iconRes = R.drawable.wifi,
+                        icon = WifiRounded,
                         sliderState = networkSliderState,
                         onValueChange = onNetworkValueChange,
                         onValueChangeFinished = onNetworkValueChangeFinished,
@@ -381,7 +385,7 @@ fun MonitoringSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                     SettingsSliderCard(
                         title = stringResource(R.string.monitoring_battery_graph_history),
                         description = stringResource(R.string.monitoring_battery_graph_desc),
-                        iconRes = R.drawable.timeline_rounded,
+                        icon = TimelineRounded,
                         sliderState = historySliderState,
                         onValueChange = onHistoryValueChange,
                         onValueChangeFinished = onHistoryValueChangeFinished,
