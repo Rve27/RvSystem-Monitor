@@ -1,3 +1,12 @@
-RvSystem Monitor is a powerful, high-performance system monitoring tool for Android that bridges the gap between sophisticated UI and low-level hardware metrics. By combining Jetpack Compose with a native Rust backend, it delivers real-time insights with minimal performance impact.
+RvSystem Monitor is an Android app for viewing CPU, GPU, memory, battery, and network information. It includes a floating monitoring overlay and adjustable refresh intervals.
 
-Experience the perfect balance of aesthetics and performance with RvSystem Monitor.
+Requires Android 14 or newer. Some readings require root or Shizuku, and availability varies by device.
+
+Features:
+
+- CPU frequencies, governors, temperatures, and usage.
+- GPU information and OpenGL ES and Vulkan capabilities.
+- Memory and storage usage.
+- Battery status, temperature, current, and power readings.
+- Network traffic, connection information, and speed tests.
+- Configurable monitoring overlay, themes, and settings backup.

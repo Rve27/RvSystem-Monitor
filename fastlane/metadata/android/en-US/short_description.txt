@@ -1,1 +1,1 @@
-High-performance system monitoring for Android.
+View CPU, GPU, memory, battery, and network information on Android.
