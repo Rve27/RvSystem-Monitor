@@ -357,6 +357,8 @@
     <string name="label_testing">Testing</string>
     <string name="settings_test_setup_flow">Test Setup Flow</string>
     <string name="settings_test_setup_description">Launch setup without resetting app settings</string>
+    <string name="settings_test_update_dialog">Test Update Dialog</string>
+    <string name="settings_test_update_description">Preview update and download dialogs without downloading files or changing settings</string>
 
     <!-- Shizuku -->
     <string name="label_shizuku">Privileged Access</string>

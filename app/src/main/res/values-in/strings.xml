@@ -303,6 +303,8 @@
     <string name="label_testing">Pengujian</string>
     <string name="settings_test_setup_flow">Uji Alur Penyiapan</string>
     <string name="settings_test_setup_description">Jalankan penyiapan tanpa mengatur ulang pengaturan aplikasi</string>
+    <string name="settings_test_update_dialog">Uji Dialog Pembaruan</string>
+    <string name="settings_test_update_description">Pratinjau dialog pembaruan dan unduhan tanpa mengunduh file atau mengubah pengaturan</string>
 
     <!-- Shizuku -->
     <string name="label_shizuku">Akses Istimewa</string>

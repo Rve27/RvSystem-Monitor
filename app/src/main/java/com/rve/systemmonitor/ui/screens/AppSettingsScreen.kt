@@ -71,8 +71,10 @@ import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.rve.systemmonitor.BuildConfig
 import com.rve.systemmonitor.R
+import com.rve.systemmonitor.domain.model.GitHubRelease
 import com.rve.systemmonitor.ui.components.ExitUntilCollapsedMediumTopAppBar
 import com.rve.systemmonitor.ui.components.SectionHeader
+import com.rve.systemmonitor.ui.components.UpdateDialog
 import com.rve.systemmonitor.ui.components.haptic.hapticClickable
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
 import com.rve.systemmonitor.ui.components.topProgressiveBlur
@@ -86,10 +88,12 @@ import com.rve.systemmonitor.ui.icons.RestorePageFilled
 import com.rve.systemmonitor.ui.icons.TranslateRounded
 import com.rve.systemmonitor.ui.icons.UpdateRounded
 import com.rve.systemmonitor.ui.viewmodel.SettingsViewModel
+import com.rve.systemmonitor.ui.viewmodel.UpdateUiState
 import com.rve.systemmonitor.utils.AppLanguage
 import com.rve.systemmonitor.utils.TemperatureUnit
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
 
 @Composable
@@ -167,6 +171,7 @@ private fun AppSettingsScreenContent(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
+    var testUpdateUiState by remember { mutableStateOf<UpdateUiState>(UpdateUiState.Idle) }
 
     val exportSuccessMessage = stringResource(R.string.backup_export_success)
     val exportErrorMessage = stringResource(R.string.backup_export_failed)
@@ -810,9 +815,94 @@ private fun AppSettingsScreenContent(
                             )
                         }
                     }
+
+                    if (BuildConfig.ENABLE_UPDATER) {
+                        val testUpdateTitle = stringResource(R.string.settings_test_update_dialog)
+                        val testUpdateDescription = stringResource(R.string.settings_test_update_description)
+
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 12.dp),
+                            shape = RoundedCornerShape(24.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+                            ),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .hapticClickable {
+                                        testUpdateUiState = UpdateUiState.UpdateAvailable(
+                                            GitHubRelease(
+                                                tagName = "v${BuildConfig.VERSION_NAME}",
+                                                name = testUpdateTitle,
+                                                body = testUpdateDescription,
+                                                assets = persistentListOf(),
+                                            ),
+                                        )
+                                    }
+                                    .padding(horizontal = 20.dp, vertical = 20.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(48.dp)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(MaterialTheme.colorScheme.primary),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            imageVector = UpdateRounded,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSecondary,
+                                        )
+                                    }
+
+                                    Column {
+                                        Text(
+                                            text = testUpdateTitle,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                        Text(
+                                            text = testUpdateDescription,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+
+                                Icon(
+                                    imageVector = ArrowForwardiOSRounded,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
+    }
+
+    if (BuildConfig.ENABLE_UPDATER) {
+        UpdateDialog(
+            uiState = testUpdateUiState,
+            onDownload = { testUpdateUiState = UpdateUiState.Downloading(progress = 0.5f) },
+            onCancelDownload = { testUpdateUiState = UpdateUiState.Idle },
+            onDismiss = { testUpdateUiState = UpdateUiState.Idle },
+            onPauseUpdates = { testUpdateUiState = UpdateUiState.Idle },
+        )
     }
 
     pendingImportUri?.let { uri ->
