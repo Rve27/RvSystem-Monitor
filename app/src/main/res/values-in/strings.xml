@@ -242,6 +242,8 @@
     <string name="settings_item_monitoring_desc">Interval pembaruan dan riwayat grafik</string>
     <string name="settings_item_rust_library">Pustaka Rust</string>
     <string name="settings_item_rust_library_desc">Spesifikasi inti native dan referensi API</string>
+    <string name="settings_developer_options">Opsi Pengembang</string>
+    <string name="settings_developer_options_description">Uji alur penyiapan dan dialog pembaruan</string>
     <string name="settings_item_about">Tentang</string>
     <string name="settings_item_about_desc">Informasi pengembang dan proyek</string>
 
@@ -303,6 +305,8 @@
     <string name="label_testing">Pengujian</string>
     <string name="settings_test_setup_flow">Uji Alur Penyiapan</string>
     <string name="settings_test_setup_description">Jalankan penyiapan tanpa mengatur ulang pengaturan aplikasi</string>
+    <string name="settings_test_update_dialog">Uji Dialog Pembaruan</string>
+    <string name="settings_test_update_description">Pratinjau dialog pembaruan dan unduhan tanpa mengunduh file atau mengubah pengaturan</string>
 
     <!-- Shizuku -->
     <string name="label_shizuku">Akses Istimewa</string>

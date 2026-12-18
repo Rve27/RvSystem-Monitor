@@ -239,6 +239,8 @@
     <string name="settings_item_monitoring_desc">Інтервали оновлення та історія графіків</string>
     <string name="settings_item_rust_library">Бібліотека Rust</string>
     <string name="settings_item_rust_library_desc">Нативні основні специфікації та довідник API</string>
+    <string name="settings_developer_options">Параметри розробника</string>
+    <string name="settings_developer_options_description">Тестування налаштування та діалогів оновлення</string>
     <string name="settings_item_about">Про додаток</string>
     <string name="settings_item_about_desc">Інформація про розробника та проект</string>
 

@@ -35,7 +35,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -60,7 +59,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -84,6 +82,15 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 import com.rve.systemmonitor.BuildConfig
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
+import com.rve.systemmonitor.ui.icons.ArrowForwardiOSRounded
+import com.rve.systemmonitor.ui.icons.BrightnessMediumFilled
+import com.rve.systemmonitor.ui.icons.CheckRounded
+import com.rve.systemmonitor.ui.icons.CloseRounded
+import com.rve.systemmonitor.ui.icons.DarkModeFilled
+import com.rve.systemmonitor.ui.icons.LayersFilled
+import com.rve.systemmonitor.ui.icons.LightModeFilled
+import com.rve.systemmonitor.ui.icons.RestorePageFilled
+import com.rve.systemmonitor.ui.icons.UpdateRounded
 import com.rve.systemmonitor.ui.viewmodel.SetupViewModel
 import com.rve.systemmonitor.utils.ThemeMode
 import kotlinx.coroutines.delay
@@ -96,7 +103,6 @@ private enum class SetupStep {
     BackupRestore,
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SetupScreen(viewModel: SetupViewModel = hiltViewModel(), onSetupCompleted: () -> Unit) {
     val context = LocalContext.current
@@ -471,7 +477,7 @@ private fun OverlayPermissionContent(isOverlayPermissionGranted: Boolean) {
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.layers_filled),
+                    imageVector = LayersFilled,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(32.dp),
@@ -518,7 +524,7 @@ private fun OverlayPermissionStatus(isGranted: Boolean) {
             label = "Overlay Permission Status Icon",
         ) { granted ->
             Icon(
-                painter = painterResource(if (granted) R.drawable.check_rounded else R.drawable.close_rounded),
+                imageVector = if (granted) CheckRounded else CloseRounded,
                 contentDescription = null,
                 tint = statusColor,
                 modifier = Modifier.size(16.dp),
@@ -533,7 +539,6 @@ private fun OverlayPermissionStatus(isGranted: Boolean) {
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun UpdatesContent(autoUpdateEnabled: Boolean, onAutoUpdateChanged: (Boolean) -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -564,7 +569,7 @@ private fun UpdatesContent(autoUpdateEnabled: Boolean, onAutoUpdateChanged: (Boo
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.update_rounded),
+                    imageVector = UpdateRounded,
                     contentDescription = stringResource(R.string.cd_update_icon),
                     tint = MaterialTheme.colorScheme.onTertiaryContainer,
                     modifier = Modifier.size(32.dp),
@@ -602,9 +607,7 @@ private fun UpdatesContent(autoUpdateEnabled: Boolean, onAutoUpdateChanged: (Boo
                         label = "Setup Auto Update Switch Icon",
                     ) { enabled ->
                         Icon(
-                            painter = painterResource(
-                                if (enabled) R.drawable.check_rounded else R.drawable.close_rounded,
-                            ),
+                            imageVector = if (enabled) CheckRounded else CloseRounded,
                             contentDescription = null,
                             modifier = Modifier.size(SwitchDefaults.IconSize),
                         )
@@ -615,7 +618,6 @@ private fun UpdatesContent(autoUpdateEnabled: Boolean, onAutoUpdateChanged: (Boo
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ThemeContent(selectedTheme: ThemeMode, onThemeSelected: (ThemeMode) -> Unit) {
     val colorSpec = MaterialTheme.motionScheme.slowEffectsSpec<Color>()
@@ -679,13 +681,11 @@ private fun ThemeContent(selectedTheme: ThemeMode, onThemeSelected: (ThemeMode) 
                         verticalArrangement = Arrangement.Center,
                     ) {
                         Icon(
-                            painter = painterResource(
-                                when (theme) {
-                                    ThemeMode.LIGHT -> R.drawable.light_mode
-                                    ThemeMode.DARK -> R.drawable.dark_mode
-                                    ThemeMode.SYSTEM -> R.drawable.brightness_medium_filled
-                                },
-                            ),
+                            imageVector =  when (theme) {
+                                ThemeMode.LIGHT -> LightModeFilled
+                                ThemeMode.DARK -> DarkModeFilled
+                                ThemeMode.SYSTEM -> BrightnessMediumFilled
+                            },
                             contentDescription = null,
                             modifier = Modifier.size(32.dp),
                             tint = contentColor,
@@ -737,7 +737,7 @@ private fun BackupRestoreContent(hasImportedBackup: Boolean, onRestoreClick: () 
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.restore_page_filled),
+                    imageVector = RestorePageFilled,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(32.dp),
@@ -769,7 +769,7 @@ private fun BackupRestoreContent(hasImportedBackup: Boolean, onRestoreClick: () 
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Icon(
-                            painter = painterResource(R.drawable.check_rounded),
+                            imageVector = CheckRounded,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(16.dp),
@@ -785,7 +785,7 @@ private fun BackupRestoreContent(hasImportedBackup: Boolean, onRestoreClick: () 
             }
 
             Icon(
-                painter = painterResource(R.drawable.arrow_forward_ios_new),
+                imageVector = ArrowForwardiOSRounded,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                 modifier = Modifier.size(18.dp),

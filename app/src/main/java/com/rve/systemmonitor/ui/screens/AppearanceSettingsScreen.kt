@@ -86,6 +86,15 @@ import com.rve.systemmonitor.ui.components.haptic.hapticClickable
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
 import com.rve.systemmonitor.ui.components.shape.LShape
 import com.rve.systemmonitor.ui.components.topProgressiveBlur
+import com.rve.systemmonitor.ui.icons.BottomNavigationFilled
+import com.rve.systemmonitor.ui.icons.BrightnessMediumFilled
+import com.rve.systemmonitor.ui.icons.CheckRounded
+import com.rve.systemmonitor.ui.icons.CloseRounded
+import com.rve.systemmonitor.ui.icons.DarkModeFilled
+import com.rve.systemmonitor.ui.icons.LensBlurRounded
+import com.rve.systemmonitor.ui.icons.LightModeFilled
+import com.rve.systemmonitor.ui.icons.MobileVibrateFilled
+import com.rve.systemmonitor.ui.icons.ModeNightFilled
 import com.rve.systemmonitor.ui.theme.LocalBlurEffectMode
 import com.rve.systemmonitor.ui.viewmodel.SettingsViewModel
 import com.rve.systemmonitor.utils.BlurEffectMode
@@ -179,7 +188,7 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Icon(
-                                            painter = painterResource(R.drawable.brightness_medium_filled),
+                                            imageVector = BrightnessMediumFilled,
                                             contentDescription = stringResource(R.string.cd_theme_icon),
                                             tint = MaterialTheme.colorScheme.onPrimary,
                                         )
@@ -263,7 +272,7 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Icon(
-                                            painter = painterResource(R.drawable.night_mode_filled),
+                                            imageVector = ModeNightFilled,
                                             contentDescription = stringResource(R.string.cd_amoled_icon),
                                             tint = if (darkTheme) MaterialTheme.colorScheme.onPrimary
                                             else MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.38f),
@@ -302,9 +311,7 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                                             label = "Amoled Switch Icon",
                                         ) { enabled ->
                                             Icon(
-                                                painter = painterResource(
-                                                    if (enabled) R.drawable.check_rounded else R.drawable.close_rounded,
-                                                ),
+                                                imageVector = if (enabled) CheckRounded else CloseRounded,
                                                 contentDescription = null,
                                                 modifier = Modifier.size(SwitchDefaults.IconSize),
                                             )
@@ -338,7 +345,7 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Icon(
-                                            painter = painterResource(R.drawable.lens_blur),
+                                            imageVector = LensBlurRounded,
                                             contentDescription = stringResource(R.string.settings_blur_effect),
                                             tint = MaterialTheme.colorScheme.onPrimary,
                                         )
@@ -420,7 +427,7 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                                             contentAlignment = Alignment.Center,
                                         ) {
                                             Icon(
-                                                painter = painterResource(R.drawable.mobile_vibrate_filled),
+                                                imageVector = MobileVibrateFilled,
                                                 contentDescription = stringResource(R.string.cd_haptic_icon),
                                                 tint = MaterialTheme.colorScheme.onSecondary,
                                             )
@@ -454,9 +461,7 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                                                 label = "Haptic Switch Icon",
                                             ) { enabled ->
                                                 Icon(
-                                                    painter = painterResource(
-                                                        if (enabled) R.drawable.check_rounded else R.drawable.close_rounded,
-                                                    ),
+                                                    imageVector = if (enabled) CheckRounded else CloseRounded,
                                                     contentDescription = null,
                                                     modifier = Modifier.size(SwitchDefaults.IconSize),
                                                 )
@@ -567,7 +572,7 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Icon(
-                                            painter = painterResource(R.drawable.lens_blur),
+                                            imageVector = LensBlurRounded,
                                             contentDescription = stringResource(R.string.settings_nav_bar_blur_effect),
                                             tint = MaterialTheme.colorScheme.onPrimary,
                                         )
@@ -601,9 +606,7 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                                             label = "NavBar Blur Switch Icon",
                                         ) { enabled ->
                                             Icon(
-                                                painter = painterResource(
-                                                    if (enabled) R.drawable.check_rounded else R.drawable.close_rounded,
-                                                ),
+                                                imageVector = if (enabled) CheckRounded else CloseRounded,
                                                 contentDescription = null,
                                                 modifier = Modifier.size(SwitchDefaults.IconSize),
                                             )
@@ -655,7 +658,7 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Icon(
-                                            painter = painterResource(R.drawable.bottom_navigation),
+                                            imageVector = BottomNavigationFilled,
                                             contentDescription = stringResource(R.string.settings_nav_bar_floating),
                                             tint = if (navBarBlurEffectEnabled) {
                                                 MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
@@ -702,9 +705,7 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
                                             label = "NavBar Floating Switch Icon",
                                         ) { enabled ->
                                             Icon(
-                                                painter = painterResource(
-                                                    if (enabled) R.drawable.check_rounded else R.drawable.close_rounded,
-                                                ),
+                                                imageVector = if (enabled) CheckRounded else CloseRounded,
                                                 contentDescription = null,
                                                 modifier = Modifier.size(SwitchDefaults.IconSize),
                                             )
@@ -791,11 +792,11 @@ private fun AppearanceHero(currentTheme: ThemeMode, amoledMode: Boolean) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
     }
 
-    val iconRes = remember(isDark, amoledMode) {
+    val icon = remember(isDark, amoledMode) {
         if (isDark) {
-            if (amoledMode) R.drawable.night_mode_filled else R.drawable.dark_mode
+            if (amoledMode) ModeNightFilled else DarkModeFilled
         } else {
-            R.drawable.light_mode
+            LightModeFilled
         }
     }
 
@@ -966,7 +967,7 @@ private fun AppearanceHero(currentTheme: ThemeMode, amoledMode: Boolean) {
         val spatialSpecInt = MaterialTheme.motionScheme.slowSpatialSpec<IntOffset>()
 
         AnimatedContent(
-            targetState = iconRes,
+            targetState = icon,
             transitionSpec = {
                 (
                     fadeIn(animationSpec = effectsSpec) +
@@ -1012,7 +1013,7 @@ private fun AppearanceHero(currentTheme: ThemeMode, amoledMode: Boolean) {
             }
 
             Icon(
-                painter = painterResource(targetIcon),
+                imageVector = targetIcon,
                 contentDescription = null,
                 modifier = Modifier
                     .fillMaxSize()

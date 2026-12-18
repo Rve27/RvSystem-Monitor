@@ -34,12 +34,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
+import com.rve.systemmonitor.ui.icons.ResetSettingsRounded
 
 /**
  * A reusable card for settings that involve a slider.
@@ -161,7 +161,7 @@ fun SettingsSliderCard(
                                     modifier = Modifier.size(24.dp),
                                 ) {
                                     Icon(
-                                        painter = painterResource(R.drawable.reset_settings_rounded),
+                                        imageVector = ResetSettingsRounded,
                                         contentDescription = stringResource(R.string.cd_reset_to_default),
                                         modifier = Modifier.size(16.dp),
                                         tint = MaterialTheme.colorScheme.primary,

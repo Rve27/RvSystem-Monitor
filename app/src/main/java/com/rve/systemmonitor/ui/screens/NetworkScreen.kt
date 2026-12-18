@@ -59,7 +59,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLocale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -90,6 +89,9 @@ import com.rve.systemmonitor.ui.components.card.OverviewCard
 import com.rve.systemmonitor.ui.components.dialog.InfoDialog
 import com.rve.systemmonitor.ui.components.layout.ScreenLazyColumn
 import com.rve.systemmonitor.ui.components.topProgressiveBlur
+import com.rve.systemmonitor.ui.icons.ErrorFilled
+import com.rve.systemmonitor.ui.icons.InfoFilled
+import com.rve.systemmonitor.ui.icons.NetworkCheckRounded
 import com.rve.systemmonitor.ui.icons.Public
 import com.rve.systemmonitor.ui.icons.WifiRounded
 import com.rve.systemmonitor.ui.utils.formatBytes
@@ -154,11 +156,7 @@ fun NetworkScreen(onNavigateBack: () -> Unit, viewModel: NetworkViewModel = hilt
 }
 
 @Composable
-private fun NetworkScreenContent(
-    uiState: NetworkUiState,
-    backdrop: Backdrop,
-    contentPadding: PaddingValues,
-) {
+private fun NetworkScreenContent(uiState: NetworkUiState, backdrop: Backdrop, contentPadding: PaddingValues) {
     var selectedInterface by remember { mutableStateOf<NetworkInterface?>(null) }
 
     selectedInterface?.let { iface ->
@@ -664,7 +662,7 @@ private fun SpeedTestCard(backdrop: Backdrop, viewModel: SpeedTestViewModel = hi
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.network_check),
+                    imageVector = NetworkCheckRounded,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp),
@@ -1085,7 +1083,7 @@ private fun SpeedTestFailedContent(failed: SpeedTestState.Failed, onRetry: () ->
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Icon(
-                painter = painterResource(R.drawable.error),
+                imageVector = ErrorFilled,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(20.dp),
@@ -1133,7 +1131,7 @@ private fun SpeedTestButton(text: String, onClick: () -> Unit, backdrop: Backdro
         modifier = Modifier.fillMaxWidth(),
     ) {
         Icon(
-            painter = painterResource(R.drawable.network_check),
+            imageVector = NetworkCheckRounded,
             contentDescription = null,
             modifier = Modifier.size(18.dp),
         )
@@ -1223,7 +1221,7 @@ private fun InterfacesEmptyState() {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                painter = painterResource(R.drawable.info_filled),
+                imageVector = InfoFilled,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
             )

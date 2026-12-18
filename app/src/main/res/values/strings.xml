@@ -295,6 +295,8 @@
     <string name="settings_item_monitoring_desc">Update intervals and graph history</string>
     <string name="settings_item_rust_library">Rust Library</string>
     <string name="settings_item_rust_library_desc">Native core specifications and API reference</string>
+    <string name="settings_developer_options">Developer Options</string>
+    <string name="settings_developer_options_description">Test setup flow and update dialogs</string>
     <string name="settings_item_about">About</string>
     <string name="settings_item_about_desc">Developer and project information</string>
 
@@ -357,6 +359,8 @@
     <string name="label_testing">Testing</string>
     <string name="settings_test_setup_flow">Test Setup Flow</string>
     <string name="settings_test_setup_description">Launch setup without resetting app settings</string>
+    <string name="settings_test_update_dialog">Test Update Dialog</string>
+    <string name="settings_test_update_description">Preview update and download dialogs without downloading files or changing settings</string>
 
     <!-- Shizuku -->
     <string name="label_shizuku">Privileged Access</string>

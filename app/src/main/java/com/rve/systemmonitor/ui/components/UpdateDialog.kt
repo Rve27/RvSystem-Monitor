@@ -46,8 +46,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -60,6 +60,10 @@ import androidx.core.content.FileProvider
 import com.rve.systemmonitor.R
 import com.rve.systemmonitor.domain.model.GitHubRelease
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
+import com.rve.systemmonitor.ui.icons.ApkInstallFilled
+import com.rve.systemmonitor.ui.icons.CloseRounded
+import com.rve.systemmonitor.ui.icons.Download2Filled
+import com.rve.systemmonitor.ui.icons.UpdateRounded
 import com.rve.systemmonitor.ui.viewmodel.UpdateUiState
 import java.io.File
 
@@ -79,7 +83,7 @@ fun UpdateDialog(
             var showPauseDialog by remember { mutableStateOf(false) }
 
             UpdateDialogSurface(
-                iconRes = R.drawable.download_2_filled,
+                icon = Download2Filled,
                 title = stringResource(R.string.update_available_title),
                 subtitle = uiState.release.name.ifBlank { uiState.release.tagName },
                 onDismiss = onDismiss,
@@ -128,7 +132,7 @@ fun UpdateDialog(
             var showCancelConfirmation by remember { mutableStateOf(false) }
 
             UpdateDialogSurface(
-                iconRes = R.drawable.update_rounded,
+                icon = UpdateRounded,
                 title = stringResource(R.string.downloading_update_title),
                 subtitle = stringResource(R.string.downloading_update_subtitle),
                 canDismiss = false,
@@ -185,7 +189,7 @@ fun UpdateDialog(
 
         is UpdateUiState.ReadyToInstall -> {
             UpdateDialogSurface(
-                iconRes = R.drawable.apk_install_filled,
+                icon = ApkInstallFilled,
                 title = stringResource(R.string.update_ready_title),
                 subtitle = stringResource(R.string.update_ready_subtitle),
                 onDismiss = onDismiss,
@@ -220,7 +224,7 @@ fun UpdateDialog(
 
         is UpdateUiState.Error -> {
             UpdateDialogSurface(
-                iconRes = R.drawable.close_rounded,
+                icon = CloseRounded,
                 title = stringResource(R.string.update_failed_title),
                 subtitle = stringResource(R.string.update_failed_subtitle),
                 isError = true,
@@ -250,7 +254,7 @@ fun UpdateDialog(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun UpdateDialogSurface(
-    iconRes: Int,
+    icon: ImageVector,
     title: String,
     subtitle: String,
     canDismiss: Boolean = true,
@@ -304,7 +308,7 @@ private fun UpdateDialogSurface(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        painter = painterResource(iconRes),
+                        imageVector = icon,
                         contentDescription = null,
                         tint = if (isError) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(30.dp),

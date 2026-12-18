@@ -9,7 +9,6 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlexBox
-import androidx.compose.foundation.layout.FlexBoxConfig
 import androidx.compose.foundation.layout.FlexWrap
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -36,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -56,12 +54,15 @@ import com.rve.systemmonitor.ui.components.haptic.hapticClickable
 import com.rve.systemmonitor.ui.components.item.InfoItem
 import com.rve.systemmonitor.ui.components.layout.ScreenLazyColumn
 import com.rve.systemmonitor.ui.components.row.TwoColumnInfoRow
+import com.rve.systemmonitor.ui.icons.ArrowForwardiOSRounded
+import com.rve.systemmonitor.ui.icons.HelpFilled
 import com.rve.systemmonitor.ui.icons.MemoryFilled
+import com.rve.systemmonitor.ui.icons.TimelineRounded
 import com.rve.systemmonitor.ui.utils.rememberLifecycleAwareState
 import com.rve.systemmonitor.ui.viewmodel.CPUViewModel
 import com.rve.systemmonitor.utils.TemperatureUnit
-import java.util.Locale
 import kotlinx.collections.immutable.persistentListOf
+import java.util.Locale
 
 @Composable
 fun CPUScreen(isActive: Boolean, onNavigateToCpuTimes: () -> Unit, viewModel: CPUViewModel = hiltViewModel()) {
@@ -143,7 +144,7 @@ private fun CPUOverviewCard(cpu: CPU, temperatureUnit: TemperatureUnit, onHelpCl
                         modifier = Modifier.size(24.dp),
                     ) {
                         Icon(
-                            painter = painterResource(R.drawable.help_filled),
+                            imageVector = HelpFilled,
                             contentDescription = stringResource(R.string.cd_help),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(24.dp),
@@ -249,7 +250,7 @@ private fun CpuTimesButton(onClick: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Icon(
-                painter = painterResource(R.drawable.timeline_rounded),
+                imageVector = TimelineRounded,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(24.dp),
@@ -261,7 +262,7 @@ private fun CpuTimesButton(onClick: () -> Unit) {
                 modifier = Modifier.weight(1f),
             )
             Icon(
-                painter = painterResource(R.drawable.arrow_forward_ios_new),
+                imageVector = ArrowForwardiOSRounded,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp),

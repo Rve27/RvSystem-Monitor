@@ -27,6 +27,9 @@ sealed interface Route : NavKey {
     data object AppSettings : Route
 
     @Serializable
+    data object DeveloperOptions : Route
+
+    @Serializable
     data object RustLibrary : Route
 
     @Serializable
