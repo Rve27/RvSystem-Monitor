@@ -242,6 +242,8 @@
     <string name="settings_item_monitoring_desc">Interval pamutahiran jeung riwayat grafik</string>
     <string name="settings_item_rust_library">Pustaka Rust</string>
     <string name="settings_item_rust_library_desc">Spésifikasi inti native jeung rujukan API</string>
+    <string name="settings_developer_options">Pilihan Pamekar</string>
+    <string name="settings_developer_options_description">Uji alur setelan jeung dialog pamutahiran</string>
     <string name="settings_item_about">Ngeunaan</string>
     <string name="settings_item_about_desc">Informasi pamekar jeung proyék</string>
 

@@ -27,6 +27,7 @@ import com.rve.systemmonitor.ui.screens.AppSettingsScreen
 import com.rve.systemmonitor.ui.screens.AppearanceSettingsScreen
 import com.rve.systemmonitor.ui.screens.AutoToggleSettingsScreen
 import com.rve.systemmonitor.ui.screens.CpuTimesScreen
+import com.rve.systemmonitor.ui.screens.DeveloperOptionsScreen
 import com.rve.systemmonitor.ui.screens.GPUScreen
 import com.rve.systemmonitor.ui.screens.MonitoringSettingsScreen
 import com.rve.systemmonitor.ui.screens.NetworkScreen
@@ -150,6 +151,7 @@ private fun EntryProviderScope<NavKey>.settingsSection(navigator: Navigator) {
             onNavigateToMonitoring = dropUnlessResumed { navigator.navigate(Route.MonitoringSettings) },
             onNavigateToOverlay = dropUnlessResumed { navigator.navigate(Route.OverlaySettings) },
             onNavigateToRustLibrary = dropUnlessResumed { navigator.navigate(Route.RustLibrary) },
+            onNavigateToDeveloperOptions = dropUnlessResumed { navigator.navigate(Route.DeveloperOptions) },
             onNavigateToAbout = dropUnlessResumed { navigator.navigate(Route.About) },
         )
     }
@@ -162,6 +164,12 @@ private fun EntryProviderScope<NavKey>.settingsSection(navigator: Navigator) {
 
     entry<Route.AppSettings> {
         AppSettingsScreen(
+            onNavigateBack = dropUnlessResumed { navigator.goBack() },
+        )
+    }
+
+    entry<Route.DeveloperOptions> {
+        DeveloperOptionsScreen(
             onNavigateBack = dropUnlessResumed { navigator.goBack() },
             onNavigateToSetup = dropUnlessResumed {
                 navigator.navigate(Route.Setup(isTestFlow = true))

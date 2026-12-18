@@ -42,17 +42,30 @@ class NavigatorTest {
     }
 
     @Test
-    fun completeSetup_testFlow_popsBackToAppSettings() {
+    fun completeSetup_testFlow_popsBackToDeveloperOptions() {
         val backStack = NavBackStack<NavKey>(
             Route.Main,
             Route.Settings,
-            Route.AppSettings,
+            Route.DeveloperOptions,
             Route.Setup(isTestFlow = true),
         )
         val navigator = Navigator(backStack)
 
         navigator.completeSetup(isTestFlow = true)
 
-        assertEquals(listOf(Route.Main, Route.Settings, Route.AppSettings), backStack.toList())
+        assertEquals(listOf(Route.Main, Route.Settings, Route.DeveloperOptions), backStack.toList())
+    }
+
+    @Test
+    fun developerOptions_ignoresDuplicate_andReturnsToSettings() {
+        val backStack = NavBackStack<NavKey>(Route.Main, Route.Settings)
+        val navigator = Navigator(backStack)
+
+        navigator.navigate(Route.DeveloperOptions)
+        navigator.navigate(Route.DeveloperOptions)
+        assertEquals(listOf(Route.Main, Route.Settings, Route.DeveloperOptions), backStack.toList())
+
+        navigator.goBack()
+        assertEquals(listOf(Route.Main, Route.Settings), backStack.toList())
     }
 }

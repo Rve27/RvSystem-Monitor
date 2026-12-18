@@ -242,6 +242,8 @@
     <string name="settings_item_monitoring_desc">Interval pembaruan lan riwayat grafik</string>
     <string name="settings_item_rust_library">Pustaka Rust</string>
     <string name="settings_item_rust_library_desc">Spesifikasi inti native lan referensi API</string>
+    <string name="settings_developer_options">Opsi Pangembang</string>
+    <string name="settings_developer_options_description">Tes alur setelan lan dialog pembaruan</string>
     <string name="settings_item_about">Babagan</string>
     <string name="settings_item_about_desc">Informasi pangembang lan proyek</string>
 

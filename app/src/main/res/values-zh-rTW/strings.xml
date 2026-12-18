@@ -238,6 +238,8 @@
     <string name="settings_item_monitoring_desc">更新間隔和圖表歷史記錄</string>
     <string name="settings_item_rust_library">Rust 庫</string>
     <string name="settings_item_rust_library_desc">原生核心規格和 API 參考</string>
+    <string name="settings_developer_options">開發者選項</string>
+    <string name="settings_developer_options_description">測試設定流程和更新對話框</string>
     <string name="settings_item_about">關於</string>
     <string name="settings_item_about_desc">開發者和項目資訊</string>
 

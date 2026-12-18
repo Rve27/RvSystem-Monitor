@@ -46,6 +46,7 @@ import com.rve.systemmonitor.ui.icons.BuildFilled
 import com.rve.systemmonitor.ui.icons.DvrFilled
 import com.rve.systemmonitor.ui.icons.InfoFilled
 import com.rve.systemmonitor.ui.icons.LayersFilled
+import com.rve.systemmonitor.ui.icons.LogoDevFilled
 
 private data class SettingsItem(val title: String, val subtitle: String, val icon: ImageVector, val onClick: () -> Unit)
 
@@ -57,6 +58,7 @@ fun SettingsScreen(
     onNavigateToMonitoring: () -> Unit,
     onNavigateToOverlay: () -> Unit,
     onNavigateToRustLibrary: () -> Unit,
+    onNavigateToDeveloperOptions: () -> Unit,
     onNavigateToAbout: () -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -71,6 +73,7 @@ fun SettingsScreen(
         onNavigateToMonitoring,
         onNavigateToOverlay,
         onNavigateToRustLibrary,
+        onNavigateToDeveloperOptions,
         onNavigateToAbout,
     ) {
         listOf(
@@ -103,6 +106,12 @@ fun SettingsScreen(
                 subtitle = context.getString(R.string.settings_item_rust_library_desc),
                 icon = rustLogo,
                 onClick = onNavigateToRustLibrary,
+            ),
+            SettingsItem(
+                title = context.getString(R.string.settings_developer_options),
+                subtitle = context.getString(R.string.settings_developer_options_description),
+                icon = LogoDevFilled,
+                onClick = onNavigateToDeveloperOptions,
             ),
             SettingsItem(
                 title = context.getString(R.string.settings_item_about),
