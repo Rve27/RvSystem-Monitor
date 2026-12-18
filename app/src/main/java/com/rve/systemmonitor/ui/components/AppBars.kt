@@ -3,7 +3,6 @@
 package com.rve.systemmonitor.ui.components
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.scaleIn
@@ -21,10 +20,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.PlainTooltip
@@ -41,6 +40,7 @@ import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -262,9 +262,6 @@ fun ExitUntilCollapsedMediumTopAppBar(
     val collapsedFraction by remember(scrollBehavior) {
         computedStateOf { scrollBehavior.state.collapsedFraction.coerceIn(0f, 1f) }
     }
-    val isCollapsed by remember(scrollBehavior) {
-        computedStateOf { scrollBehavior.state.collapsedFraction > 0.5f }
-    }
     val blurEnabled = LocalBlurEffectMode.current != BlurEffectMode.DISABLED
     val fadeColor = MaterialTheme.colorScheme.background
     // Sampled smoothstep alpha: the fade eases out with zero slope where it reaches
@@ -330,29 +327,27 @@ fun ExitUntilCollapsedMediumTopAppBar(
                             collapsedFraction = collapsedFraction,
                         )
                     } else {
-                        Crossfade(
-                            targetState = isCollapsed,
-                            animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                        ) { scrolled ->
-                            if (scrolled) {
-                                FilledIconButton(
-                                    onClick = rememberHapticOnClick(onNavigateBack),
-                                ) {
-                                    Icon(
-                                        imageVector = ArrowBackiOSRounded,
-                                        contentDescription = stringResource(R.string.cd_back),
-                                    )
-                                }
-                            } else {
-                                FilledTonalIconButton(
-                                    onClick = rememberHapticOnClick(onNavigateBack),
-                                ) {
-                                    Icon(
-                                        imageVector = ArrowBackiOSRounded,
-                                        contentDescription = stringResource(R.string.cd_back),
-                                    )
-                                }
-                            }
+                        // Single button whose colors interpolate with the same collapse
+                        // fraction as the glass variant, instead of switching at 0.5.
+                        FilledTonalIconButton(
+                            onClick = rememberHapticOnClick(onNavigateBack),
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = androidx.compose.ui.graphics.lerp(
+                                    MaterialTheme.colorScheme.secondaryContainer,
+                                    MaterialTheme.colorScheme.primary,
+                                    collapsedFraction,
+                                ),
+                                contentColor = androidx.compose.ui.graphics.lerp(
+                                    MaterialTheme.colorScheme.onSecondaryContainer,
+                                    MaterialTheme.colorScheme.onPrimary,
+                                    collapsedFraction,
+                                ),
+                            ),
+                        ) {
+                            Icon(
+                                imageVector = ArrowBackiOSRounded,
+                                contentDescription = stringResource(R.string.cd_back),
+                            )
                         }
                     }
                 }
@@ -383,10 +378,15 @@ private fun LiquidGlassBackButton(
 ) {
     val blurRadiusScale = LocalBlurEffectMode.current.radiusScale
     val animationScope = rememberCoroutineScope()
+    // Keep the InteractiveHighlight instance stable across recompositions (so its press
+    // animation is never reset), but let its stateProgress lambda read the *current*
+    // collapse fraction. Capturing collapsedFraction directly here would freeze the value
+    // from first composition, because remember(animationScope) never re-executes.
+    val collapsedFractionState = rememberUpdatedState(collapsedFraction)
     val interactiveHighlight = remember(animationScope) {
         InteractiveHighlight(
             animationScope = animationScope,
-            stateProgress = { collapsedFraction },
+            stateProgress = { collapsedFractionState.value },
         )
     }
 
