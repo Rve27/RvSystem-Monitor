@@ -371,11 +371,7 @@ fun ExitUntilCollapsedMediumTopAppBar(
  * the solid filled buttons are the fallback when blur is disabled.
  */
 @Composable
-private fun LiquidGlassBackButton(
-    onNavigateBack: () -> Unit,
-    backdrop: Backdrop,
-    collapsedFraction: Float,
-) {
+private fun LiquidGlassBackButton(onNavigateBack: () -> Unit, backdrop: Backdrop, collapsedFraction: Float) {
     val blurRadiusScale = LocalBlurEffectMode.current.radiusScale
     val animationScope = rememberCoroutineScope()
     // Keep the InteractiveHighlight instance stable across recompositions (so its press
