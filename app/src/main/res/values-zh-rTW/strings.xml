@@ -48,6 +48,9 @@
     <string name="home_title_processor">處理器</string>
     <string name="home_title_graphics">圖形</string>
     <string name="home_title_network">網路</string>
+    <string name="home_title_sensors">感測器</string>
+    <string name="home_sensors_count">%1$d 個感測器</string>
+    <string name="home_sensors_subhead">動作、環境與位置感測器</string>
     <string name="home_os_name_version">%1$s %2$s</string>
     <string name="home_badge_api">API %1$s</string>
     <string name="home_badge_patch">修補程式：%1$s</string>
@@ -80,6 +83,43 @@
     <string name="cpu_core_label">核心 %1$d</string>
     <string name="cpu_label_minimum">最小值</string>
     <string name="cpu_label_maximum">最大值</string>
+
+    <!-- Sensors Screen -->
+    <string name="title_sensors">感測器</string>
+    <string name="sensors_live_values">即時數值</string>
+    <string name="sensors_values_unavailable">此感測器的即時數值無法使用</string>
+    <string name="sensors_select_prompt">選取感測器以查看詳細資料</string>
+    <string name="sensors_empty">此裝置上找不到感測器</string>
+    <string name="sensors_label_type">類型</string>
+    <string name="sensors_label_string_type">字串類型</string>
+    <string name="sensors_label_vendor">供應商</string>
+    <string name="sensors_label_version">版本</string>
+    <string name="sensors_label_resolution">解析度</string>
+    <string name="sensors_label_max_range">最大範圍</string>
+    <string name="sensors_label_power">功耗</string>
+    <string name="sensors_label_min_delay">最小延遲</string>
+    <string name="sensors_label_max_delay">最大延遲</string>
+    <string name="sensors_label_reporting_mode">回報模式</string>
+    <string name="sensors_label_wake_up">喚醒感測器</string>
+    <string name="sensors_value_yes">是</string>
+    <string name="sensors_value_no">否</string>
+    <string name="sensors_light_level_dark">暗</string>
+    <string name="sensors_light_level_dim">昏暗</string>
+    <string name="sensors_light_level_indoor">室內</string>
+    <string name="sensors_light_level_shade">陰影處</string>
+    <string name="sensors_light_level_sun">陽光直射</string>
+    <string name="sensors_proximity_near">近</string>
+    <string name="sensors_proximity_far">遠</string>
+    <string name="sensors_orientation_portrait">直向</string>
+    <string name="sensors_orientation_landscape">橫向</string>
+    <string name="sensors_orientation_reverse_portrait">反向直向</string>
+    <string name="sensors_orientation_reverse_landscape">反向橫向</string>
+    <string name="sensors_orientation_undetermined">未確定</string>
+    <string name="sensors_orientation_recent">最近狀態</string>
+    <string name="sensors_channel_slot">槽位 %1$d</string>
+    <string name="sensors_channel_changing">變化中（%1$d）</string>
+    <string name="sensors_channel_steady">穩定（%1$d）</string>
+    <string name="sensors_channel_silent_note">槽位 %1$s 維持為零</string>
 
     <!-- GPU Screen -->
     <string name="title_graphics_info">圖形資訊</string>
