@@ -3,9 +3,7 @@
 package com.rve.systemmonitor.ui.components
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.EnterExitState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
@@ -22,10 +20,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.PlainTooltip
@@ -42,6 +40,7 @@ import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -260,8 +259,8 @@ fun ExitUntilCollapsedMediumTopAppBar(
     scrollBehavior: TopAppBarScrollBehavior,
     backdrop: Backdrop,
 ) {
-    val isCollapsed by remember(scrollBehavior) {
-        computedStateOf { scrollBehavior.state.collapsedFraction > 0.5f }
+    val collapsedFraction by remember(scrollBehavior) {
+        computedStateOf { scrollBehavior.state.collapsedFraction.coerceIn(0f, 1f) }
     }
     val blurEnabled = LocalBlurEffectMode.current != BlurEffectMode.DISABLED
     val fadeColor = MaterialTheme.colorScheme.background
@@ -293,17 +292,12 @@ fun ExitUntilCollapsedMediumTopAppBar(
 
         MediumTopAppBar(
             title = {
-                val titleStartPadding = animateDpAsState(
-                    targetValue = if (isCollapsed) 6.dp else 0.dp,
-                    animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-                    label = "titleStartPadding",
-                )
                 Text(
                     text = title,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.layout { measurable, constraints ->
-                        val startPx = titleStartPadding.value.coerceAtLeast(0.dp).roundToPx()
+                        val startPx = (6.dp * collapsedFraction).roundToPx()
                         val placeable = measurable.measure(constraints.offset(horizontal = -startPx))
                         layout(
                             width = constraints.constrainWidth(placeable.width + startPx),
@@ -330,31 +324,30 @@ fun ExitUntilCollapsedMediumTopAppBar(
                         LiquidGlassBackButton(
                             onNavigateBack = onNavigateBack,
                             backdrop = backdrop,
+                            collapsedFraction = collapsedFraction,
                         )
                     } else {
-                        Crossfade(
-                            targetState = isCollapsed,
-                            animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                        ) { scrolled ->
-                            if (scrolled) {
-                                FilledIconButton(
-                                    onClick = rememberHapticOnClick(onNavigateBack),
-                                ) {
-                                    Icon(
-                                        imageVector = ArrowBackiOSRounded,
-                                        contentDescription = stringResource(R.string.cd_back),
-                                    )
-                                }
-                            } else {
-                                FilledTonalIconButton(
-                                    onClick = rememberHapticOnClick(onNavigateBack),
-                                ) {
-                                    Icon(
-                                        imageVector = ArrowBackiOSRounded,
-                                        contentDescription = stringResource(R.string.cd_back),
-                                    )
-                                }
-                            }
+                        // Single button whose colors interpolate with the same collapse
+                        // fraction as the glass variant, instead of switching at 0.5.
+                        FilledTonalIconButton(
+                            onClick = rememberHapticOnClick(onNavigateBack),
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = androidx.compose.ui.graphics.lerp(
+                                    MaterialTheme.colorScheme.secondaryContainer,
+                                    MaterialTheme.colorScheme.primary,
+                                    collapsedFraction,
+                                ),
+                                contentColor = androidx.compose.ui.graphics.lerp(
+                                    MaterialTheme.colorScheme.onSecondaryContainer,
+                                    MaterialTheme.colorScheme.onPrimary,
+                                    collapsedFraction,
+                                ),
+                            ),
+                        ) {
+                            Icon(
+                                imageVector = ArrowBackiOSRounded,
+                                contentDescription = stringResource(R.string.cd_back),
+                            )
                         }
                     }
                 }
@@ -378,37 +371,24 @@ fun ExitUntilCollapsedMediumTopAppBar(
  * the solid filled buttons are the fallback when blur is disabled.
  */
 @Composable
-private fun LiquidGlassBackButton(onNavigateBack: () -> Unit, backdrop: Backdrop) {
+private fun LiquidGlassBackButton(onNavigateBack: () -> Unit, backdrop: Backdrop, collapsedFraction: Float) {
     val blurRadiusScale = LocalBlurEffectMode.current.radiusScale
     val animationScope = rememberCoroutineScope()
+    // Keep the InteractiveHighlight instance stable across recompositions (so its press
+    // animation is never reset), but let its stateProgress lambda read the *current*
+    // collapse fraction. Capturing collapsedFraction directly here would freeze the value
+    // from first composition, because remember(animationScope) never re-executes.
+    val collapsedFractionState = rememberUpdatedState(collapsedFraction)
     val interactiveHighlight = remember(animationScope) {
-        InteractiveHighlight(animationScope = animationScope)
+        InteractiveHighlight(
+            animationScope = animationScope,
+            stateProgress = { collapsedFractionState.value },
+        )
     }
 
     Box(
         Modifier
             .size(40.dp)
-            .drawBackdrop(
-                backdrop = backdrop,
-                shape = { CircleShape },
-                effects = {
-                    vibrancy()
-                    backdropBlur(2.dp.toPx() * blurRadiusScale)
-                    lens(
-                        refractionHeight = 12.dp.toPx() * blurRadiusScale,
-                        refractionAmount = 24.dp.toPx() * blurRadiusScale,
-                        chromaticAberration = true,
-                    )
-                },
-                // No drop shadow under the glass button; the edge highlight stays.
-                shadow = { null },
-                layerBlock = {
-                    val progress = interactiveHighlight.pressProgress
-                    val scale = lerp(1f, 1f + 4.dp.toPx() / size.height, progress)
-                    scaleX = scale
-                    scaleY = scale
-                },
-            )
             .then(interactiveHighlight.modifier)
             .then(interactiveHighlight.gestureModifier)
             .hapticClickable(
@@ -418,6 +398,32 @@ private fun LiquidGlassBackButton(onNavigateBack: () -> Unit, backdrop: Backdrop
             ),
         contentAlignment = Alignment.Center,
     ) {
+        Box(
+            Modifier
+                .matchParentSize()
+                .graphicsLayer {
+                    alpha = lerp(0f, 1f, collapsedFraction)
+                    val press = interactiveHighlight.pressProgress
+                    val scale = lerp(1f, 1f + 4.dp.toPx() / size.height, press)
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .drawBackdrop(
+                    backdrop = backdrop,
+                    shape = { CircleShape },
+                    effects = {
+                        vibrancy()
+                        backdropBlur(2.dp.toPx() * blurRadiusScale)
+                        lens(
+                            refractionHeight = 12.dp.toPx() * blurRadiusScale * collapsedFraction,
+                            refractionAmount = 24.dp.toPx() * blurRadiusScale * collapsedFraction,
+                            chromaticAberration = true,
+                        )
+                    },
+                    // No drop shadow under the glass button; the edge highlight stays.
+                    shadow = { null },
+                ),
+        )
         Icon(
             imageVector = ArrowBackiOSRounded,
             contentDescription = stringResource(R.string.cd_back),

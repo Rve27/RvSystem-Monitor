@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 // Ported from Kyant0/AndroidLiquidGlass (kmp branch), catalog/utils/InteractiveHighlight.kt
 class InteractiveHighlight(
     val animationScope: CoroutineScope,
+    val stateProgress: () -> Float = { 0f },
     val position: (size: Size, offset: Offset) -> Offset = { _, offset -> offset },
 ) {
 
@@ -60,7 +61,9 @@ half4 main(float2 coord) {
 
     val modifier: Modifier =
         Modifier.drawWithContent {
-            val progress = pressProgressAnimation.value
+            val pressProgress = pressProgressAnimation.value
+            val stateProgressValue = stateProgress()
+            val progress = maxOf(pressProgress, stateProgressValue)
             if (progress > 0f) {
                 if (shader != null) {
                     drawRect(
@@ -68,14 +71,20 @@ half4 main(float2 coord) {
                         blendMode = BlendMode.Plus,
                     )
                     shader.apply {
-                        val position = position(size, positionAnimation.value)
+                        val interactionPosition = position(size, positionAnimation.value)
+                        val highlightPosition = if (stateProgressValue > 0f) {
+                            val center = Offset(size.width / 2f, size.height / 2f)
+                            center + (interactionPosition - center) * pressProgress.coerceIn(0f, 1f)
+                        } else {
+                            interactionPosition
+                        }
                         setFloatUniform("size", size.width, size.height)
                         setColorUniform("color", Color.White.copy(0.15f * progress))
                         setFloatUniform("radius", size.minDimension * 1.5f)
                         setFloatUniform(
                             "position",
-                            position.x.fastCoerceIn(0f, size.width),
-                            position.y.fastCoerceIn(0f, size.height),
+                            highlightPosition.x.fastCoerceIn(0f, size.width),
+                            highlightPosition.y.fastCoerceIn(0f, size.height),
                         )
                     }
                     drawRect(
