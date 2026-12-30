@@ -47,7 +47,6 @@ import com.rve.systemmonitor.ui.icons.ArrowForwardiOSRounded
 import com.rve.systemmonitor.ui.icons.HomeStorageGearFilled
 import com.rve.systemmonitor.ui.icons.UpdateRounded
 import com.rve.systemmonitor.ui.viewmodel.UpdateUiState
-import kotlinx.collections.immutable.persistentListOf
 
 @Composable
 fun DeveloperOptionsScreen(onNavigateBack: () -> Unit, onNavigateToSetup: () -> Unit) {
@@ -108,7 +107,7 @@ fun DeveloperOptionsScreen(onNavigateBack: () -> Unit, onNavigateToSetup: () -> 
                                     tagName = "v${BuildConfig.VERSION_NAME}",
                                     name = title,
                                     body = description,
-                                    assets = persistentListOf(),
+                                    assets = emptyList(),
                                 ),
                             )
                         },

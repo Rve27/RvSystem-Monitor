@@ -1,6 +1,7 @@
 package com.rve.systemmonitor.ui.screens
 
 import android.net.Uri
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -29,6 +30,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -65,8 +67,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.rve.systemmonitor.BuildConfig
@@ -83,8 +87,11 @@ import com.rve.systemmonitor.ui.icons.CloudUploadFilled
 import com.rve.systemmonitor.ui.icons.DeviceThermostatRounded
 import com.rve.systemmonitor.ui.icons.RestorePageFilled
 import com.rve.systemmonitor.ui.icons.TranslateRounded
+import com.rve.systemmonitor.ui.icons.TravelExploreRounded
 import com.rve.systemmonitor.ui.icons.UpdateRounded
 import com.rve.systemmonitor.ui.viewmodel.SettingsViewModel
+import com.rve.systemmonitor.ui.viewmodel.UpdateUiState
+import com.rve.systemmonitor.ui.viewmodel.UpdateViewModel
 import com.rve.systemmonitor.utils.AppLanguage
 import com.rve.systemmonitor.utils.TemperatureUnit
 import java.time.LocalDate
@@ -314,6 +321,8 @@ private fun AppSettingsScreenContent(
                                     },
                                 )
                             }
+
+                            CheckUpdatesNowRow()
                         }
                     }
                 }
@@ -774,6 +783,82 @@ private fun AppSettingsScreenContent(
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun CheckUpdatesNowRow() {
+    // Update dialogs are hosted by MainActivity, so the manual check has to reuse its
+    // activity-scoped ViewModel rather than the nav-entry-scoped default.
+    val updateViewModel: UpdateViewModel? = (LocalActivity.current as? ViewModelStoreOwner)
+        ?.let { owner -> viewModel<UpdateViewModel>(viewModelStoreOwner = owner) }
+
+    if (updateViewModel == null) return
+
+    val uiState by updateViewModel.uiState.collectAsStateWithLifecycle(initialValue = UpdateUiState.Idle)
+    val isChecking = uiState is UpdateUiState.Checking
+
+    HorizontalDivider(
+        modifier = Modifier.padding(horizontal = 20.dp),
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+    )
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .hapticClickable(enabled = !isChecking) { updateViewModel.checkForUpdates(manual = true) }
+            .padding(horizontal = 20.dp, vertical = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.primary),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = TravelExploreRounded,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSecondary,
+            )
+        }
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.settings_check_updates_now),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = stringResource(
+                    if (isChecking) {
+                        R.string.settings_check_updates_now_checking
+                    } else {
+                        R.string.settings_check_updates_now_description
+                    },
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        if (isChecking) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(18.dp),
+                strokeWidth = 2.dp,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        } else {
+            Icon(
+                imageVector = ArrowForwardiOSRounded,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                modifier = Modifier.size(16.dp),
+            )
+        }
     }
 }
 

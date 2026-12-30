@@ -282,6 +282,9 @@
     <string name="label_updates">Обновления</string>
     <string name="settings_check_for_updates">Проверить обновления</string>
     <string name="settings_check_updates_description">Автоматически проверять обновления при запуске</string>
+    <string name="settings_check_updates_now">Проверить обновления сейчас</string>
+    <string name="settings_check_updates_now_description">Проверьте вручную, даже если автоматическая проверка отключена или приостановлена</string>
+    <string name="settings_check_updates_now_checking">Ищем новую версию…</string>
     <string name="label_testing">Тестирование</string>
     <string name="settings_test_setup_flow">Тест мастера настройки</string>
     <string name="settings_test_setup_description">Запустить первоначальную настройку без сброса параметров приложения</string>
@@ -383,6 +386,13 @@
 
     <!-- Update Dialog -->
     <string name="update_available_title">Доступно обновление</string>
+    <string name="checking_for_updates_title">Проверка обновлений</string>
+    <string name="checking_for_updates_subtitle">Загружаем последний выпуск с GitHub</string>
+    <string name="checking_for_updates_message">Обычно это занимает несколько секунд</string>
+    <string name="up_to_date_title">Обновлений нет</string>
+    <string name="up_to_date_subtitle">Новая версия недоступна</string>
+    <string name="up_to_date_version_title">Текущая версия</string>
+    <string name="up_to_date_version_description">Версия %1$s — последний выпуск</string>
     <string name="downloading_update_title">Скачивание обновления</string>
     <string name="downloading_update_subtitle">Не закрывайте приложение, пока APK-файл не будет готов.</string>
     <string name="download_progress_label">Прогресс скачивания</string>

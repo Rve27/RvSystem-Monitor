@@ -322,6 +322,9 @@
     <string name="label_updates">更新</string>
     <string name="settings_check_for_updates">檢查更新</string>
     <string name="settings_check_updates_description">啓動時自動檢查更新</string>
+    <string name="settings_check_updates_now">立即檢查更新</string>
+    <string name="settings_check_updates_now_description">即使自動檢查已關閉或暫停，仍可手動檢查</string>
+    <string name="settings_check_updates_now_checking">正在檢查新版本…</string>
     <string name="label_backup">備份與恢復</string>
     <string name="settings_export_title">匯出設定</string>
     <string name="settings_export_description">將所有設定保存為 JSON 檔案</string>
@@ -462,6 +465,13 @@
 
     <!-- Update Dialog -->
     <string name="update_available_title">有可用更新</string>
+    <string name="checking_for_updates_title">正在檢查更新</string>
+    <string name="checking_for_updates_subtitle">正在從 GitHub 取得最新版本</string>
+    <string name="checking_for_updates_message">通常只需幾秒</string>
+    <string name="up_to_date_title">已是最新版本</string>
+    <string name="up_to_date_subtitle">沒有可用的新版本</string>
+    <string name="up_to_date_version_title">目前版本</string>
+    <string name="up_to_date_version_description">版本 %1$s 已是最新發布版本</string>
     <string name="downloading_update_title">正在下載更新</string>
     <string name="downloading_update_subtitle">請保持應用打開，直到 APK 準備就緒。</string>
     <string name="download_progress_label">下載進度</string>

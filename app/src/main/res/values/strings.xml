@@ -344,6 +344,9 @@
     <string name="label_updates">Updates</string>
     <string name="settings_check_for_updates">Check for Updates</string>
     <string name="settings_check_updates_description">Automatically check for updates on startup</string>
+    <string name="settings_check_updates_now">Check for Updates Now</string>
+    <string name="settings_check_updates_now_description">Check right now, even when automatic checks are off or paused</string>
+    <string name="settings_check_updates_now_checking">Checking for a new version…</string>
     <string name="label_backup">Backup &amp; Restore</string>
     <string name="settings_export_title">Export Settings</string>
     <string name="settings_export_description">Save all settings to a JSON file</string>
@@ -503,6 +506,13 @@
 
     <!-- Update Dialog -->
     <string name="update_available_title">Update available</string>
+    <string name="checking_for_updates_title">Checking for updates</string>
+    <string name="checking_for_updates_subtitle">Looking for the latest release on GitHub.</string>
+    <string name="checking_for_updates_message">This usually only takes a moment.</string>
+    <string name="up_to_date_title">You\'re up to date</string>
+    <string name="up_to_date_subtitle">No newer version is available.</string>
+    <string name="up_to_date_version_title">Current version</string>
+    <string name="up_to_date_version_description">Version %1$s is the latest release.</string>
     <string name="downloading_update_title">Downloading update</string>
     <string name="downloading_update_subtitle">Keep the app open until the APK is ready.</string>
     <string name="download_progress_label">Download progress</string>

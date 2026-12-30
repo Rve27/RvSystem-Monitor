@@ -282,6 +282,9 @@
     <string name="label_updates">Оновлення</string>
     <string name="settings_check_for_updates">Перевірити оновлення</string>
     <string name="settings_check_updates_description">Автоматично перевіряти оновлення під час запуску</string>
+    <string name="settings_check_updates_now">Перевірити оновлення зараз</string>
+    <string name="settings_check_updates_now_description">Перевірте вручну, навіть якщо автоматичну перевірку вимкнено або призупинено</string>
+    <string name="settings_check_updates_now_checking">Шукаємо нову версію…</string>
     <string name="label_testing">Тестування</string>
     <string name="settings_test_setup_flow">Тест майстра налаштування</string>
     <string name="settings_test_setup_description">Запустити первинне налаштування без скидання параметрів додатка</string>
@@ -383,6 +386,13 @@
 
     <!-- Update Dialog -->
     <string name="update_available_title">Доступне оновлення</string>
+    <string name="checking_for_updates_title">Перевірка оновлень</string>
+    <string name="checking_for_updates_subtitle">Завантажуємо найновіший реліз з GitHub</string>
+    <string name="checking_for_updates_message">Зазвичай це триває декілька секунд</string>
+    <string name="up_to_date_title">Оновлень немає</string>
+    <string name="up_to_date_subtitle">Нова версія недоступна</string>
+    <string name="up_to_date_version_title">Поточна версія</string>
+    <string name="up_to_date_version_description">Версія %1$s — найновіший реліз</string>
     <string name="downloading_update_title">Завантаження оновлення</string>
     <string name="downloading_update_subtitle">Не закривайте додаток, поки APK-файл не буде готовий.</string>
     <string name="download_progress_label">Прогрес завантаження</string>

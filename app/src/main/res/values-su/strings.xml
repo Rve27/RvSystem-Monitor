@@ -290,6 +290,9 @@
     <string name="label_updates">Pamutahiran</string>
     <string name="settings_check_for_updates">Pariksa Pamutahiran</string>
     <string name="settings_check_updates_description">Pariksa pamutahiran sacara otomatis nalika muka</string>
+    <string name="settings_check_updates_now">Pariksa Pamutahiran Ayeuna</string>
+    <string name="settings_check_updates_now_description">Pariksa sacara manual sanaos pariksa otomatis pareum atawa dijeda</string>
+    <string name="settings_check_updates_now_checking">Neangan versi anyar…</string>
     <string name="label_backup">Cadangkeun &amp; Pulihkeun</string>
     <string name="settings_export_title">Ékspor Setelan</string>
     <string name="settings_export_description">Simpen sadaya setelan kana file JSON</string>
@@ -447,6 +450,13 @@
 
     <!-- Update Dialog -->
     <string name="update_available_title">Pamutahiran sadia</string>
+    <string name="checking_for_updates_title">Mariksa pamutahiran</string>
+    <string name="checking_for_updates_subtitle">Nyandak rilis panganyarna ti GitHub.</string>
+    <string name="checking_for_updates_message">Biasana ngan sakedap.</string>
+    <string name="up_to_date_title">Anjeun geus panganyarna</string>
+    <string name="up_to_date_subtitle">Teu aya versi anyar.</string>
+    <string name="up_to_date_version_title">Versi ayeuna</string>
+    <string name="up_to_date_version_description">Versi %1$s nyaeta rilis panganyarna.</string>
     <string name="downloading_update_title">Ngundeur pamutahiran</string>
     <string name="downloading_update_subtitle">Tetep buka aplikasi nepi ka APK siap.</string>
     <string name="download_progress_label">Progres undeuran</string>

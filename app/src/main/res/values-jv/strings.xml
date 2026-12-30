@@ -290,6 +290,9 @@
     <string name="label_updates">Pembaruan</string>
     <string name="settings_check_for_updates">Priksa Pembaruan</string>
     <string name="settings_check_updates_description">Priksa pembaruan kanthi otomatis nalika mbukak</string>
+    <string name="settings_check_updates_now">Priksa Pembaruan Saiki</string>
+    <string name="settings_check_updates_now_description">Priksa manual sanajan priksatan otomatis dipatenake utawa dijeda</string>
+    <string name="settings_check_updates_now_checking">Nggoleki versi anyar…</string>
     <string name="label_backup">Cadangan &amp; Pulihake</string>
     <string name="settings_export_title">Ekspor Setelan</string>
     <string name="settings_export_description">Simpen kabeh setelan menyang file JSON</string>
@@ -447,6 +450,13 @@
 
     <!-- Update Dialog -->
     <string name="update_available_title">Pembaruan kasedhiya</string>
+    <string name="checking_for_updates_title">Mriksa pembaruan</string>
+    <string name="checking_for_updates_subtitle">Njupuk rilis paling anyar saka GitHub.</string>
+    <string name="checking_for_updates_message">Biasane mung sawetara detik.</string>
+    <string name="up_to_date_title">Sampeyan wis paling anyar</string>
+    <string name="up_to_date_subtitle">Ora ana versi anyar.</string>
+    <string name="up_to_date_version_title">Versi saiki</string>
+    <string name="up_to_date_version_description">Versi %1$s yaiku rilis paling anyar.</string>
     <string name="downloading_update_title">Ngundhuh pembaruan</string>
     <string name="downloading_update_subtitle">Tetep bukak aplikasi nganti APK siyap.</string>
     <string name="download_progress_label">Progres undhuhan</string>

@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -61,6 +62,7 @@ import com.rve.systemmonitor.R
 import com.rve.systemmonitor.domain.model.GitHubRelease
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
 import com.rve.systemmonitor.ui.icons.ApkInstallFilled
+import com.rve.systemmonitor.ui.icons.CheckRounded
 import com.rve.systemmonitor.ui.icons.CloseRounded
 import com.rve.systemmonitor.ui.icons.Download2Filled
 import com.rve.systemmonitor.ui.icons.UpdateRounded
@@ -79,6 +81,68 @@ fun UpdateDialog(
     val context = LocalContext.current
 
     when (uiState) {
+        is UpdateUiState.Checking -> {
+            UpdateDialogSurface(
+                icon = UpdateRounded,
+                title = stringResource(R.string.checking_for_updates_title),
+                subtitle = stringResource(R.string.checking_for_updates_subtitle),
+                onDismiss = onDismiss,
+                primaryAction = {
+                    OutlinedButton(
+                        onClick = rememberHapticOnClick(onDismiss),
+                        modifier = Modifier.fillMaxWidth(),
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text(stringResource(R.string.button_cancel))
+                    }
+                },
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        color = MaterialTheme.colorScheme.primary,
+                        strokeWidth = 2.5.dp,
+                    )
+                    Text(
+                        text = stringResource(R.string.checking_for_updates_message),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+
+        is UpdateUiState.UpToDate -> {
+            UpdateDialogSurface(
+                icon = CheckRounded,
+                title = stringResource(R.string.up_to_date_title),
+                subtitle = stringResource(R.string.up_to_date_subtitle),
+                onDismiss = onDismiss,
+                primaryAction = {
+                    Button(
+                        onClick = rememberHapticOnClick(onDismiss),
+                        modifier = Modifier.fillMaxWidth(),
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text(stringResource(R.string.button_close))
+                    }
+                },
+            ) {
+                StatusMessage(
+                    title = stringResource(R.string.up_to_date_version_title),
+                    description = stringResource(R.string.up_to_date_version_description, uiState.version),
+                )
+            }
+        }
+
         is UpdateUiState.UpdateAvailable -> {
             var showPauseDialog by remember { mutableStateOf(false) }
 

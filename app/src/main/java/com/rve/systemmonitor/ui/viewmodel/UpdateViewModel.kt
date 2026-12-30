@@ -27,18 +27,32 @@ class UpdateViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow<UpdateUiState>(UpdateUiState.Idle)
     val uiState: StateFlow<UpdateUiState> = _uiState.asStateFlow()
+    private var checkJob: Job? = null
     private var downloadJob: Job? = null
 
-    fun checkForUpdates() {
-        if (_uiState.value is UpdateUiState.Checking ||
-            _uiState.value is UpdateUiState.UpdateAvailable ||
-            _uiState.value is UpdateUiState.Downloading ||
-            _uiState.value is UpdateUiState.ReadyToInstall
+    /**
+     * Checks GitHub for a newer release.
+     *
+     * Auto checks (the default) stay silent: they are skipped while updates are paused or a result is
+     * already on screen, and they never surface a "no update" or failure state. Manual checks triggered
+     * from App Settings ignore the pause window and always report the outcome back to the user.
+     */
+    fun checkForUpdates(manual: Boolean = false) {
+        val current = _uiState.value
+        if (current is UpdateUiState.Checking ||
+            current is UpdateUiState.UpToDate ||
+            current is UpdateUiState.Error ||
+            current is UpdateUiState.Downloading ||
+            current is UpdateUiState.ReadyToInstall
         ) return
+        if (!manual && current is UpdateUiState.UpdateAvailable) return
 
-        viewModelScope.launch {
-            val pausedUntil = settingsRepository.updatesPausedUntil.first()
-            if (System.currentTimeMillis() < pausedUntil) return@launch
+        checkJob?.cancel()
+        checkJob = viewModelScope.launch {
+            if (!manual) {
+                val pausedUntil = settingsRepository.updatesPausedUntil.first()
+                if (System.currentTimeMillis() < pausedUntil) return@launch
+            }
 
             _uiState.value = UpdateUiState.Checking
             updateRepository.getLatestRelease()
@@ -46,11 +60,19 @@ class UpdateViewModel @Inject constructor(
                     if (VersionUtils.compareVersions(release.tagName, BuildConfig.VERSION_NAME) > 0) {
                         _uiState.value = UpdateUiState.UpdateAvailable(release)
                     } else {
-                        _uiState.value = UpdateUiState.Idle
+                        _uiState.value = if (manual) {
+                            UpdateUiState.UpToDate(BuildConfig.VERSION_NAME)
+                        } else {
+                            UpdateUiState.Idle
+                        }
                     }
                 }
-                .onFailure {
-                    _uiState.value = UpdateUiState.Idle
+                .onFailure { e ->
+                    _uiState.value = if (manual) {
+                        UpdateUiState.Error(e.message ?: "Unknown error")
+                    } else {
+                        UpdateUiState.Idle
+                    }
                 }
         }
     }
@@ -100,6 +122,8 @@ class UpdateViewModel @Inject constructor(
     }
 
     fun resetState() {
+        checkJob?.cancel()
+        checkJob = null
         _uiState.value = UpdateUiState.Idle
     }
 }
@@ -114,6 +138,9 @@ sealed class UpdateUiState {
 
     @Immutable
     data class UpdateAvailable(val release: GitHubRelease) : UpdateUiState()
+
+    @Immutable
+    data class UpToDate(val version: String) : UpdateUiState()
 
     @Immutable
     data class Downloading(val progress: Float) : UpdateUiState()
