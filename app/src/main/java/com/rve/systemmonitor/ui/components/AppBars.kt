@@ -2,6 +2,9 @@
 
 package com.rve.systemmonitor.ui.components
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.EnterExitState
@@ -53,6 +56,7 @@ import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,6 +66,7 @@ import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.util.lerp
+import androidx.core.net.toUri
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur as backdropBlur
@@ -71,10 +76,14 @@ import com.rve.systemmonitor.R
 import com.rve.systemmonitor.ui.components.haptic.hapticClickable
 import com.rve.systemmonitor.ui.components.haptic.rememberHapticOnClick
 import com.rve.systemmonitor.ui.icons.ArrowBackiOSRounded
+import com.rve.systemmonitor.ui.icons.GithubFilled
 import com.rve.systemmonitor.ui.icons.SettingsFilled
 import com.rve.systemmonitor.ui.navigation.InteractiveHighlight
 import com.rve.systemmonitor.ui.theme.LocalBlurEffectMode
 import com.rve.systemmonitor.utils.BlurEffectMode
+
+/** The public source repository, opened from the main app bar. */
+private const val SOURCE_CODE_URL = "https://github.com/Rve27/RvSystem-Monitor"
 
 /**
  * A collection of Top App Bars used in the application.
@@ -92,6 +101,7 @@ object AppBars {
         val spatialSpec = MaterialTheme.motionScheme.slowSpatialSpec<IntOffset>()
         val scaleSpec = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
         val motionBlurRadius = 8f * LocalBlurEffectMode.current.radiusScale
+        val context = LocalContext.current
 
         TopAppBar(
             title = {
@@ -144,6 +154,36 @@ object AppBars {
                 }
             },
             actions = {
+                TooltipBox(
+                    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                        TooltipAnchorPosition.Left,
+                    ),
+                    tooltip = {
+                        PlainTooltip {
+                            Text(stringResource(R.string.cd_source_code))
+                        }
+                    },
+                    state = rememberTooltipState(),
+                ) {
+                    IconButton(
+                        onClick = rememberHapticOnClick {
+                            try {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, SOURCE_CODE_URL.toUri()))
+                            } catch (e: ActivityNotFoundException) {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.error_no_browser),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            }
+                        },
+                    ) {
+                        Icon(
+                            imageVector = GithubFilled,
+                            contentDescription = stringResource(R.string.cd_source_code),
+                        )
+                    }
+                }
                 TooltipBox(
                     positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
                         TooltipAnchorPosition.Left,

@@ -7,6 +7,7 @@
     <string name="label_by">由 %1$s 提供</string>
     <string name="cd_help">幫助</string>
     <string name="cd_settings">設定</string>
+    <string name="cd_source_code">原始程式碼</string>
     <string name="cd_back">返回</string>
     <string name="cd_reset_to_default">恢復默認設定</string>
     <string name="cd_avatar">頭像</string>

@@ -7,6 +7,7 @@
     <string name="label_by">від %1$s</string>
     <string name="cd_help">Довідка</string>
     <string name="cd_settings">Налаштування</string>
+    <string name="cd_source_code">Початковий код</string>
     <string name="cd_back">Назад</string>
     <string name="cd_reset_to_default">Скинути за замовчуванням</string>
     <string name="cd_avatar">Аватар</string>

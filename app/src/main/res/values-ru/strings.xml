@@ -7,6 +7,7 @@
     <string name="label_by">от %1$s</string>
     <string name="cd_help">Справка</string>
     <string name="cd_settings">Настройки</string>
+    <string name="cd_source_code">Исходный код</string>
     <string name="cd_back">Назад</string>
     <string name="cd_reset_to_default">Сбросить по умолчанию</string>
     <string name="cd_avatar">Аватар</string>

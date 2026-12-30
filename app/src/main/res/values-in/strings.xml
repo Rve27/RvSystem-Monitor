@@ -7,6 +7,7 @@
     <string name="label_by">oleh %1$s</string>
     <string name="cd_help">Bantuan</string>
     <string name="cd_settings">Pengaturan</string>
+    <string name="cd_source_code">Kode Sumber</string>
     <string name="cd_back">Kembali</string>
     <string name="cd_reset_to_default">Setel ulang ke default</string>
     <string name="cd_avatar">Avatar</string>
