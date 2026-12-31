@@ -134,6 +134,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
+    // Emits the compose.composition / compose.recomposition slices that `android profiler systemtrace` records
+    implementation(libs.androidx.compose.runtime.tracing)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
@@ -172,6 +174,8 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+    // Profiling only: `android profiler leakcanary` requires this library in a debuggable build
+    debugImplementation(libs.studio.leakcanary)
 }
 
 tasks.register<Exec>("buildRustLibraries") {
