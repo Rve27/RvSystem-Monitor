@@ -61,8 +61,8 @@ import com.rve.systemmonitor.ui.icons.TimelineRounded
 import com.rve.systemmonitor.ui.utils.rememberLifecycleAwareState
 import com.rve.systemmonitor.ui.viewmodel.CPUViewModel
 import com.rve.systemmonitor.utils.TemperatureUnit
-import kotlinx.collections.immutable.persistentListOf
 import java.util.Locale
+import kotlinx.collections.immutable.persistentListOf
 
 @Composable
 fun CPUScreen(isActive: Boolean, onNavigateToCpuTimes: () -> Unit, viewModel: CPUViewModel = hiltViewModel()) {

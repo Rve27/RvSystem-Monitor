@@ -681,7 +681,7 @@ private fun ThemeContent(selectedTheme: ThemeMode, onThemeSelected: (ThemeMode) 
                         verticalArrangement = Arrangement.Center,
                     ) {
                         Icon(
-                            imageVector =  when (theme) {
+                            imageVector = when (theme) {
                                 ThemeMode.LIGHT -> LightModeFilled
                                 ThemeMode.DARK -> DarkModeFilled
                                 ThemeMode.SYSTEM -> BrightnessMediumFilled
