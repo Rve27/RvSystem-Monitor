@@ -694,7 +694,7 @@ private fun AppSettingsScreenContent(
                                 Icon(
                                     imageVector = ArrowForwardiOSRounded,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                    tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(16.dp),
                                 )
                             }
@@ -743,7 +743,7 @@ private fun AppSettingsScreenContent(
                                 Icon(
                                     imageVector = ArrowForwardiOSRounded,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                    tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(16.dp),
                                 )
                             }
@@ -855,7 +855,7 @@ private fun CheckUpdatesNowRow() {
             Icon(
                 imageVector = ArrowForwardiOSRounded,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(16.dp),
             )
         }
@@ -1027,7 +1027,7 @@ private fun LanguageSetting(language: AppLanguage, onLanguageChange: (AppLanguag
                 Icon(
                     imageVector = ArrowForwardiOSRounded,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(16.dp),
                 )
             }

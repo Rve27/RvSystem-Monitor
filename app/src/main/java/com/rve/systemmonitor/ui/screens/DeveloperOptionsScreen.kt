@@ -178,7 +178,7 @@ private fun DeveloperOptionItem(title: String, description: String, icon: ImageV
                 imageVector = ArrowForwardiOSRounded,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = MaterialTheme.colorScheme.primary,
             )
         }
     }

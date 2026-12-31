@@ -437,7 +437,7 @@ fun OverlaySettingsScreen(
                         Icon(
                             imageVector = ArrowForwardiOSRounded,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(16.dp),
                         )
                     }

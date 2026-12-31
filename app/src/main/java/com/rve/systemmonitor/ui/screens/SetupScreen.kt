@@ -787,7 +787,7 @@ private fun BackupRestoreContent(hasImportedBackup: Boolean, onRestoreClick: () 
             Icon(
                 imageVector = ArrowForwardiOSRounded,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(18.dp),
             )
         }

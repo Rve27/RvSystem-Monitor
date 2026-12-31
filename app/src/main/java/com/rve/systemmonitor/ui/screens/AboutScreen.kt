@@ -598,7 +598,7 @@ fun ProfileCard(name: String, role: String, githubUsername: String, onClick: () 
             Icon(
                 imageVector = ArrowForwardiOSRounded,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(18.dp),
             )
         }
@@ -658,7 +658,7 @@ fun ContributorRow(contributor: GitHubContributor, onClick: () -> Unit) {
         Icon(
             imageVector = ArrowForwardiOSRounded,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+            tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(16.dp),
         )
     }
