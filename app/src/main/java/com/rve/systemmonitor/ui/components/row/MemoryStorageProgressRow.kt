@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.rve.systemmonitor.ui.components.chip.BadgeChip
+import com.rve.systemmonitor.ui.utils.LocalPageIsActive
 
 /**
  * A row component that displays a progress indicator along with detailed memory or storage information.
@@ -64,6 +65,7 @@ fun MemoryStorageProgressRow(
         label = "$label Progress Animation",
     )
 
+    val wavelength = 25.dp
     Row(
         modifier = modifier.height(IntrinsicSize.Min),
         verticalAlignment = Alignment.CenterVertically,
@@ -75,7 +77,8 @@ fun MemoryStorageProgressRow(
             trackColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.4f),
             stroke = customStroke,
             trackStroke = customStroke,
-            wavelength = 25.dp,
+            wavelength = wavelength,
+            waveSpeed = if (LocalPageIsActive.current) wavelength else 0.dp,
             modifier = Modifier
                 .fillMaxHeight()
                 .aspectRatio(1f),

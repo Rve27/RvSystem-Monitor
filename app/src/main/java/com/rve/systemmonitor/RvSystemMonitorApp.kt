@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -36,6 +37,7 @@ import com.rve.systemmonitor.ui.screens.CPUScreen
 import com.rve.systemmonitor.ui.screens.HomeScreen
 import com.rve.systemmonitor.ui.screens.MemoryScreen
 import com.rve.systemmonitor.ui.theme.LocalNavBarIsFloating
+import com.rve.systemmonitor.ui.utils.LocalPageIsActive
 import kotlinx.coroutines.launch
 
 @Composable
@@ -111,27 +113,29 @@ fun RvSystemMonitorApp(
                     val isPageActive by remember(pagerState, page) {
                         computedStateOf { pagerState.settledPage == page }
                     }
-                    when (page) {
-                        0 -> HomeScreen(
-                            isActive = isPageActive,
-                            onNavigateToCPU = { navigateToTab(1) },
-                            onNavigateToGPU = onNavigateToGPU,
-                            onNavigateToNetwork = onNavigateToNetwork,
-                            onNavigateToSensors = onNavigateToSensors,
-                        )
+                    CompositionLocalProvider(LocalPageIsActive provides isPageActive) {
+                        when (page) {
+                            0 -> HomeScreen(
+                                isActive = isPageActive,
+                                onNavigateToCPU = { navigateToTab(1) },
+                                onNavigateToGPU = onNavigateToGPU,
+                                onNavigateToNetwork = onNavigateToNetwork,
+                                onNavigateToSensors = onNavigateToSensors,
+                            )
 
-                        1 -> CPUScreen(
-                            isActive = isPageActive,
-                            onNavigateToCpuTimes = onNavigateToCpuTimes,
-                        )
+                            1 -> CPUScreen(
+                                isActive = isPageActive,
+                                onNavigateToCpuTimes = onNavigateToCpuTimes,
+                            )
 
-                        2 -> MemoryScreen(
-                            isActive = isPageActive,
-                        )
+                            2 -> MemoryScreen(
+                                isActive = isPageActive,
+                            )
 
-                        3 -> BatteryScreen(
-                            isActive = isPageActive,
-                        )
+                            3 -> BatteryScreen(
+                                isActive = isPageActive,
+                            )
+                        }
                     }
                 }
             }

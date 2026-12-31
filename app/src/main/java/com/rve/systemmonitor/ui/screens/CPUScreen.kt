@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -58,6 +59,7 @@ import com.rve.systemmonitor.ui.icons.ArrowForwardiOSRounded
 import com.rve.systemmonitor.ui.icons.HelpFilled
 import com.rve.systemmonitor.ui.icons.MemoryFilled
 import com.rve.systemmonitor.ui.icons.TimelineRounded
+import com.rve.systemmonitor.ui.utils.LocalPageIsActive
 import com.rve.systemmonitor.ui.utils.rememberLifecycleAwareState
 import com.rve.systemmonitor.ui.viewmodel.CPUViewModel
 import com.rve.systemmonitor.utils.TemperatureUnit
@@ -395,6 +397,11 @@ private fun CoreDetailCard(core: CoreDetail, isLoadAvailable: Boolean, temperatu
                     .height(8.dp),
                 color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                waveSpeed = if (LocalPageIsActive.current) {
+                    WavyProgressIndicatorDefaults.LinearDeterminateWavelength
+                } else {
+                    0.dp
+                },
             )
         }
 
