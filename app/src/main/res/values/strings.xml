@@ -4,6 +4,7 @@
 
     <!-- Common / Shared -->
     <string name="value_unknown">Unknown</string>
+    <string name="value_na">N/A</string>
     <string name="label_by">by %1$s</string>
     <string name="cd_help">Help</string>
     <string name="cd_settings">Settings</string>
@@ -555,6 +556,50 @@
     <string name="overlay_format_ram_percent">RAM: %1$.0f%%</string>
     <string name="overlay_format_cpu_temp">CPU: %1$.1f%2$s</string>
     <string name="overlay_format_battery_temp">BATT: %1$.1f%2$s</string>
+
+    <!-- SystemMetricsNotificationService -->
+    <string name="notification_channel_metrics">Live System Monitor</string>
+    <string name="notif_text_collecting">Collecting readings\u2026</string>
+    <string name="notif_action_stop">Stop</string>
+    <string name="notif_no_metrics">No metrics selected</string>
+    <string name="notif_separator">\u0020\u00b7\u0020</string>
+    <string name="notif_fmt_cpu_load">CPU %1$s</string>
+    <string name="notif_fmt_cpu_temp">CPU temp %1$s</string>
+    <string name="notif_fmt_gpu_temp">GPU temp %1$s</string>
+    <string name="notif_fmt_ram">RAM %1$s</string>
+    <string name="notif_fmt_battery_level">Battery %1$s</string>
+    <string name="notif_fmt_battery_temp">Battery temp %1$s</string>
+
+    <!-- NotificationMonitorScreen -->
+    <string name="settings_item_notification">Notification monitor</string>
+    <string name="settings_item_notification_desc">Track CPU, RAM and temperatures from the notification shade</string>
+    <string name="title_notification_monitor">Notification Monitor</string>
+    <string name="notification_section_monitor">Live notification</string>
+    <string name="notification_section_metrics">Displayed metrics</string>
+    <string name="notification_monitor_switch">Show readings in a notification</string>
+    <string name="notification_interval_label">Update Every</string>
+    <string name="notification_permission_settings_action">Open notification settings</string>
+    <string name="notification_monitor_running">Monitoring is running</string>
+    <string name="notification_monitor_stopped">Monitoring is stopped</string>
+    <string name="notification_permission_title">Notifications are blocked</string>
+    <string name="notification_permission_desc">Allow notifications to see live readings in the shade.</string>
+    <string name="notification_section_refresh">Refresh</string>
+    <string name="notification_cpu_load">CPU load</string>
+    <string name="notification_cpu_load_desc">Share of time the cores are busy</string>
+    <string name="notification_cpu_temp">CPU temperature</string>
+    <string name="notification_cpu_temp_desc">Hot CPU reading, may need root or Shizuku</string>
+    <string name="notification_gpu_temp">GPU temperature</string>
+    <string name="notification_gpu_temp_desc">Graphics die temperature, may need root or Shizuku</string>
+    <string name="notification_ram">RAM usage</string>
+    <string name="notification_ram_desc">Used and total memory in GB with percentage</string>
+    <string name="notification_battery_level">Battery level</string>
+    <string name="notification_battery_level_desc">Remaining charge as a percentage</string>
+    <string name="notification_battery_temp">Battery temperature</string>
+    <string name="notification_battery_temp_desc">Battery cell temperature</string>
+    <string name="notification_big_style">Expandable detail</string>
+    <string name="notification_big_style_desc">Show one metric per line when the notification is expanded</string>
+    <string name="notification_update_interval">Update interval</string>
+    <string name="notification_update_interval_desc">How often the notification is rewritten</string>
 
     <!-- BatteryUtils -->
     <string name="battery_health_good">Good</string>

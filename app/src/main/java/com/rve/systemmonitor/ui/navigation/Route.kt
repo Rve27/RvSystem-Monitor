@@ -21,6 +21,9 @@ sealed interface Route : NavKey {
     data object OverlaySettings : Route
 
     @Serializable
+    data object NotificationMonitor : Route
+
+    @Serializable
     data object AutoToggleSettings : Route
 
     @Serializable

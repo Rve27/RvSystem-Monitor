@@ -20,6 +20,7 @@ data class BackupSettings(
     val app: AppSettings = AppSettings(),
     val monitoring: MonitoringSettings = MonitoringSettings(),
     val overlay: OverlaySettings = OverlaySettings(),
+    val notification: NotificationSettings = NotificationSettings(),
 )
 
 internal object AppSettingsMigrationSerializer : JsonTransformingSerializer<AppSettings>(AppSettings.serializer()) {
@@ -79,4 +80,17 @@ data class OverlaySettings(
     val position: OverlayPosition = OverlayPosition.FREE,
     val x: Int = 100,
     val y: Int = 100,
+)
+
+@Serializable
+data class NotificationSettings(
+    val isNotificationEnabled: Boolean = false,
+    val isCpuLoadEnabled: Boolean = true,
+    val isCpuTempEnabled: Boolean = true,
+    val isGpuTempEnabled: Boolean = false,
+    val isRamEnabled: Boolean = true,
+    val isBatteryLevelEnabled: Boolean = true,
+    val isBatteryTempEnabled: Boolean = false,
+    val updateInterval: Long = 5000L,
+    val useBigStyle: Boolean = true,
 )

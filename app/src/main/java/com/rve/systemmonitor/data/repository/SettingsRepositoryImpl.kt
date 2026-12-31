@@ -7,17 +7,20 @@ import androidx.datastore.preferences.core.edit
 import com.rve.systemmonitor.domain.model.AppSettings
 import com.rve.systemmonitor.domain.model.BackupSettings
 import com.rve.systemmonitor.domain.model.MonitoringSettings
+import com.rve.systemmonitor.domain.model.NotificationSettings
 import com.rve.systemmonitor.domain.model.OverlayPosition
 import com.rve.systemmonitor.domain.model.OverlaySettings
 import com.rve.systemmonitor.domain.repository.SettingsRepository
 import com.rve.systemmonitor.utils.AppLanguage
 import com.rve.systemmonitor.utils.BlurEffectMode
+import com.rve.systemmonitor.utils.NotificationPreferences
 import com.rve.systemmonitor.utils.OverlayPreferences
 import com.rve.systemmonitor.utils.SettingsPreferences
 import com.rve.systemmonitor.utils.TemperatureUnit
 import com.rve.systemmonitor.utils.ThemeMode
 import com.rve.systemmonitor.utils.VibrationIntensity
 import com.rve.systemmonitor.utils.dataStore
+import com.rve.systemmonitor.utils.notificationDataStore
 import com.rve.systemmonitor.utils.overlayDataStore
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -158,6 +161,7 @@ class SettingsRepositoryImpl @Inject constructor(private val application: Applic
     override suspend fun exportSettings(): String {
         val appPrefs = application.dataStore.data.first()
         val overlayPrefs = application.overlayDataStore.data.first()
+        val notificationPrefs = application.notificationDataStore.data.first()
 
         val backup = BackupSettings(
             app = AppSettings(
@@ -219,6 +223,17 @@ class SettingsRepositoryImpl @Inject constructor(private val application: Applic
                 x = overlayPrefs[OverlayPreferences.OVERLAY_X_KEY] ?: 100,
                 y = overlayPrefs[OverlayPreferences.OVERLAY_Y_KEY] ?: 100,
             ),
+            notification = NotificationSettings(
+                isNotificationEnabled = notificationPrefs[NotificationPreferences.IS_NOTIFICATION_ENABLED_KEY] ?: false,
+                isCpuLoadEnabled = notificationPrefs[NotificationPreferences.SHOW_CPU_LOAD_KEY] ?: true,
+                isCpuTempEnabled = notificationPrefs[NotificationPreferences.SHOW_CPU_TEMP_KEY] ?: true,
+                isGpuTempEnabled = notificationPrefs[NotificationPreferences.SHOW_GPU_TEMP_KEY] ?: false,
+                isRamEnabled = notificationPrefs[NotificationPreferences.SHOW_RAM_KEY] ?: true,
+                isBatteryLevelEnabled = notificationPrefs[NotificationPreferences.SHOW_BATTERY_LEVEL_KEY] ?: true,
+                isBatteryTempEnabled = notificationPrefs[NotificationPreferences.SHOW_BATTERY_TEMP_KEY] ?: false,
+                updateInterval = notificationPrefs[NotificationPreferences.NOTIFICATION_UPDATE_INTERVAL_KEY] ?: 5000L,
+                useBigStyle = notificationPrefs[NotificationPreferences.USE_BIG_STYLE_KEY] ?: true,
+            ),
         )
         return json.encodeToString(backup)
     }
@@ -272,6 +287,18 @@ class SettingsRepositoryImpl @Inject constructor(private val application: Applic
             prefs[OverlayPreferences.OVERLAY_POSITION_KEY] = backup.overlay.position.name
             prefs[OverlayPreferences.OVERLAY_X_KEY] = backup.overlay.x
             prefs[OverlayPreferences.OVERLAY_Y_KEY] = backup.overlay.y
+        }
+
+        application.notificationDataStore.edit { prefs ->
+            prefs[NotificationPreferences.IS_NOTIFICATION_ENABLED_KEY] = backup.notification.isNotificationEnabled
+            prefs[NotificationPreferences.SHOW_CPU_LOAD_KEY] = backup.notification.isCpuLoadEnabled
+            prefs[NotificationPreferences.SHOW_CPU_TEMP_KEY] = backup.notification.isCpuTempEnabled
+            prefs[NotificationPreferences.SHOW_GPU_TEMP_KEY] = backup.notification.isGpuTempEnabled
+            prefs[NotificationPreferences.SHOW_RAM_KEY] = backup.notification.isRamEnabled
+            prefs[NotificationPreferences.SHOW_BATTERY_LEVEL_KEY] = backup.notification.isBatteryLevelEnabled
+            prefs[NotificationPreferences.SHOW_BATTERY_TEMP_KEY] = backup.notification.isBatteryTempEnabled
+            prefs[NotificationPreferences.NOTIFICATION_UPDATE_INTERVAL_KEY] = backup.notification.updateInterval
+            prefs[NotificationPreferences.USE_BIG_STYLE_KEY] = backup.notification.useBigStyle
         }
     }
 }

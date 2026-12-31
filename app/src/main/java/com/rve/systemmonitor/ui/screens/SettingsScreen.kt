@@ -47,6 +47,7 @@ import com.rve.systemmonitor.ui.icons.DvrFilled
 import com.rve.systemmonitor.ui.icons.InfoFilled
 import com.rve.systemmonitor.ui.icons.LayersFilled
 import com.rve.systemmonitor.ui.icons.LogoDevFilled
+import com.rve.systemmonitor.ui.icons.NotificationsActiveFilled
 
 private data class SettingsItem(val title: String, val subtitle: String, val icon: ImageVector, val onClick: () -> Unit)
 
@@ -57,6 +58,7 @@ fun SettingsScreen(
     onNavigateToAppearance: () -> Unit,
     onNavigateToMonitoring: () -> Unit,
     onNavigateToOverlay: () -> Unit,
+    onNavigateToNotificationMonitor: () -> Unit,
     onNavigateToRustLibrary: () -> Unit,
     onNavigateToDeveloperOptions: () -> Unit,
     onNavigateToAbout: () -> Unit,
@@ -72,6 +74,7 @@ fun SettingsScreen(
         onNavigateToAppearance,
         onNavigateToMonitoring,
         onNavigateToOverlay,
+        onNavigateToNotificationMonitor,
         onNavigateToRustLibrary,
         onNavigateToDeveloperOptions,
         onNavigateToAbout,
@@ -94,6 +97,12 @@ fun SettingsScreen(
                 subtitle = context.getString(R.string.settings_item_overlay_desc),
                 icon = LayersFilled,
                 onClick = onNavigateToOverlay,
+            ),
+            SettingsItem(
+                title = context.getString(R.string.settings_item_notification),
+                subtitle = context.getString(R.string.settings_item_notification_desc),
+                icon = NotificationsActiveFilled,
+                onClick = onNavigateToNotificationMonitor,
             ),
             SettingsItem(
                 title = context.getString(R.string.settings_item_monitoring),
