@@ -1,7 +1,6 @@
 package com.rve.systemmonitor
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -90,8 +89,7 @@ fun RvSystemMonitorApp(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = innerPadding.calculateTopPadding())
-                .background(backgroundColor),
+                .padding(top = innerPadding.calculateTopPadding()),
         ) {
             Surface(
                 modifier = Modifier
