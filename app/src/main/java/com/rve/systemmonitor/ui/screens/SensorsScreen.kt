@@ -47,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -2230,6 +2231,7 @@ private fun ChannelLane(slot: Int, value: Float, unit: String, trace: ChannelTra
     val filledState = rememberUpdatedState(trace.filled.value)
     val lowestState = rememberUpdatedState(trace.mins[slot])
     val highestState = rememberUpdatedState(trace.maxes[slot])
+    val tracePath = remember { Path() }
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(
@@ -2256,61 +2258,67 @@ private fun ChannelLane(slot: Int, value: Float, unit: String, trace: ChannelTra
             modifier = Modifier
                 .fillMaxWidth()
                 .height(32.dp)
-                .drawBehind {
+                .drawWithCache {
                     val inset = 4.dp.toPx()
                     val margin = 6.dp.toPx()
                     val laneWidth = size.width - inset * 2f
                     val traceHeight = size.height - margin * 2f
                     val step = laneWidth / (CHANNEL_TRACE_SAMPLES - 1)
-                    val count = filledState.value
-                    val lowest = lowestState.value
-                    val highest = highestState.value
-                    val span = (highest - lowest).takeIf { it > 0f } ?: 1f
-                    val pointAt: (Int) -> Offset = { order ->
-                        val fraction = ((trace.sample(slot, order) - lowest) / span).coerceIn(0f, 1f)
-                        Offset(inset + step * order, size.height - margin - fraction * traceHeight)
-                    }
+                    val trackCorner = CornerRadius(8.dp.toPx())
+                    val gridStrokeWidth = 1.dp.toPx()
+                    val zeroLineEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 6.dp.toPx()))
+                    val traceStroke = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+                    val dotRadius = 3.dp.toPx()
 
-                    drawRoundRect(color = trackColor.copy(alpha = 0.45f), cornerRadius = CornerRadius(8.dp.toPx()))
+                    onDrawBehind {
+                        val count = filledState.value
+                        val lowest = lowestState.value
+                        val highest = highestState.value
+                        val span = if (highest > lowest) highest - lowest else 1f
 
-                    for (division in 1 until CHANNEL_TRACE_DIVISIONS) {
-                        val x = inset + laneWidth * division / CHANNEL_TRACE_DIVISIONS
-                        drawLine(
-                            color = edgeColor.copy(alpha = 0.12f),
-                            start = Offset(x, margin),
-                            end = Offset(x, size.height - margin),
-                            strokeWidth = 1.dp.toPx(),
-                        )
-                    }
+                        fun pointAt(order: Int): Offset {
+                            val fraction = ((trace.sample(slot, order) - lowest) / span).coerceIn(0f, 1f)
+                            return Offset(inset + step * order, size.height - margin - fraction * traceHeight)
+                        }
 
-                    if (lowest < 0f && highest > 0f) {
-                        val zeroY = size.height - margin - (-lowest / span).coerceIn(0f, 1f) * traceHeight
-                        drawLine(
-                            color = edgeColor.copy(alpha = 0.35f),
-                            start = Offset(inset, zeroY),
-                            end = Offset(size.width - inset, zeroY),
-                            strokeWidth = 1.dp.toPx(),
-                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 6.dp.toPx())),
-                        )
-                    }
+                        drawRoundRect(color = trackColor.copy(alpha = 0.45f), cornerRadius = trackCorner)
 
-                    if (count == 0) return@drawBehind
+                        for (division in 1 until CHANNEL_TRACE_DIVISIONS) {
+                            val x = inset + laneWidth * division / CHANNEL_TRACE_DIVISIONS
+                            drawLine(
+                                color = edgeColor.copy(alpha = 0.12f),
+                                start = Offset(x, margin),
+                                end = Offset(x, size.height - margin),
+                                strokeWidth = gridStrokeWidth,
+                            )
+                        }
 
-                    val tracePath = Path()
-                    for (order in 0 until count) {
-                        val point = pointAt(order)
-                        if (order == 0) {
-                            tracePath.moveTo(point.x, point.y)
-                        } else {
+                        if (lowest < 0f && highest > 0f) {
+                            val zeroY = size.height - margin - (-lowest / span).coerceIn(0f, 1f) * traceHeight
+                            drawLine(
+                                color = edgeColor.copy(alpha = 0.35f),
+                                start = Offset(inset, zeroY),
+                                end = Offset(size.width - inset, zeroY),
+                                strokeWidth = gridStrokeWidth,
+                                pathEffect = zeroLineEffect,
+                            )
+                        }
+
+                        if (count == 0) return@onDrawBehind
+
+                        tracePath.rewind()
+                        tracePath.moveTo(pointAt(0).x, pointAt(0).y)
+                        for (order in 1 until count) {
+                            val point = pointAt(order)
                             tracePath.lineTo(point.x, point.y)
                         }
+                        drawPath(
+                            path = tracePath,
+                            color = accentColor,
+                            style = traceStroke,
+                        )
+                        drawCircle(color = accentColor, radius = dotRadius, center = pointAt(count - 1))
                     }
-                    drawPath(
-                        path = tracePath,
-                        color = accentColor,
-                        style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
-                    )
-                    drawCircle(color = accentColor, radius = 3.dp.toPx(), center = pointAt(count - 1))
                 },
         )
     }
