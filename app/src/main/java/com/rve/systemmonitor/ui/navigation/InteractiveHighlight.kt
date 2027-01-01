@@ -58,16 +58,21 @@ half4 main(float2 coord) {
             null
         }
 
+    // The brush only wraps the shader, whose uniforms are rewritten per frame, so build it once.
+    private val highlightBrush: ShaderBrush? = shader?.let { ShaderBrush(it.asComposeShader()) }
+
     val modifier: Modifier =
         Modifier.drawWithContent {
             val progress = pressProgressAnimation.value
+            val highlightShader = shader
+            val brush = highlightBrush
             if (progress > 0f) {
-                if (shader != null) {
+                if (highlightShader != null && brush != null) {
                     drawRect(
                         Color.White.copy(0.08f * progress),
                         blendMode = BlendMode.Plus,
                     )
-                    shader.apply {
+                    highlightShader.apply {
                         val position = position(size, positionAnimation.value)
                         setFloatUniform("size", size.width, size.height)
                         setColorUniform("color", Color.White.copy(0.15f * progress))
@@ -79,7 +84,7 @@ half4 main(float2 coord) {
                         )
                     }
                     drawRect(
-                        ShaderBrush(shader.asComposeShader()),
+                        brush,
                         blendMode = BlendMode.Plus,
                     )
                 } else {

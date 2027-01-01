@@ -1,5 +1,8 @@
 package com.rve.systemmonitor.ui.screens
 
+import android.graphics.LinearGradient
+import android.graphics.Matrix
+import android.graphics.Shader
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -53,15 +56,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
@@ -721,10 +725,10 @@ fun AppearanceSettingsScreen(viewModel: SettingsViewModel = hiltViewModel(), onN
     }
 }
 
-private val ShimmerColors = listOf(
-    Color.White.copy(alpha = 0.0f),
-    Color.White.copy(alpha = 0.3f),
-    Color.White.copy(alpha = 0.0f),
+private val ShimmerColorInts = intArrayOf(
+    Color.Transparent.toArgb(),
+    Color.White.copy(alpha = 0.3f).toArgb(),
+    Color.Transparent.toArgb(),
 )
 
 @Composable
@@ -759,6 +763,11 @@ private class ShimmerNode :
     DrawModifierNode {
     private val translateAnim = Animatable(0f)
 
+    // Unit ramp scaled per frame; a fresh Brush.linearGradient allocates a native shader 60x a second.
+    private val shader = LinearGradient(0f, 0f, 1f, 1f, ShimmerColorInts, null, Shader.TileMode.CLAMP)
+    private val brush = ShaderBrush(shader)
+    private val matrix = Matrix()
+
     override fun onAttach() {
         coroutineScope.launch {
             translateAnim.snapTo(0f)
@@ -773,12 +782,10 @@ private class ShimmerNode :
     }
 
     override fun ContentDrawScope.draw() {
-        val offset = translateAnim.value
-        val brush = Brush.linearGradient(
-            colors = ShimmerColors,
-            start = Offset.Zero,
-            end = Offset(x = offset, y = offset),
-        )
+        // The animation restarts at 0, and a zero-length ramp needs a non-singular matrix.
+        val offset = translateAnim.value.coerceAtLeast(1f)
+        matrix.setScale(offset, offset)
+        shader.setLocalMatrix(matrix)
         drawRect(brush = brush)
         drawContent()
     }
