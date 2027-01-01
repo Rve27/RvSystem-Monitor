@@ -1,6 +1,5 @@
 package com.rve.systemmonitor.ui.viewmodel
 
-import android.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rve.systemmonitor.domain.model.OverlayPosition
@@ -12,6 +11,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -23,132 +23,45 @@ class OverlaySettingsViewModel @Inject constructor(
     privilegedAccess: PrivilegedAccess,
 ) : ViewModel() {
 
-    val isShizukuAvailable: StateFlow<Boolean> = shizukuManager.isShizukuAvailable
-    val hasShizukuPermission: StateFlow<Boolean> = shizukuManager.hasPermission
-    val isPrivilegedReady: StateFlow<Boolean> = privilegedAccess.isReady
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = false,
+    /**
+     * One merged snapshot per change instead of eighteen independently collected keys: each extra
+     * flow the screen subscribes to costs a lifecycle observer registration on entry and on resume.
+     */
+    val uiState: StateFlow<OverlayUiState> = combine(
+        overlayRepository.isOverlayEnabled,
+        overlayRepository.isAutoToggleEnabled,
+        overlayRepository.isFpsEnabled,
+        overlayRepository.isRamPercentageEnabled,
+        overlayRepository.isRamGbEnabled,
+        overlayRepository.isBatteryTempEnabled,
+        overlayRepository.isCpuTempEnabled,
+        overlayRepository.isVerticalLayout,
+    ) { flags ->
+        OverlayUiState(
+            isOverlayEnabled = flags[0],
+            isAutoToggleEnabled = flags[1],
+            isFpsEnabled = flags[2],
+            isRamPercentageEnabled = flags[3],
+            isRamGbEnabled = flags[4],
+            isBatteryTempEnabled = flags[5],
+            isCpuTempEnabled = flags[6],
+            isVerticalLayout = flags[7],
         )
-
-    val isOverlayEnabled: StateFlow<Boolean> = overlayRepository.isOverlayEnabled
+    }
+        .combine(overlayRepository.overlayUpdateInterval) { state, value -> state.copy(updateIntervalMillis = value) }
+        .combine(overlayRepository.overlayTextSize) { state, value -> state.copy(textSize = value) }
+        .combine(overlayRepository.overlayBgOpacity) { state, value -> state.copy(bgOpacity = value) }
+        .combine(overlayRepository.overlayPadding) { state, value -> state.copy(padding = value) }
+        .combine(overlayRepository.overlayTextColor) { state, value -> state.copy(textColor = value) }
+        .combine(overlayRepository.overlayCornerRadius) { state, value -> state.copy(cornerRadius = value) }
+        .combine(overlayRepository.overlayPosition) { state, value -> state.copy(position = value) }
+        .combine(shizukuManager.isShizukuAvailable) { state, value -> state.copy(isShizukuAvailable = value) }
+        .combine(shizukuManager.hasPermission) { state, value -> state.copy(hasShizukuPermission = value) }
+        .combine(privilegedAccess.isReady) { state, value -> state.copy(isPrivilegedReady = value) }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = false,
-        )
-
-    val isFpsEnabled: StateFlow<Boolean> = overlayRepository.isFpsEnabled
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = false,
-        )
-
-    val isRamEnabled: StateFlow<Boolean> = overlayRepository.isRamEnabled
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = false,
-        )
-
-    val isRamPercentageEnabled: StateFlow<Boolean> = overlayRepository.isRamPercentageEnabled
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = false,
-        )
-
-    val isRamGbEnabled: StateFlow<Boolean> = overlayRepository.isRamGbEnabled
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = false,
-        )
-
-    val isBatteryTempEnabled: StateFlow<Boolean> = overlayRepository.isBatteryTempEnabled
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = false,
-        )
-
-    val isCpuTempEnabled: StateFlow<Boolean> = overlayRepository.isCpuTempEnabled
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = false,
-        )
-
-    val overlayUpdateInterval: StateFlow<Long> = overlayRepository.overlayUpdateInterval
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = 1000L,
-        )
-
-    val overlayTextSize: StateFlow<Float> = overlayRepository.overlayTextSize
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = 14f,
-        )
-
-    val overlayBgOpacity: StateFlow<Float> = overlayRepository.overlayBgOpacity
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = 0.5f,
-        )
-
-    val overlayPadding: StateFlow<Int> = overlayRepository.overlayPadding
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = 16,
-        )
-
-    val overlayTextColor: StateFlow<Int> = overlayRepository.overlayTextColor
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = Color.GREEN,
-        )
-
-    val isVerticalLayout: StateFlow<Boolean> = overlayRepository.isVerticalLayout
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = false,
-        )
-
-    val overlayCornerRadius: StateFlow<Int> = overlayRepository.overlayCornerRadius
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = 8,
-        )
-
-    val overlayPosition: StateFlow<OverlayPosition> = overlayRepository.overlayPosition
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = OverlayPosition.FREE,
-        )
-
-    val isAutoToggleEnabled: StateFlow<Boolean> = overlayRepository.isAutoToggleEnabled
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = false,
-        )
-
-    val autoToggleApps: StateFlow<Set<String>> = overlayRepository.autoToggleApps
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = emptySet(),
+            initialValue = OverlayUiState(),
         )
 
     fun setOverlayEnabled(enabled: Boolean) {

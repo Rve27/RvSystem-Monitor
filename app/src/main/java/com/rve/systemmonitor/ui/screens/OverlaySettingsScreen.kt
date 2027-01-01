@@ -122,25 +122,25 @@ fun OverlaySettingsScreen(
     val coroutineScope = rememberCoroutineScope()
     val snapAnimationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
 
-    val isOverlayEnabled by viewModel.isOverlayEnabled.collectAsStateWithLifecycle()
-    val isAutoToggleEnabled by viewModel.isAutoToggleEnabled.collectAsStateWithLifecycle()
-    val isFpsEnabled by viewModel.isFpsEnabled.collectAsStateWithLifecycle()
-    val isRamPercentageEnabled by viewModel.isRamPercentageEnabled.collectAsStateWithLifecycle()
-    val isRamGbEnabled by viewModel.isRamGbEnabled.collectAsStateWithLifecycle()
-    val isBatteryTempEnabled by viewModel.isBatteryTempEnabled.collectAsStateWithLifecycle()
-    val isCpuTempEnabled by viewModel.isCpuTempEnabled.collectAsStateWithLifecycle()
-    val updateIntervalMillis by viewModel.overlayUpdateInterval.collectAsStateWithLifecycle()
-    val textSize by viewModel.overlayTextSize.collectAsStateWithLifecycle()
-    val bgOpacity by viewModel.overlayBgOpacity.collectAsStateWithLifecycle()
-    val padding by viewModel.overlayPadding.collectAsStateWithLifecycle()
-    val textColor by viewModel.overlayTextColor.collectAsStateWithLifecycle()
-    val isVerticalLayout by viewModel.isVerticalLayout.collectAsStateWithLifecycle()
-    val cornerRadius by viewModel.overlayCornerRadius.collectAsStateWithLifecycle()
-    val overlayPosition by viewModel.overlayPosition.collectAsStateWithLifecycle()
-
-    val isShizukuAvailable by viewModel.isShizukuAvailable.collectAsStateWithLifecycle()
-    val hasShizukuPermission by viewModel.hasShizukuPermission.collectAsStateWithLifecycle()
-    val isPrivilegedReady by viewModel.isPrivilegedReady.collectAsStateWithLifecycle()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val isOverlayEnabled = state.isOverlayEnabled
+    val isAutoToggleEnabled = state.isAutoToggleEnabled
+    val isFpsEnabled = state.isFpsEnabled
+    val isRamPercentageEnabled = state.isRamPercentageEnabled
+    val isRamGbEnabled = state.isRamGbEnabled
+    val isBatteryTempEnabled = state.isBatteryTempEnabled
+    val isCpuTempEnabled = state.isCpuTempEnabled
+    val updateIntervalMillis = state.updateIntervalMillis
+    val textSize = state.textSize
+    val bgOpacity = state.bgOpacity
+    val overlayPadding = state.padding
+    val textColor = state.textColor
+    val isVerticalLayout = state.isVerticalLayout
+    val cornerRadius = state.cornerRadius
+    val overlayPosition = state.position
+    val isShizukuAvailable = state.isShizukuAvailable
+    val hasShizukuPermission = state.hasShizukuPermission
+    val isPrivilegedReady = state.isPrivilegedReady
 
     val isOverlayActive = isOverlayEnabled || isAutoToggleEnabled
 
@@ -173,7 +173,7 @@ fun OverlaySettingsScreen(
         interval: Long = updateIntervalMillis,
         size: Float = textSize,
         opacity: Float = bgOpacity,
-        padd: Int = padding,
+        padd: Int = overlayPadding,
         color: Int = textColor,
         vertical: Boolean = isVerticalLayout,
         radius: Int = cornerRadius,
@@ -938,7 +938,7 @@ fun OverlaySettingsScreen(
 
                             AppearanceSlider(
                                 label = stringResource(R.string.overlay_padding),
-                                value = padding.toFloat(),
+                                value = overlayPadding.toFloat(),
                                 defaultValue = 16f,
                                 valueRange = 0f..32f,
                                 enabled = isOverlayActive,
@@ -948,7 +948,7 @@ fun OverlaySettingsScreen(
                                 onReset = {
                                     viewModel.setOverlayPadding(16)
                                 },
-                                valueDisplay = "$padding px",
+                                valueDisplay = "$overlayPadding px",
                             )
 
                             AppearanceSlider(
