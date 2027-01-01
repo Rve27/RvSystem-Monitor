@@ -21,5 +21,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "RvSystem Monitor"
-include(":app")
+include(":app", ":baselineprofile")
  

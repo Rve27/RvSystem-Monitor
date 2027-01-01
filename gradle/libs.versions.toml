@@ -1,6 +1,7 @@
 [versions]
 agp = "9.5.3"
 backdrop = "2.0.2"
+baselineprofile = "1.5.0"
 kyantShapes = "1.2.1"
 coreKtx = "1.20.0"
 datastorePreferences = "1.3.0"
@@ -26,6 +27,8 @@ ksp = "2.3.16"
 shizuku = "13.1.5"
 lottie = "6.7.1"
 studioLeakCanary = "1.1.0"
+profileinstaller = "1.4.1"
+uiautomator = "2.3.0"
 
 [libraries]
 shizuku-api = { module = "dev.rikka.shizuku:api", version.ref = "shizuku" }
@@ -70,9 +73,14 @@ hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.r
 errorprone-annotations = { group = "com.google.errorprone", name = "error_prone_annotations", version.ref = "errorprone" }
 androidx-hilt-lifecycle-viewmodel-compose = { group = "androidx.hilt", name = "hilt-lifecycle-viewmodel-compose", version.ref = "hiltLifecycleViewmodelCompose" }
 studio-leakcanary = { module = "com.android.tools.studio.leakcanary:leakcanary", version.ref = "studioLeakCanary" }
+androidx-profileinstaller = { group = "androidx.profileinstaller", name = "profileinstaller", version.ref = "profileinstaller" }
+androidx-benchmark-macro-junit4 = { group = "androidx.benchmark", name = "benchmark-macro-junit4", version.ref = "baselineprofile" }
+androidx-test-uiautomator = { group = "androidx.test.uiautomator", name = "uiautomator", version.ref = "uiautomator" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+android-test = { id = "com.android.test", version.ref = "agp" }
+androidx-baselineprofile = { id = "androidx.baselineprofile", version.ref = "baselineprofile" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
