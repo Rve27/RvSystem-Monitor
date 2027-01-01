@@ -2,15 +2,16 @@ package com.rve.systemmonitor.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.rve.systemmonitor.domain.model.NetworkData
 import com.rve.systemmonitor.domain.repository.CpuRepository
 import com.rve.systemmonitor.domain.repository.HardwareRepository
 import com.rve.systemmonitor.domain.repository.NetworkRepository
 import com.rve.systemmonitor.domain.repository.SensorRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 @HiltViewModel
@@ -23,20 +24,21 @@ constructor(
     private val sensorRepository: SensorRepository,
 ) : ViewModel() {
 
-    private val staticHomeData = HomeUiState(
-        device = hardwareRepository.getDeviceInfo(),
-        os = hardwareRepository.getOSInfo(),
-        display = hardwareRepository.getDisplayInfo(),
-        cpu = cpuRepository.getCpuInfo(),
-        gpu = hardwareRepository.getGpuInfo(),
-        sensorCount = sensorRepository.getSensors().size,
+    val uiState: StateFlow<HomeUiState> = MutableStateFlow(
+        HomeUiState(
+            device = hardwareRepository.getDeviceInfo(),
+            os = hardwareRepository.getOSInfo(),
+            display = hardwareRepository.getDisplayInfo(),
+            cpu = cpuRepository.getCpuInfo(),
+            gpu = hardwareRepository.getGpuInfo(),
+            sensorCount = sensorRepository.getSensors().size,
+        ),
     )
 
-    val uiState: StateFlow<HomeUiState> = networkRepository.getNetworkData()
-        .map { networkData -> staticHomeData.copy(networkData = networkData) }
+    val networkData: StateFlow<NetworkData> = networkRepository.getNetworkData()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
-            initialValue = staticHomeData,
+            initialValue = NetworkData(),
         )
 }

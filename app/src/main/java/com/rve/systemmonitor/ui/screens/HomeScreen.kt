@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.rve.systemmonitor.R
+import com.rve.systemmonitor.domain.model.NetworkData
 import com.rve.systemmonitor.ui.components.card.InfoCardData
 import com.rve.systemmonitor.ui.components.card.InfoOverviewCard
 import com.rve.systemmonitor.ui.components.dialog.HelpBottomSheetContent
@@ -45,8 +46,10 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val uiState by rememberLifecycleAwareState(isActive, viewModel.uiState)
+    val networkData by rememberLifecycleAwareState(isActive, viewModel.networkData)
     HomeScreenContent(
         uiState = uiState,
+        networkData = networkData,
         onNavigateToCPU = onNavigateToCPU,
         onNavigateToGPU = onNavigateToGPU,
         onNavigateToNetwork = onNavigateToNetwork,
@@ -58,6 +61,7 @@ fun HomeScreen(
 @Composable
 private fun HomeScreenContent(
     uiState: HomeUiState,
+    networkData: NetworkData,
     onNavigateToCPU: () -> Unit,
     onNavigateToGPU: () -> Unit,
     onNavigateToNetwork: () -> Unit,
@@ -77,7 +81,16 @@ private fun HomeScreenContent(
         }
     }
 
-    val infoCards = remember(uiState, context) {
+    val hardwareCards = remember(
+        context,
+        uiState.device,
+        uiState.os,
+        uiState.display,
+        uiState.cpu,
+        uiState.gpu,
+        onNavigateToCPU,
+        onNavigateToGPU,
+    ) {
         listOf(
             InfoCardData(
                 title = context.getString(R.string.home_title_device),
@@ -141,37 +154,49 @@ private fun HomeScreenContent(
                 ).toImmutableList(),
                 onClick = onNavigateToGPU,
             ),
-            InfoCardData(
-                title = context.getString(R.string.home_title_network),
-                headline = "↓ ${formatRate(uiState.networkData.total.rxRateBps)}   ↑ ${formatRate(uiState.networkData.total.txRateBps)}",
-                subhead = buildString {
-                    append(context.getString(R.string.network_total_received))
-                    append(": ")
-                    appendLine(formatBytes(uiState.networkData.total.rxBytes))
-                    append(context.getString(R.string.network_total_sent))
-                    append(": ")
-                    append(formatBytes(uiState.networkData.total.txBytes))
-                },
-                icon = WifiRounded,
-                onClick = onNavigateToNetwork,
-            ),
-            InfoCardData(
-                title = context.getString(R.string.home_title_sensors),
-                headline = context.getString(R.string.home_sensors_count, uiState.sensorCount),
-                subhead = context.getString(R.string.home_sensors_subhead),
-                icon = SensorsRounded,
-                onClick = onNavigateToSensors,
-            ),
         ).toImmutableList()
+    }
+
+    val networkCard = remember(context, networkData, onNavigateToNetwork) {
+        InfoCardData(
+            title = context.getString(R.string.home_title_network),
+            headline = "↓ ${formatRate(networkData.total.rxRateBps)}   ↑ ${formatRate(networkData.total.txRateBps)}",
+            subhead = buildString {
+                append(context.getString(R.string.network_total_received))
+                append(": ")
+                appendLine(formatBytes(networkData.total.rxBytes))
+                append(context.getString(R.string.network_total_sent))
+                append(": ")
+                append(formatBytes(networkData.total.txBytes))
+            },
+            icon = WifiRounded,
+            onClick = onNavigateToNetwork,
+        )
+    }
+
+    val sensorsCard = remember(context, uiState.sensorCount, onNavigateToSensors) {
+        InfoCardData(
+            title = context.getString(R.string.home_title_sensors),
+            headline = context.getString(R.string.home_sensors_count, uiState.sensorCount),
+            subhead = context.getString(R.string.home_sensors_subhead),
+            icon = SensorsRounded,
+            onClick = onNavigateToSensors,
+        )
     }
 
     ScreenLazyColumn {
         items(
-            items = infoCards,
+            items = hardwareCards,
             key = { it.title },
             contentType = { "info_card" },
         ) { cardData ->
             InfoOverviewCard(data = cardData)
+        }
+        item(key = networkCard.title, contentType = "info_card") {
+            InfoOverviewCard(data = networkCard)
+        }
+        item(key = sensorsCard.title, contentType = "info_card") {
+            InfoOverviewCard(data = sensorsCard)
         }
     }
 }

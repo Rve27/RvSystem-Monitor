@@ -5,9 +5,9 @@ import com.rve.systemmonitor.domain.model.CPU
 import com.rve.systemmonitor.domain.model.Device
 import com.rve.systemmonitor.domain.model.Display
 import com.rve.systemmonitor.domain.model.GPU
-import com.rve.systemmonitor.domain.model.NetworkData
 import com.rve.systemmonitor.domain.model.OS
 
+/** Hardware snapshot only — no ticking fields, so one instance serves every recomposition. */
 @Immutable
 data class HomeUiState(
     val device: Device = Device(),
@@ -15,6 +15,5 @@ data class HomeUiState(
     val display: Display = Display(),
     val cpu: CPU = CPU(),
     val gpu: GPU = GPU(),
-    val networkData: NetworkData = NetworkData(),
     val sensorCount: Int = 0,
 )
