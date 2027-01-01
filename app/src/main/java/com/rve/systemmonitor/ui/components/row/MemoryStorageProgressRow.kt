@@ -3,11 +3,8 @@ package com.rve.systemmonitor.ui.components.row
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
@@ -66,8 +63,10 @@ fun MemoryStorageProgressRow(
     )
 
     val wavelength = 25.dp
+    // A fixed diameter keeps the row out of intrinsic measurement, which used to price the whole
+    // text subtree on every polling tick; 80dp is the height that subtree measured at fontScale 1.
     Row(
-        modifier = modifier.height(IntrinsicSize.Min),
+        modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -79,9 +78,7 @@ fun MemoryStorageProgressRow(
             trackStroke = customStroke,
             wavelength = wavelength,
             waveSpeed = if (LocalPageIsActive.current) wavelength else 0.dp,
-            modifier = Modifier
-                .fillMaxHeight()
-                .aspectRatio(1f),
+            modifier = Modifier.size(80.dp),
         )
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
