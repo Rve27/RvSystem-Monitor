@@ -606,7 +606,34 @@ private fun scaledVector(vector: Vec3, scale: Float): Vec3 {
     return vector * ((if (length > 1f) 1f / length else 1f) / currentScale)
 }
 
-private fun ringPoints(
+private val UnitAxes = arrayOf(Vec3.X, Vec3.Y, Vec3.Z)
+private val CardinalDirections = arrayOf(Vec3.Y, Vec3.X, Vec3.Y * -1f, Vec3.X * -1f)
+private val DipoleShells = floatArrayOf(0.55f, 0.9f)
+private const val DIPOLE_STEPS = 24
+private const val DIPOLE_AZIMUTHS = 6
+
+/** Corner index pairs of the device box: back face, front face, then the four pillars. */
+private val BoxEdges = intArrayOf(
+    0, 1, 1, 2, 2, 3, 3, 0,
+    4, 5, 5, 6, 6, 7, 7, 4,
+    0, 4, 1, 5, 2, 6, 3, 7,
+)
+
+private const val BOX_EDGE_COUNT = 12
+private val boxEdgeOrder = IntArray(BOX_EDGE_COUNT)
+private val boxEdgeDepths = FloatArray(BOX_EDGE_COUNT)
+
+// The scene helpers build a path and draw it before the next helper runs, so a single path and a
+// single edge order buffer serve the whole scene. Draw recording is single-threaded.
+private val scenePath = Path()
+
+private fun ringPosition(camera: Camera3D, center: Vec3, u: Vec3, v: Vec3, radius: Float, angleRadians: Double): Offset = camera.project(
+    center + u * (cos(angleRadians).toFloat() * radius) + v * (sin(angleRadians).toFloat() * radius),
+).position
+
+/** Appends a projected ring to [path] as line segments; the caller draws the path. */
+private fun appendRing(
+    path: Path,
     camera: Camera3D,
     center: Vec3,
     u: Vec3,
@@ -614,30 +641,26 @@ private fun ringPoints(
     radius: Float,
     startAngle: Float = 0f,
     sweepAngle: Float = 360f,
-): List<Offset> {
+) {
     val steps = max(1, (abs(sweepAngle) / RING_STEP_DEGREES).toInt())
-    return (0..steps).map { step ->
+    for (step in 0..steps) {
         val angle = Math.toRadians((startAngle + sweepAngle * step / steps).toDouble())
-        camera.project(center + u * (cos(angle).toFloat() * radius) + v * (sin(angle).toFloat() * radius)).position
+        val position = ringPosition(camera, center, u, v, radius, angle)
+        if (step == 0) {
+            path.moveTo(position.x, position.y)
+        } else {
+            path.lineTo(position.x, position.y)
+        }
     }
 }
 
-private fun DrawScope.drawPolyline(
-    points: List<Offset>,
-    color: Color,
-    strokeWidth: Float,
-    closed: Boolean = false,
-    pathEffect: PathEffect? = null,
-) {
-    if (points.size < 2) return
-    val path = Path().apply {
-        moveTo(points[0].x, points[0].y)
-        for (index in 1 until points.size) {
-            lineTo(points[index].x, points[index].y)
-        }
-        if (closed) close()
-    }
-    drawPath(path, color = color, style = Stroke(width = strokeWidth, cap = StrokeCap.Round, pathEffect = pathEffect))
+private fun DrawScope.drawSceneStroke(color: Color, strokeWidth: Float, pathEffect: PathEffect? = null) {
+    drawPath(scenePath, color = color, style = Stroke(width = strokeWidth, cap = StrokeCap.Round, pathEffect = pathEffect))
+}
+
+private fun DrawScope.drawSceneFill(color: Color) {
+    scenePath.close()
+    drawPath(scenePath, color = color)
 }
 
 private fun DrawScope.drawRing3D(
@@ -650,7 +673,9 @@ private fun DrawScope.drawRing3D(
     strokeWidth: Float,
     pathEffect: PathEffect? = null,
 ) {
-    drawPolyline(ringPoints(camera, center, u, v, radius), color, strokeWidth, pathEffect = pathEffect)
+    scenePath.rewind()
+    appendRing(scenePath, camera, center, u, v, radius)
+    drawSceneStroke(color, strokeWidth, pathEffect)
 }
 
 private fun DrawScope.drawArrowHead(tip: Offset, from: Offset, color: Color) {
@@ -662,13 +687,11 @@ private fun DrawScope.drawArrowHead(tip: Offset, from: Offset, color: Color) {
     val base = tip - unitDirection * 10.dp.toPx()
     val left = base + perpendicular * 5.dp.toPx()
     val right = base - perpendicular * 5.dp.toPx()
-    val head = Path().apply {
-        moveTo(tip.x, tip.y)
-        lineTo(left.x, left.y)
-        lineTo(right.x, right.y)
-        close()
-    }
-    drawPath(head, color = color)
+    scenePath.rewind()
+    scenePath.moveTo(tip.x, tip.y)
+    scenePath.lineTo(left.x, left.y)
+    scenePath.lineTo(right.x, right.y)
+    drawSceneFill(color)
 }
 
 private fun DrawScope.drawArrow(start: Offset, end: Offset, color: Color, strokeWidth: Float) {
@@ -686,8 +709,7 @@ private fun DrawScope.drawVectorArrow(camera: Camera3D, tip: Vec3, color: Color)
 }
 
 private fun DrawScope.drawAxisGizmo(camera: Camera3D, style: SceneStyle) {
-    val axes = listOf(Vec3.X, Vec3.Y, Vec3.Z)
-    axes.forEachIndexed { index, axis ->
+    UnitAxes.forEachIndexed { index, axis ->
         val end = camera.project(axis)
         drawLine(
             color = style.axisColors[index],
@@ -724,41 +746,46 @@ private fun DrawScope.drawDeviceBox(camera: Camera3D, rotation: Rotation3D, offs
         modelPoint(-halfWidth, halfHeight, halfThickness),
     )
 
-    val screenFace = Path().apply {
-        moveTo(corners[4].position.x, corners[4].position.y)
-        lineTo(corners[5].position.x, corners[5].position.y)
-        lineTo(corners[6].position.x, corners[6].position.y)
-        lineTo(corners[7].position.x, corners[7].position.y)
-        close()
+    scenePath.rewind()
+    scenePath.moveTo(corners[4].position.x, corners[4].position.y)
+    for (corner in 5..7) {
+        scenePath.lineTo(corners[corner].position.x, corners[corner].position.y)
     }
-    drawPath(screenFace, color = style.accentColor.copy(alpha = 0.18f * alpha))
+    drawSceneFill(style.accentColor.copy(alpha = 0.18f * alpha))
 
-    val edges = listOf(
-        0 to 1,
-        1 to 2,
-        2 to 3,
-        3 to 0,
-        4 to 5,
-        5 to 6,
-        6 to 7,
-        7 to 4,
-        0 to 4,
-        1 to 5,
-        2 to 6,
-        3 to 7,
-    )
-    edges
-        .sortedByDescending { (start, end) -> corners[start].depth + corners[end].depth }
-        .forEach { (start, end) ->
-            val depth = (corners[start].depth + corners[end].depth) / 2f
-            drawLine(
-                color = style.edgeColor.copy(alpha = (0.65f - depth * 0.35f).coerceIn(0.3f, 1f) * alpha),
-                start = corners[start].position,
-                end = corners[end].position,
-                strokeWidth = 2.dp.toPx(),
-                cap = StrokeCap.Round,
-            )
+    for (edge in 0 until BOX_EDGE_COUNT) {
+        boxEdgeDepths[edge] = corners[BoxEdges[edge * 2]].depth + corners[BoxEdges[edge * 2 + 1]].depth
+        boxEdgeOrder[edge] = edge
+    }
+    // Selection sort, far edges first, swapping the two scratch buffers in step so the draw order
+    // stays a permutation without allocating a sorted copy every frame.
+    for (slot in 0 until BOX_EDGE_COUNT) {
+        var best = slot
+        for (edge in slot + 1 until BOX_EDGE_COUNT) {
+            if (boxEdgeDepths[edge] > boxEdgeDepths[best]) best = edge
         }
+        if (best == slot) continue
+        val depth = boxEdgeDepths[slot]
+        boxEdgeDepths[slot] = boxEdgeDepths[best]
+        boxEdgeDepths[best] = depth
+        val order = boxEdgeOrder[slot]
+        boxEdgeOrder[slot] = boxEdgeOrder[best]
+        boxEdgeOrder[best] = order
+    }
+    val edgeStroke = 2.dp.toPx()
+    for (slot in 0 until BOX_EDGE_COUNT) {
+        val edge = boxEdgeOrder[slot]
+        val start = corners[BoxEdges[edge * 2]]
+        val end = corners[BoxEdges[edge * 2 + 1]]
+        val depth = boxEdgeDepths[slot] / 2f
+        drawLine(
+            color = style.edgeColor.copy(alpha = (0.65f - depth * 0.35f).coerceIn(0.3f, 1f) * alpha),
+            start = start.position,
+            end = end.position,
+            strokeWidth = edgeStroke,
+            cap = StrokeCap.Round,
+        )
+    }
 
     val arrowEnd = modelPoint(0f, 0.5f, halfThickness).position
     val arrowStart = modelPoint(0f, -0.45f, halfThickness).position
@@ -772,13 +799,11 @@ private fun DrawScope.drawDeviceBox(camera: Camera3D, rotation: Rotation3D, offs
     )
     val headLeft = modelPoint(-0.16f, 0.26f, halfThickness).position
     val headRight = modelPoint(0.16f, 0.26f, halfThickness).position
-    val arrowHead = Path().apply {
-        moveTo(arrowEnd.x, arrowEnd.y)
-        lineTo(headLeft.x, headLeft.y)
-        lineTo(headRight.x, headRight.y)
-        close()
-    }
-    drawPath(arrowHead, color = arrowColor)
+    scenePath.rewind()
+    scenePath.moveTo(arrowEnd.x, arrowEnd.y)
+    scenePath.lineTo(headLeft.x, headLeft.y)
+    scenePath.lineTo(headRight.x, headRight.y)
+    drawSceneFill(arrowColor)
 }
 
 private fun DrawScope.drawComponentGuides(camera: Camera3D, tip: Vec3, color: Color) {
@@ -819,8 +844,7 @@ private fun DrawScope.drawGroundPlane(camera: Camera3D, height: Float, radius: F
 
 private fun DrawScope.drawCompassRing(camera: Camera3D, style: SceneStyle) {
     drawRing3D(camera, Vec3.Zero, Vec3.X, Vec3.Y, 1.05f, style.edgeColor.copy(alpha = 0.7f), 1.5.dp.toPx())
-    val directions = listOf(Vec3.Y, Vec3.X, Vec3.Y * -1f, Vec3.X * -1f)
-    directions.forEachIndexed { index, direction ->
+    CardinalDirections.forEachIndexed { index, direction ->
         val label = style.cardinalLabels[index]
         val position = camera.project(direction * 1.22f).position
         drawText(
@@ -843,9 +867,14 @@ private fun DrawScope.drawGimbalRing(camera: Camera3D, u: Vec3, v: Vec3, fractio
     drawRing3D(camera, Vec3.Zero, u, v, 1f, trackColor.copy(alpha = 0.6f), 2.dp.toPx())
     val sweep = fraction.coerceIn(-1f, 1f) * 300f
     if (abs(sweep) < 1f) return
-    val points = ringPoints(camera, Vec3.Zero, u, v, 1f, sweepAngle = sweep)
-    drawPolyline(points, color, 4.dp.toPx())
-    drawArrowHead(points.last(), points[points.size - 2], color)
+    scenePath.rewind()
+    appendRing(scenePath, camera, Vec3.Zero, u, v, 1f, sweepAngle = sweep)
+    drawSceneStroke(color, 4.dp.toPx())
+    drawArrowHead(
+        ringPosition(camera, Vec3.Zero, u, v, 1f, Math.toRadians(sweep.toDouble())),
+        ringPosition(camera, Vec3.Zero, u, v, 1f, Math.toRadians((sweep - RING_STEP_DEGREES).toDouble())),
+        color,
+    )
 }
 
 private fun DrawScope.drawDipoleLines(camera: Camera3D, axis: Vec3, color: Color) {
@@ -854,18 +883,25 @@ private fun DrawScope.drawDipoleLines(camera: Camera3D, axis: Vec3, color: Color
     val reference = if (abs(normal.z) < 0.9f) Vec3.Z else Vec3.X
     val u = normal.cross(reference).normalized()
     val v = normal.cross(u)
-    for (azimuth in 0 until 6) {
-        val phi = Math.toRadians((azimuth * 60).toDouble())
+    val lineStroke = 1.5.dp.toPx()
+    for (azimuth in 0 until DIPOLE_AZIMUTHS) {
+        val phi = Math.toRadians((azimuth * (360 / DIPOLE_AZIMUTHS)).toDouble())
         val direction = u * cos(phi).toFloat() + v * sin(phi).toFloat()
-        listOf(0.55f, 0.9f).forEach { shell ->
-            val points = (0..24).map { step ->
-                val theta = Math.toRadians(step * 180.0 / 24.0)
+        for (shell in DipoleShells) {
+            scenePath.rewind()
+            for (step in 0..DIPOLE_STEPS) {
+                val theta = Math.toRadians(step * 180.0 / DIPOLE_STEPS)
                 val sinTheta = sin(theta).toFloat()
                 val cosTheta = cos(theta).toFloat()
                 val radius = shell * sinTheta * sinTheta
-                camera.project(direction * (radius * sinTheta) + normal * (radius * cosTheta)).position
+                val position = camera.project(direction * (radius * sinTheta) + normal * (radius * cosTheta)).position
+                if (step == 0) {
+                    scenePath.moveTo(position.x, position.y)
+                } else {
+                    scenePath.lineTo(position.x, position.y)
+                }
             }
-            drawPolyline(points, color, 1.5.dp.toPx())
+            drawSceneStroke(color, lineStroke)
         }
     }
 }
@@ -882,13 +918,11 @@ private fun DrawScope.drawHead(camera: Camera3D, rotation: Rotation3D, style: Sc
     val noseTip = camera.project(axisY * (radius * 1.35f)).position
     val noseLeft = camera.project(axisY * radius + axisX * -0.14f).position
     val noseRight = camera.project(axisY * radius + axisX * 0.14f).position
-    val nose = Path().apply {
-        moveTo(noseTip.x, noseTip.y)
-        lineTo(noseLeft.x, noseLeft.y)
-        lineTo(noseRight.x, noseRight.y)
-        close()
-    }
-    drawPath(nose, color = style.accentColor)
+    scenePath.rewind()
+    scenePath.moveTo(noseTip.x, noseTip.y)
+    scenePath.lineTo(noseLeft.x, noseLeft.y)
+    scenePath.lineTo(noseRight.x, noseRight.y)
+    drawSceneFill(style.accentColor)
     drawCircle(color = style.accentColor, radius = 6.dp.toPx(), center = camera.project(axisX * radius).position)
     drawCircle(color = style.accentColor, radius = 6.dp.toPx(), center = camera.project(axisX * -radius).position)
 }
@@ -1766,17 +1800,12 @@ private fun ProximityVisual(value: Float, unit: String, maximumRange: Float) {
                         val lensHalfWidth = 6.dp.toPx()
                         val spread = 20.dp.toPx() + 18.dp.toPx() * fraction
 
-                        val cone = Path().apply {
-                            moveTo(centerX - lensHalfWidth, phoneTop)
-                            lineTo(centerX - spread, objectBottom)
-                            lineTo(centerX + spread, objectBottom)
-                            lineTo(centerX + lensHalfWidth, phoneTop)
-                            close()
-                        }
-                        drawPath(
-                            path = cone,
-                            color = accentColor.copy(alpha = 0.10f + 0.22f * nearness),
-                        )
+                        scenePath.rewind()
+                        scenePath.moveTo(centerX - lensHalfWidth, phoneTop)
+                        scenePath.lineTo(centerX - spread, objectBottom)
+                        scenePath.lineTo(centerX + spread, objectBottom)
+                        scenePath.lineTo(centerX + lensHalfWidth, phoneTop)
+                        drawSceneFill(accentColor.copy(alpha = 0.10f + 0.22f * nearness))
 
                         drawCircle(
                             color = accentColor.copy(alpha = 0.30f * nearness),
