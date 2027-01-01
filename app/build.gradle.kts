@@ -203,6 +203,15 @@ tasks.register<Exec>("buildRustLibraries") {
         "-o", "../app/src/main/jniLibs",
         "build", "--release",
     )
+
+    inputs.dir(file("../rust/src"))
+    inputs.files(
+        file("../rust/Cargo.toml"),
+        file("../rust/Cargo.lock"),
+        file("../rust-toolchain.toml"),
+    )
+    outputs.dir(file("src/main/jniLibs"))
+    // The NDK also decides the output, but it is pinned out-of-band to 30.0.16248370, so it stays undeclared.
 }
 
 tasks.named("preBuild") {
