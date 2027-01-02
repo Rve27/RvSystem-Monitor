@@ -14,6 +14,7 @@
   --accent-ink: #0b0c10;
   --pink: #f0c6de;
   --glow: rgb(111 157 237 / 22%);
+  --font-sans: "Google Sans Flex", ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --radius: 20px;
   --radius-sm: 13px;
   --shadow: 0 22px 60px rgb(0 0 0 / 45%);
@@ -42,24 +43,48 @@
 
 html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
 
+img { display: block; max-width: 100%; height: auto; }
+
+/* ---------- type scale ---------- */
+
+/* Roles, sizes and line heights are the Material 3 type scale (display 57/64, display-small
+   36/44, title-large 22/28, body 16/24, label 14/20). The weight ramp is the app's own mapping
+   from ui/theme/Type.kt: display 700, headline 600, title 500, body 400, label 500. */
+
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  font-family: var(--font-sans);
   font-size: 1.0625rem;
+  font-weight: 400;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
 
-img { display: block; max-width: 100%; height: auto; }
+h1 { /* displayLarge */
+  margin: 0 0 0.5rem;
+  font-size: clamp(2.375rem, 6.2vw, 3.5625rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+}
 
-h1, h2, h3 { line-height: 1.12; letter-spacing: -0.02em; margin: 0 0 0.5rem; }
+h2 { /* displaySmall */
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.875rem, 4.2vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.008em;
+}
 
-h1 { font-size: clamp(2.3rem, 5.6vw, 3.9rem); font-weight: 700; }
-h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); font-weight: 650; }
-h3 { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; }
+h3 { /* titleLarge */
+  margin: 0 0 0.5rem;
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.27;
+}
 
 p { margin: 0 0 1rem; }
 
@@ -86,6 +111,8 @@ code {
   color: var(--accent-ink);
   padding: 0.6rem 1rem;
   border-radius: 10px;
+  font-size: 0.875rem; /* labelLarge */
+  font-weight: 500;
   text-decoration: none;
   transition: top 0.18s ease;
 }
@@ -116,8 +143,9 @@ code {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  font-weight: 650;
-  font-size: 1.02rem;
+  font-size: 1rem; /* titleMedium */
+  font-weight: 600;
+  line-height: 1.5;
   color: var(--text);
   text-decoration: none;
   white-space: nowrap;
@@ -132,7 +160,9 @@ code {
 .site-nav a {
   color: var(--muted);
   text-decoration: none;
-  font-size: 0.94rem;
+  font-size: 0.875rem; /* labelLarge */
+  font-weight: 500;
+  line-height: 1.43;
   padding: 0.45rem 0.7rem;
   border-radius: 999px;
   transition: color 0.18s ease, background 0.18s ease;
@@ -169,8 +199,9 @@ code {
   padding: 0.72rem 1.15rem;
   border-radius: 999px;
   border: 1px solid transparent;
-  font-size: 0.97rem;
-  font-weight: 600;
+  font-size: 0.875rem; /* labelLarge */
+  font-weight: 500;
+  line-height: 1.43;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
@@ -220,15 +251,16 @@ code {
 }
 
 .eyebrow {
-  font-size: 0.78rem;
-  font-weight: 650;
+  font-size: 0.75rem; /* labelMedium, widened past its 0.5px tracking for the caps */
+  font-weight: 700;
+  line-height: 1.33;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--accent);
   margin-bottom: 1rem;
 }
 
-.lead { font-size: clamp(1.05rem, 1.6vw, 1.2rem); color: var(--muted); max-width: 46ch; }
+.lead { /* titleLarge */ font-size: clamp(1.125rem, 1.9vw, 1.375rem); line-height: 1.45; color: var(--muted); max-width: 46ch; }
 
 .cta-row { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.6rem; }
 
@@ -242,8 +274,8 @@ code {
   border-top: 1px solid var(--line);
 }
 .hero-facts li { display: grid; gap: 0.1rem; }
-.hero-facts strong { font-size: 1.35rem; font-weight: 650; letter-spacing: -0.02em; }
-.hero-facts span { font-size: 0.83rem; color: var(--dim); }
+.hero-facts strong { font-size: clamp(1.375rem, 4vw, 1.75rem); font-weight: 600; line-height: 1.29; letter-spacing: -0.01em; }
+.hero-facts span { font-size: 0.75rem; /* bodySmall */ line-height: 1.33; color: var(--dim); }
 
 .hero-phone { position: relative; width: min(300px, 74vw); margin-inline: auto; }
 
@@ -258,8 +290,9 @@ code {
 .phone img { border-radius: 26px; }
 
 .chip {
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: 0.75rem; /* labelMedium */
+  font-weight: 500;
+  line-height: 1.33;
   padding: 0.34rem 0.72rem;
   border-radius: 999px;
   border: 1px solid var(--line-strong);
@@ -290,7 +323,7 @@ code {
   transition: border-color 0.2s ease, transform 0.2s ease;
 }
 .card:hover { border-color: var(--line-strong); transform: translateY(-3px); }
-.card p { color: var(--muted); font-size: 0.97rem; margin: 0; }
+.card p { color: var(--muted); font-size: 0.875rem; line-height: 1.5; margin: 0; } /* bodyMedium */
 
 .card-icon {
   display: grid;
@@ -312,7 +345,8 @@ code {
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   background: rgb(169 199 255 / 7%);
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: 0.875rem; /* bodyMedium */
+  line-height: 1.5;
 }
 
 .install-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; }
@@ -352,8 +386,8 @@ code {
 }
 
 .shot p { display: grid; gap: 0.15rem; margin: 0.9rem 0 0; }
-.shot strong { font-size: 0.98rem; font-weight: 600; }
-.shot span { font-size: 0.85rem; color: var(--dim); line-height: 1.45; }
+.shot strong { font-size: 1rem; font-weight: 500; line-height: 1.5; } /* titleMedium */
+.shot span { font-size: 0.75rem; color: var(--dim); line-height: 1.33; } /* bodySmall */
 
 /* ---------- split / build / faq ---------- */
 
@@ -366,7 +400,7 @@ code {
 .split-copy > p:last-child { color: var(--muted); }
 
 .ticks { list-style: none; padding: 0; margin: 1.4rem 0 0; display: grid; gap: 0.6rem; }
-.ticks li { position: relative; padding-left: 1.7rem; color: var(--muted); font-size: 0.96rem; }
+.ticks li { position: relative; padding-left: 1.7rem; color: var(--muted); font-size: 0.875rem; line-height: 1.5; } /* bodyMedium */
 .ticks li::before {
   content: "";
   position: absolute;
@@ -398,17 +432,19 @@ code {
 .terminal-bar span:nth-of-type(1) { background: #ff5f57; }
 .terminal-bar span:nth-of-type(2) { background: #febc2e; }
 .terminal-bar span:nth-of-type(3) { background: #28c840; }
-.terminal-bar code { margin-left: 0.6rem; border: 0; background: none; color: var(--dim); font-size: 0.78rem; padding: 0; }
 .terminal pre { margin: 0; padding: 1.15rem 1.25rem 1.35rem; overflow-x: auto; }
 .terminal code {
   background: none;
   border: 0;
   padding: 0;
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   line-height: 1.85;
   color: var(--text);
   white-space: pre;
 }
+
+/* After .terminal code so the equal-specificity bar label is not overridden back to body size. */
+.terminal-bar code { margin-left: 0.6rem; border: 0; background: none; color: var(--dim); font-size: 0.6875rem; font-weight: 500; padding: 0; } /* labelSmall */
 
 .faq-list { display: grid; gap: 0.7rem; }
 details {
@@ -418,11 +454,11 @@ details {
   padding: 0.95rem 1.15rem;
 }
 details[open] { border-color: var(--line-strong); }
-summary { cursor: pointer; font-weight: 600; font-size: 1rem; list-style: none; }
+summary { cursor: pointer; font-size: 1rem; font-weight: 600; line-height: 1.5; list-style: none; } /* titleMedium */
 summary::-webkit-details-marker { display: none; }
 summary::after { content: "+"; float: right; color: var(--accent); font-weight: 400; font-size: 1.25rem; line-height: 1.2; }
 details[open] summary::after { content: "\2212"; }
-details p { color: var(--muted); font-size: 0.95rem; margin: 0.8rem 0 0; }
+details p { color: var(--muted); font-size: 0.875rem; line-height: 1.5; margin: 0.8rem 0 0; } /* bodyMedium */
 
 details::details-content {
   opacity: 0;
@@ -453,11 +489,11 @@ details[open]::details-content { opacity: 1; }
 .site-footer { border-top: 1px solid var(--line); background: var(--bg-soft); padding: 2.5rem 0 2rem; }
 .footer-inner { display: flex; flex-wrap: wrap; gap: 2rem; justify-content: space-between; align-items: flex-start; }
 .footer-brand { max-width: 42ch; }
-.footer-brand p { margin: 0; font-size: 0.9rem; color: var(--dim); }
-.footer-name { color: var(--text) !important; font-weight: 650; font-size: 1rem !important; margin-bottom: 0.2rem !important; }
+.footer-brand p { margin: 0; font-size: 0.875rem; line-height: 1.5; color: var(--dim); } /* bodyMedium */
+.footer-name { color: var(--text) !important; font-size: 1rem !important; font-weight: 600 !important; line-height: 1.5 !important; margin-bottom: 0.2rem !important; }
 
 .footer-links { display: flex; flex-wrap: wrap; gap: 1.1rem; }
-.footer-links a { color: var(--muted); text-decoration: none; font-size: 0.92rem; }
+.footer-links a { color: var(--muted); text-decoration: none; font-size: 0.875rem; font-weight: 500; line-height: 1.43; } /* labelLarge */
 .footer-links a:hover { color: var(--text); }
 
 .footer-legal {
@@ -468,7 +504,8 @@ details[open]::details-content { opacity: 1; }
   margin-top: 2.2rem;
   padding-top: 1.4rem;
   border-top: 1px solid var(--line);
-  font-size: 0.82rem;
+  font-size: 0.75rem; /* bodySmall */
+  line-height: 1.33;
   color: var(--dim);
 }
 
@@ -488,7 +525,7 @@ details[open]::details-content { opacity: 1; }
 }
 .lightbox[hidden] { display: none; }
 .lightbox img { max-height: 78vh; border-radius: 18px; box-shadow: var(--shadow); }
-.lightbox-caption { color: #dfe3ec; font-size: 0.92rem; margin: 0; text-align: center; }
+.lightbox-caption { color: #dfe3ec; font-size: 0.875rem; line-height: 1.5; margin: 0; text-align: center; } /* bodyMedium */
 .lightbox-close {
   position: absolute;
   top: 1.1rem;
@@ -541,7 +578,7 @@ html:active-view-transition .site-header { background: var(--bg); }
   .hero-facts { gap: 1.4rem; }
   .chip-float { display: none; }
   .terminal pre { padding: 1rem 0.9rem 1.15rem; }
-  .terminal code { font-size: 0.8rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .terminal pre code { font-size: 0.75rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 }
 
 @media (prefers-reduced-motion: reduce) {
