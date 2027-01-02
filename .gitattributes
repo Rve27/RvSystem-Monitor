@@ -1,0 +1,7 @@
+# The GitHub Pages site lives under docs/, which Linguist normally treats as
+# documentation and drops from the language stats. Un-exclude it and tag each
+# file type so HTML/CSS/JS show up in the repo's language breakdown.
+docs/** linguist-documentation=false
+docs/**/*.html linguist-language=HTML
+docs/**/*.css linguist-language=CSS
+docs/**/*.js linguist-language=JavaScript
