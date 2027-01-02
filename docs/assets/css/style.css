@@ -50,6 +50,7 @@ body {
   font-size: 1.0625rem;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 
 img { display: block; max-width: 100%; height: auto; }
@@ -90,7 +91,8 @@ code {
 }
 .skip-link:focus-visible { top: 1rem; }
 
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+/* No border-radius here: it would square off pill and circular controls on focus. */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* ---------- header ---------- */
 
