@@ -29,12 +29,16 @@ This project is typically built as a dynamic library (`.so`) for Android using `
 2. **Android NDK**: Ensure the NDK is installed via Android Studio.
 3. **cargo-ndk**: Install it using:
    ```bash
-   cargo install cargo-ndk
+   cargo install cargo-ndk --locked
    ```
-4. **Target Architectures**: Add the necessary Rust targets for Android:
+4. **Target Architectures**: Add the two Android targets built by Gradle:
    ```bash
-   rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+   rustup target add aarch64-linux-android armv7-linux-androideabi
    ```
+
+The Rust toolchain and those targets are declared in `../rust-toolchain.toml`. The app build also
+requires Android NDK `30.0.16248370`; the Gradle task `:app:buildRustLibraries` uses that NDK and
+only emits `arm64-v8a` and `armeabi-v7a` native libraries, matching `app/build.gradle.kts`.
 
 ### Build Command
 

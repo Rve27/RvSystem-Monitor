@@ -19,10 +19,12 @@ First off, thank you for considering contributing to RvSystem Monitor! It's peop
 1. **Fork the repo** and create your branch from `main`.
 2. If you've added code that should be tested, **add tests**.
 3. If you've changed APIs, **update the documentation**.
-4. Ensure the test suite passes.
-5. Make sure your code follows the existing style:
-   - Run `./gradlew spotlessApply` for Kotlin code.
-   - Run `cd rust && cargo fmt` for Rust code.
+4. Run the relevant checks before opening the pull request:
+   - Unit tests: `./gradlew testGithubDebugUnitTest`
+   - Kotlin/Kotlin script formatting: `./gradlew spotlessApply`
+   - Instrumented tests that need a device or emulator: `./gradlew connectedAndroidTest`
+   - Rust formatting and lint: `cd rust && cargo fmt && cargo clippy --all-targets --all-features`
+5. Make sure your code follows the existing style.
 6. Issue that pull request!
 
 ## 🏗️ Technical Notes
