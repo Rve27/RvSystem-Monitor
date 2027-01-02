@@ -239,7 +239,7 @@
     <string name="settings_item_monitoring">Моніторинг</string>
     <string name="settings_item_monitoring_desc">Інтервали оновлення та історія графіків</string>
     <string name="settings_item_rust_library">Бібліотека Rust</string>
-    <string name="settings_item_rust_library_desc">Нативні основні специфікації та довідник API</string>
+    <string name="settings_item_rust_library_desc">Специфікації бекенду Rust та довідник API</string>
     <string name="settings_developer_options">Параметри розробника</string>
     <string name="settings_developer_options_description">Тестування налаштування та діалогів оновлення</string>
     <string name="settings_item_about">Про додаток</string>
@@ -355,19 +355,8 @@
     <string name="rust_library_version">Версія: v%1$s</string>
     <string name="rust_public_methods">Публічні методи</string>
     <string name="rust_public_method_detail">Деталі публічного методу</string>
-    <string name="rust_method_desc_get_version">Повертає семантичну версію нативної бібліотеки, визначену в Cargo.toml.</string>
+    <string name="rust_method_desc_get_version">Повертає семантичну версію крейту Rust, визначену в Cargo.toml.</string>
     <string name="rust_method_desc_get_vulkan">Запитує системний драйвер Vulkan та повертає відформатовані версії API та драйвера.</string>
-    <string name="rust_method_desc_get_gpu_temp">Зчитує дані з термодатчиків GPU через вузли sysfs ядра.</string>
-    <string name="rust_method_desc_get_memory">Отримує комплексний пакет метрик ОЗП та ZRAM за один виклик JNI.</string>
-    <string name="rust_method_desc_get_ram">Повертає детальну статистику ОЗП (всього, доступно, кеш тощо).</string>
-    <string name="rust_method_desc_get_zram">Повертає специфічні метрики ZRAM, включаючи коефіцієнт стиснення та використання файлу підкачки.</string>
-    <string name="rust_method_desc_get_all_freq">Отримує поточні тактові частоти для всіх активних ядер процесора.</string>
-    <string name="rust_method_desc_get_core_count">Повертає загальну кількість ядер процесора, виявлених ядром.</string>
-    <string name="rust_method_desc_get_core_freq">Повертає певний тип частоти (поточна, мін, макс) для вказаного ID ядра.</string>
-    <string name="rust_method_desc_get_governor">Повертає активний регулятор частоти (scaling governor) для вказаного ядра процесора.</string>
-    <string name="rust_method_desc_get_cpu_temp">Повертає загальну/композитну температуру процесора.</string>
-    <string name="rust_method_desc_get_all_temps">Повертає масив температур для кожного окремого ядра процесора.</string>
-    <string name="rust_method_desc_get_dynamic">Пакетне отримання температур та частот для синхронізації з інтерфейсом.</string>
 
     <!-- Setup Screen -->
     <string name="setup_continue">Продовжити</string>

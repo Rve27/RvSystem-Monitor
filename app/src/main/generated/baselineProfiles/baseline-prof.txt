@@ -22232,10 +22232,10 @@ SPLcom/rve/systemmonitor/utils/GpuUtils;->updateVulkanInfo()V
 PLcom/rve/systemmonitor/utils/MemoryUtils;-><clinit>()V
 PLcom/rve/systemmonitor/utils/MemoryUtils;-><init>()V
 PLcom/rve/systemmonitor/utils/MemoryUtils;->getMemoryInfo()Lkotlin/Pair;
-Lcom/rve/systemmonitor/utils/NativeLoader;
-SPLcom/rve/systemmonitor/utils/NativeLoader;-><clinit>()V
-SPLcom/rve/systemmonitor/utils/NativeLoader;-><init>()V
-SPLcom/rve/systemmonitor/utils/NativeLoader;->load()V
+Lcom/rve/systemmonitor/utils/RustLoader;
+SPLcom/rve/systemmonitor/utils/RustLoader;-><clinit>()V
+SPLcom/rve/systemmonitor/utils/RustLoader;-><init>()V
+SPLcom/rve/systemmonitor/utils/RustLoader;->load()V
 PLcom/rve/systemmonitor/utils/NetworkUtils;-><clinit>()V
 PLcom/rve/systemmonitor/utils/NetworkUtils;-><init>()V
 PLcom/rve/systemmonitor/utils/NetworkUtils;->getActiveTransports(Landroid/content/Context;)Ljava/util/Set;

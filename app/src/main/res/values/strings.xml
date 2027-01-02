@@ -296,7 +296,7 @@
     <string name="settings_item_monitoring">Monitoring</string>
     <string name="settings_item_monitoring_desc">Update intervals and graph history</string>
     <string name="settings_item_rust_library">Rust Library</string>
-    <string name="settings_item_rust_library_desc">Native core specifications and API reference</string>
+    <string name="settings_item_rust_library_desc">Rust backend specifications and API reference</string>
     <string name="settings_developer_options">Developer Options</string>
     <string name="settings_developer_options_description">Test setup flow and update dialogs</string>
     <string name="settings_item_about">About</string>
@@ -460,28 +460,14 @@
     <string name="rust_library_version">Version: v%1$s</string>
     <string name="rust_public_methods">Public methods</string>
     <string name="rust_public_method_detail">Public method detail</string>
-    <string name="rust_method_desc_get_version">Returns the semantic version of the native library defined in Cargo.toml.</string>
+    <string name="rust_method_desc_get_version">Returns the semantic version of the Rust crate defined in Cargo.toml.</string>
     <string name="rust_method_desc_get_vulkan">Queries the system Vulkan driver and returns formatted API and Driver versions.</string>
-    <string name="rust_method_desc_get_gpu_temp">Reads GPU thermal sensors via kernel sysfs nodes.</string>
-    <string name="rust_method_desc_get_memory">Fetches a comprehensive batch of RAM and ZRAM metrics in a single JNI call.</string>
-    <string name="rust_method_desc_get_ram">Returns detailed RAM statistics (Total, Available, Cached, etc.).</string>
-    <string name="rust_method_desc_get_zram">Returns ZRAM specific metrics including compression ratio and swap usage.</string>
-    <string name="rust_method_desc_get_all_freq">Retrieves current clock speeds for all online CPU cores.</string>
-    <string name="rust_method_desc_get_core_count">Returns the total number of CPU cores detected by the kernel.</string>
-    <string name="rust_method_desc_get_core_freq">Returns specific frequency type (cur, min, max) for a given core ID.</string>
-    <string name="rust_method_desc_get_governor">Returns the active CPU scaling governor for the specified core.</string>
-    <string name="rust_method_desc_get_cpu_temp">Retrieves the package/composite CPU temperature.</string>
-    <string name="rust_method_desc_get_all_temps">Returns an array of temperatures for each individual CPU core.</string>
-    <string name="rust_method_desc_get_dynamic">Batched retrieval of temperatures and frequencies for UI synchronization.</string>
-    <string name="rust_method_desc_calculate_load">Parses /proc/stat string and calculates the load percentage for total CPU and each core by comparing with the previous state.</string>
-    <string name="rust_method_desc_get_all_governors">Retrieves governors for all cores in a single call.</string>
-    <string name="rust_method_desc_get_static_core_info">Retrieves static info (min/max freq) for all cores in a single call.</string>
     <string name="rust_library_info_title">Library Details</string>
     <string name="rust_library_info_edition">Edition</string>
     <string name="rust_library_info_toolchain">Toolchain</string>
     <string name="rust_library_info_crate_type">Crate Type</string>
     <string name="rust_library_info_optimization">Optimization</string>
-    <string name="rust_library_info_description">High-performance native backend for parsing Linux kernel files (/proc, /sys) with minimal overhead and context-switching. Written in Rust for memory safety and zero-cost abstractions.</string>
+    <string name="rust_library_info_description">Rust backend for the probes the JVM cannot perform. Kotlin reads the kernel files (/proc, /sys) directly; Rust stays only where Java has no FFI at all, namely the Vulkan driver query.</string>
 
     <!-- Setup Screen -->
     <string name="setup_continue">Continue</string>

@@ -39,15 +39,15 @@ object DeviceUtils {
     }
 
     fun getRustLibraryVersion(): String = runCatching {
-        getRustLibraryVersionNative()
+        crateVersion()
     }.getOrElse {
         Log.e(TAG, "getRustLibraryVersion: ${it.message}", it)
         "unknown"
     }
 
-    private external fun getRustLibraryVersionNative(): String
+    private external fun crateVersion(): String
 
     init {
-        NativeLoader.load()
+        RustLoader.load()
     }
 }

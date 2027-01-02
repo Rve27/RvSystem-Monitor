@@ -3,83 +3,55 @@ package com.rve.systemmonitor.utils
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
-import java.util.Locale
+import com.rve.systemmonitor.domain.model.CoreFreqRange
+import com.rve.systemmonitor.domain.model.CoreSample
+import com.rve.systemmonitor.domain.model.CpuDynamicData
+import com.rve.systemmonitor.domain.model.CpuLoads
 
 object CpuUtils {
     private const val TAG = "CpuUtils"
     private var lastIdleMicros: LongArray? = null
     private var lastIdleSampleNanos = 0L
-
-    init {
-        NativeLoader.load()
-    }
-
-    @JvmStatic
-    private external fun getAllCoreFrequenciesNative(): LongArray
-
-    fun getAllCoreFrequenciesKhz(): LongArray = runCatching {
-        getAllCoreFrequenciesNative()
-    }.getOrElse {
-        Log.e(TAG, "getAllCoreFrequenciesKhz: ${it.message}", it)
-        LongArray(0)
-    }
-
-    fun getAllCoreFrequencies(): Array<String> = runCatching {
-        val frequencies = getAllCoreFrequenciesKhz()
-        frequencies.map { formatFrequency(it) }.toTypedArray()
-    }.getOrElse {
-        Log.e(TAG, "getAllCoreFrequencies: ${it.message}", it)
-        emptyArray()
-    }
-
-    @JvmStatic
-    private external fun getStaticCoreInfoNative(): LongArray
-
-    @JvmStatic
-    private external fun getAllCoreGovernorsNative(): Array<String>
-
-    @JvmStatic
-    private external fun getCoreCountNative(): Int
-
-    @JvmStatic
-    private external fun getCoreFrequencyNative(coreId: Int, type: String): Long
-
-    @JvmStatic
-    private external fun getCoreGovernorNative(core_id: Int): String
-
-    @JvmStatic
-    private external fun getCpuTemperatureNative(): Double
-
-    @JvmStatic
-    private external fun getAllCoreTemperaturesNative(): DoubleArray
-
-    @JvmStatic
-    private external fun getCpuDynamicDataNative(): DoubleArray
-
-    @JvmStatic
-    private external fun calculateCpuLoadNative(procStat: String): DoubleArray
+    private var lastTicks: Array<CpuTicksParser.Ticks?>? = null
 
     fun getCpuTemperature(): Double = runCatching {
-        getCpuTemperatureNative()
-    }.getOrElse { 0.0 }
+        ThermalSensors.cpuTemperature()
+    }.getOrElse {
+        Log.d(TAG, "getCpuTemperature: ${it.message}")
+        0.0
+    }
 
-    fun getAllCoreTemperatures(): DoubleArray = runCatching {
-        getAllCoreTemperaturesNative()
-    }.getOrElse { DoubleArray(0) }
+    fun getCpuDynamicData(): CpuDynamicData = runCatching {
+        val cpuTemperature = ThermalSensors.cpuTemperature()
+        val samples = (0 until CpuTopology.coreCount).map { core ->
+            CoreSample(
+                freqKhz = CpuTopology.frequency(core, CpuTopology.Frequency.CURRENT),
+                temperature = ThermalSensors.coreTemperature(core),
+            )
+        }
+        CpuDynamicData(cpuTemperature = cpuTemperature, samples = samples)
+    }.getOrElse {
+        Log.e(TAG, "getCpuDynamicData: ${it.message}", it)
+        CpuDynamicData()
+    }
 
-    fun getCpuDynamicData(): DoubleArray = runCatching {
-        getCpuDynamicDataNative()
-    }.getOrElse { DoubleArray(0) }
-
-    fun calculateCpuLoad(procStat: String): DoubleArray = runCatching {
-        calculateCpuLoadNative(procStat)
-    }.getOrElse { DoubleArray(0) }
+    /** Null when `/proc/stat` is unreadable, so the caller can fall through to the cpuidle estimate. */
+    @Synchronized
+    fun calculateCpuLoad(procStat: String): CpuLoads? = runCatching {
+        val current = CpuTicksParser.parse(procStat, getCoreCount()) ?: return@runCatching null
+        val loads = CpuTicksParser.loadsBetween(lastTicks, current)
+        lastTicks = current
+        loads.asCpuLoads()
+    }.getOrElse {
+        Log.d(TAG, "calculateCpuLoad: ${it.message}")
+        null
+    }
 
     /** Estimates CPU load from readable cpuidle residency counters when /proc/stat is restricted. */
     @Synchronized
-    fun calculateCpuLoadFromIdleCounters(): DoubleArray = runCatching {
+    fun calculateCpuLoadFromIdleCounters(): CpuLoads? = runCatching {
         val cores = getCoreCount()
-        if (cores <= 0) return@runCatching DoubleArray(0)
+        if (cores <= 0) return@runCatching null
 
         val idleMicros = LongArray(cores)
         for (core in 0 until cores) {
@@ -88,10 +60,10 @@ object CpuUtils {
                 ?.filter { it.name.matches(Regex("state\\d+")) }
                 ?.map { java.io.File(it, "time") }
                 .orEmpty()
-            if (stateFiles.isEmpty() || stateFiles.any { !it.canRead() }) return@runCatching DoubleArray(0)
+            if (stateFiles.isEmpty() || stateFiles.any { !it.canRead() }) return@runCatching null
 
             idleMicros[core] = stateFiles.sumOf { file ->
-                file.readText().trim().toLongOrNull() ?: return@runCatching DoubleArray(0)
+                file.readText().trim().toLongOrNull() ?: return@runCatching null
             }
         }
 
@@ -101,7 +73,7 @@ object CpuUtils {
         lastIdleMicros = idleMicros
         lastIdleSampleNanos = nowNanos
         if (previous == null || previous.size != cores || elapsedNanos <= 0L) {
-            return@runCatching DoubleArray(cores + 1) { -1.0 }
+            return@runCatching DoubleArray(cores + 1) { CpuTicksParser.UNMEASURED }.asCpuLoads()
         }
 
         val elapsedMicros = elapsedNanos / 1_000.0
@@ -114,20 +86,14 @@ object CpuUtils {
             totalLoad += load
         }
         loads[0] = totalLoad / cores
-        loads
+        loads.asCpuLoads()
     }.getOrElse {
         Log.d(TAG, "CPU idle counters unavailable: ${it.message}")
-        DoubleArray(0)
+        null
     }
 
-    fun formatFrequency(freqKhz: Long): String {
-
-        return if (freqKhz >= 1_000_000) {
-            String.format(Locale.US, "%.2f GHz", freqKhz / 1_000_000.0)
-        } else {
-            "${freqKhz / 1000} MHz"
-        }
-    }
+    /** Index 0 carries the aggregate, so the list form drops it into `total`. */
+    private fun DoubleArray.asCpuLoads(): CpuLoads = CpuLoads(total = getOrElse(0) { 0.0 }, perCore = drop(1))
 
     fun getSocManufacturer(): String = runCatching {
         val manufacturer = Build.SOC_MANUFACTURER
@@ -281,30 +247,9 @@ object CpuUtils {
         "$abi ($bitness)"
     }.getOrElse { "Unknown" }
 
-    fun getCoreCount(): Int = runCatching {
-        getCoreCountNative()
-    }.getOrElse {
-        Log.e(TAG, "getCoreCount: ${it.message}", it)
-        0
-    }
+    fun getCoreCount(): Int = CpuTopology.coreCount
 
-    fun getStaticCoreInfo(): LongArray = runCatching {
-        getStaticCoreInfoNative()
-    }.getOrElse { LongArray(0) }
+    fun getStaticCoreInfo(): List<CoreFreqRange> = CpuTopology.frequencyRanges()
 
-    fun getAllCoreGovernors(): Array<String> = runCatching {
-        getAllCoreGovernorsNative()
-    }.getOrElse { emptyArray() }
-
-    fun getCoreFrequencyKhz(coreId: Int, type: String): Long = runCatching {
-        getCoreFrequencyNative(coreId, type)
-    }.getOrElse { 0L }
-
-    fun getCoreFrequency(coreId: Int, type: String): String = runCatching {
-        formatFrequency(getCoreFrequencyKhz(coreId, type))
-    }.getOrElse { "N/A" }
-
-    fun getCoreGovernor(coreId: Int): String = runCatching {
-        getCoreGovernorNative(coreId)
-    }.getOrElse { "N/A" }
+    fun getAllCoreGovernors(): List<String> = CpuTopology.governors()
 }

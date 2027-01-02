@@ -2,8 +2,8 @@ package com.rve.systemmonitor.utils
 
 import android.util.Log
 
-object NativeLoader {
-    private const val TAG = "NativeLoader"
+object RustLoader {
+    private const val TAG = "RustLoader"
     private var isLoaded = false
 
     fun load() {

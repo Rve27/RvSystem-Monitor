@@ -242,7 +242,7 @@
     <string name="settings_item_monitoring">Pemantauan</string>
     <string name="settings_item_monitoring_desc">Interval pembaruan dan riwayat grafik</string>
     <string name="settings_item_rust_library">Pustaka Rust</string>
-    <string name="settings_item_rust_library_desc">Spesifikasi inti native dan referensi API</string>
+    <string name="settings_item_rust_library_desc">Spesifikasi backend Rust dan referensi API</string>
     <string name="settings_developer_options">Opsi Pengembang</string>
     <string name="settings_developer_options_description">Uji alur penyiapan dan dialog pembaruan</string>
     <string name="settings_item_about">Tentang</string>
@@ -405,28 +405,14 @@
     <string name="rust_library_version">Versi: v%1$s</string>
     <string name="rust_public_methods">Metode publik</string>
     <string name="rust_public_method_detail">Detail metode publik</string>
-    <string name="rust_method_desc_get_version">Mengembalikan versi semantik pustaka native yang ditentukan dalam Cargo.toml.</string>
+    <string name="rust_method_desc_get_version">Mengembalikan versi semantik crate Rust yang ditentukan dalam Cargo.toml.</string>
     <string name="rust_method_desc_get_vulkan">Membaca driver Vulkan sistem dan mengembalikan versi API dan Driver yang diformat.</string>
-    <string name="rust_method_desc_get_gpu_temp">Membaca sensor termal GPU melalui node sysfs kernel.</string>
-    <string name="rust_method_desc_get_memory">Mengambil kumpulan metrik RAM dan ZRAM secara menyeluruh dalam satu panggilan JNI.</string>
-    <string name="rust_method_desc_get_ram">Mengembalikan statistik RAM terperinci (Total, Tersedia, Di-cache, dll.).</string>
-    <string name="rust_method_desc_get_zram">Mengembalikan metrik khusus ZRAM termasuk rasio kompresi dan penggunaan swap.</string>
-    <string name="rust_method_desc_get_all_freq">Mengambil kecepatan clock saat ini untuk semua inti CPU yang aktif.</string>
-    <string name="rust_method_desc_get_core_count">Mengembalikan jumlah total inti CPU yang terdeteksi oleh kernel.</string>
-    <string name="rust_method_desc_get_core_freq">Mengembalikan jenis frekuensi tertentu (cur, min, max) untuk ID inti tertentu.</string>
-    <string name="rust_method_desc_get_governor">Mengembalikan governor penskalaan CPU yang aktif untuk inti yang ditentukan.</string>
-    <string name="rust_method_desc_get_cpu_temp">Mengambil suhu CPU paket/komposit.</string>
-    <string name="rust_method_desc_get_all_temps">Mengembalikan larik suhu untuk setiap inti CPU.</string>
-    <string name="rust_method_desc_get_dynamic">Pengambilan batch suhu dan frekuensi untuk sinkronisasi UI.</string>
-    <string name="rust_method_desc_calculate_load">Mengurai string /proc/stat dan menghitung persentase beban untuk CPU total dan setiap inti dengan membandingkan status sebelumnya.</string>
-    <string name="rust_method_desc_get_all_governors">Mengambil governor untuk semua inti dalam satu panggilan.</string>
-    <string name="rust_method_desc_get_static_core_info">Mengambil info statis (frekuensi min/maks) untuk semua inti dalam satu panggilan.</string>
     <string name="rust_library_info_title">Detail Pustaka</string>
     <string name="rust_library_info_edition">Edisi</string>
     <string name="rust_library_info_toolchain">Toolchain</string>
     <string name="rust_library_info_crate_type">Jenis Crate</string>
     <string name="rust_library_info_optimization">Optimasi</string>
-    <string name="rust_library_info_description">Backend native berperforma tinggi untuk mengurai file kernel Linux (/proc, /sys) dengan overhead dan peralihan konteks minimal. Ditulis dalam Rust untuk keamanan memori dan abstraksi tanpa biaya.</string>
+    <string name="rust_library_info_description">Backend Rust untuk probe yang tidak bisa dilakukan JVM. Kotlin membaca file kernel (/proc, /sys) secara langsung; Rust tetap dipakai di bagian yang tidak punya FFI sama sekali di Java, yaitu query driver Vulkan.</string>
 
     <!-- Setup Screen -->
     <string name="setup_continue">Lanjutkan</string>

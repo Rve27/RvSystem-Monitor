@@ -14,17 +14,14 @@ object GpuUtils {
     private const val TAG = "GpuUtils"
 
     init {
-        NativeLoader.load()
+        RustLoader.load()
     }
 
     @JvmStatic
-    private external fun getVulkanVersionNative(): String
-
-    @JvmStatic
-    private external fun getGpuTemperatureNative(): Double
+    private external fun vulkanInfo(): String
 
     fun getGpuTemperature(): Double = runCatching {
-        getGpuTemperatureNative()
+        ThermalSensors.gpuTemperature()
     }.getOrElse {
         Log.e(TAG, "getGpuTemperature error: ${it.message}", it)
         0.0
@@ -537,7 +534,7 @@ object GpuUtils {
 
     private fun updateVulkanInfo() {
         runCatching {
-            val result = getVulkanVersionNative()
+            val result = vulkanInfo()
             val parts = result.split("|")
             cachedVulkanVersion = parts.getOrNull(0) ?: "Unknown"
             cachedVulkanDriverVersion = parts.getOrNull(1) ?: "Unknown"

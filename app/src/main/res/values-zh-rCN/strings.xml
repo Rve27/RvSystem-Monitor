@@ -278,7 +278,7 @@
     <string name="settings_item_monitoring">监控</string>
     <string name="settings_item_monitoring_desc">更新间隔和图表历史记录</string>
     <string name="settings_item_rust_library">Rust 库</string>
-    <string name="settings_item_rust_library_desc">原生核心规格和 API 参考</string>
+    <string name="settings_item_rust_library_desc">Rust 后端规格和 API 参考</string>
     <string name="settings_developer_options">开发者选项</string>
     <string name="settings_developer_options_description">测试设置流程和更新对话框</string>
     <string name="settings_item_about">关于</string>
@@ -429,20 +429,8 @@
     <string name="rust_library_version">版本：v%1$s</string>
     <string name="rust_public_methods">公共方法</string>
     <string name="rust_public_method_detail">公共方法详情</string>
-    <string name="rust_method_desc_get_version">返回 Cargo.toml 中定义的原生库语义化版本。</string>
+    <string name="rust_method_desc_get_version">返回 Cargo.toml 中定义的 Rust crate 语义化版本。</string>
     <string name="rust_method_desc_get_vulkan">查询系统 Vulkan 驱动，并返回格式化的 API 和驱动版本。</string>
-    <string name="rust_method_desc_get_gpu_temp">通过内核 sysfs 节点读取 GPU 温度传感器。</string>
-    <string name="rust_method_desc_get_memory">通过一次 JNI 调用批量获取完整的 RAM 和 ZRAM 指标。</string>
-    <string name="rust_method_desc_get_ram">返回详细的 RAM 统计信息（总量、可用、缓存等）。</string>
-    <string name="rust_method_desc_get_zram">返回 ZRAM 专属指标，包括压缩率和交换空间使用情况。</string>
-    <string name="rust_method_desc_get_all_freq">获取所有在线 CPU 核心的当前时钟频率。</string>
-    <string name="rust_method_desc_get_core_count">返回内核检测到的 CPU 核心总数。</string>
-    <string name="rust_method_desc_get_core_freq">返回指定核心 ID 的特定频率类型（当前、最小、最大）。</string>
-    <string name="rust_method_desc_get_governor">返回指定 CPU 核心当前使用的频率调节器。</string>
-    <string name="rust_method_desc_get_cpu_temp">获取 CPU 封装/复合温度。</string>
-    <string name="rust_method_desc_get_all_temps">返回每个 CPU 核心的温度数组。</string>
-    <string name="rust_method_desc_get_dynamic">批量获取温度和频率，以便与界面同步。</string>
-    <string name="rust_method_desc_calculate_load">解析 /proc/stat 字符串，通过与之前的状态比较计算总 CPU 和各核心的负载百分比。</string>
 
     <!-- Setup Screen -->
     <string name="setup_continue">继续</string>

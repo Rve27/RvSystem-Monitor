@@ -62,87 +62,14 @@ fun RustLibraryScreen(onNavigateBack: () -> Unit) {
     val methods = remember(context) {
         listOf(
             JniMethod(
-                "getRustLibraryVersionNative",
+                "crateVersion",
                 "jstring",
                 description = context.getString(R.string.rust_method_desc_get_version),
             ),
             JniMethod(
-                "getVulkanVersionNative",
+                "vulkanInfo",
                 "jstring",
                 description = context.getString(R.string.rust_method_desc_get_vulkan),
-            ),
-            JniMethod(
-                "getGpuTemperatureNative",
-                "jdouble",
-                description = context.getString(R.string.rust_method_desc_get_gpu_temp),
-            ),
-            JniMethod(
-                "getMemoryDataNative",
-                "jdoubleArray",
-                description = context.getString(R.string.rust_method_desc_get_memory),
-            ),
-            JniMethod(
-                "getRamDataNative",
-                "jdoubleArray",
-                description = context.getString(R.string.rust_method_desc_get_ram),
-            ),
-            JniMethod(
-                "getZramDataNative",
-                "jdoubleArray",
-                description = context.getString(R.string.rust_method_desc_get_zram),
-            ),
-            JniMethod(
-                "getAllCoreFrequenciesNative",
-                "jlongArray",
-                description = context.getString(R.string.rust_method_desc_get_all_freq),
-            ),
-            JniMethod(
-                "getCoreCountNative",
-                "jint",
-                description = context.getString(R.string.rust_method_desc_get_core_count),
-            ),
-            JniMethod(
-                "getCoreFrequencyNative",
-                "jlong",
-                "env, core_id, type",
-                context.getString(R.string.rust_method_desc_get_core_freq),
-            ),
-            JniMethod(
-                "getCoreGovernorNative",
-                "jstring",
-                "env, core_id",
-                context.getString(R.string.rust_method_desc_get_governor),
-            ),
-            JniMethod(
-                "getCpuTemperatureNative",
-                "jdouble",
-                description = context.getString(R.string.rust_method_desc_get_cpu_temp),
-            ),
-            JniMethod(
-                "getAllCoreGovernorsNative",
-                "jobjectArray",
-                description = context.getString(R.string.rust_method_desc_get_all_governors),
-            ),
-            JniMethod(
-                "getAllCoreTemperaturesNative",
-                "jdoubleArray",
-                description = context.getString(R.string.rust_method_desc_get_all_temps),
-            ),
-            JniMethod(
-                "getStaticCoreInfoNative",
-                "jlongArray",
-                description = context.getString(R.string.rust_method_desc_get_static_core_info),
-            ),
-            JniMethod(
-                "getCpuDynamicDataNative",
-                "jdoubleArray",
-                description = context.getString(R.string.rust_method_desc_get_dynamic),
-            ),
-            JniMethod(
-                "calculateCpuLoadNative",
-                "jdoubleArray",
-                "env, proc_stat",
-                context.getString(R.string.rust_method_desc_calculate_load),
             ),
         ).sortedBy { it.name }.toImmutableList()
     }

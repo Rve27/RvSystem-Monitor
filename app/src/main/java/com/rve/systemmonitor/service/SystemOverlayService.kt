@@ -171,9 +171,9 @@ class SystemOverlayService : Service() {
                 }
 
                 if (vis.showCpuTemp) {
-                    val cpuData = CpuUtils.getCpuDynamicData()
-                    if (cpuData.isNotEmpty()) {
-                        val temp = vis.temperatureUnit.fromCelsius(cpuData[0])
+                    val cpuTemperature = CpuUtils.getCpuTemperature()
+                    if (cpuTemperature > 0.0) {
+                        val temp = vis.temperatureUnit.fromCelsius(cpuTemperature)
                         metrics.add(getString(R.string.overlay_format_cpu_temp, temp, vis.temperatureUnit.symbol))
                     }
                 }
@@ -187,7 +187,7 @@ class SystemOverlayService : Service() {
                     getString(R.string.overlay_no_metrics_placeholder)
                 }
             }
-            .flowOn(Dispatchers.Default)
+            .flowOn(Dispatchers.IO)
             .distinctUntilChanged()
             .onEach { formattedText ->
                 metricsView?.text = formattedText

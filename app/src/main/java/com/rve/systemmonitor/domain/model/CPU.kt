@@ -51,3 +51,22 @@ data class CoreDetail(
         }
     }
 }
+
+/** Static cpufreq bounds, read once per refresh rather than per poll. */
+@Immutable
+data class CoreFreqRange(val minKhz: Long = 0, val maxKhz: Long = 0)
+
+/** One core's live reading. */
+@Immutable
+data class CoreSample(val freqKhz: Long = 0, val temperature: Double = 0.0)
+
+/** Package temperature and one sample per core, gathered in a single sysfs pass. */
+@Immutable
+data class CpuDynamicData(val cpuTemperature: Double = 0.0, val samples: List<CoreSample> = emptyList())
+
+/**
+ * Percent load, with [perCore] indexed by core id. A sample whose counters have not been seen
+ * twice yet reports -1.0 rather than 0.0, so the UI can hide it instead of showing an idle core.
+ */
+@Immutable
+data class CpuLoads(val total: Double = 0.0, val perCore: List<Double> = emptyList())

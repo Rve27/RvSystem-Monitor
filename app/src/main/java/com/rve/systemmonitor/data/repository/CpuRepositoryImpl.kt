@@ -5,6 +5,8 @@ import com.rve.systemmonitor.data.di.ApplicationScope
 import com.rve.systemmonitor.domain.model.CPU
 import com.rve.systemmonitor.domain.model.CoreCpuTime
 import com.rve.systemmonitor.domain.model.CoreDetail
+import com.rve.systemmonitor.domain.model.CoreFreqRange
+import com.rve.systemmonitor.domain.model.CoreSample
 import com.rve.systemmonitor.domain.model.CpuFreqTime
 import com.rve.systemmonitor.domain.model.CpuLoadSource
 import com.rve.systemmonitor.domain.repository.CpuRepository
@@ -48,22 +50,23 @@ class CpuRepositoryImpl @Inject constructor(
             val architecture = CpuUtils.getArchitecture()
             val abi = CpuUtils.getAbi()
 
-            val staticInfo = CpuUtils.getStaticCoreInfo()
+            val frequencyRanges = CpuUtils.getStaticCoreInfo()
             val governors = CpuUtils.getAllCoreGovernors()
             val coreNames = CpuUtils.getAllCoreNames()
 
-            val staticCoreInfo = (0 until cores).map { i ->
+            val staticCoreInfo = (0 until cores).map { core ->
+                val range = frequencyRanges.getOrElse(core) { CoreFreqRange() }
                 CoreStaticInfo(
-                    minFreqKhz = staticInfo.getOrElse(i * 2) { 0L },
-                    maxFreqKhz = staticInfo.getOrElse(i * 2 + 1) { 0L },
-                    governor = governors.getOrElse(i) { "N/A" },
-                    coreName = coreNames.getOrElse(i) { "" },
+                    minFreqKhz = range.minKhz,
+                    maxFreqKhz = range.maxKhz,
+                    governor = governors.getOrElse(core) { "N/A" },
+                    coreName = coreNames.getOrElse(core) { "" },
                 )
             }
 
             FlowUtils.pollingFlow(TAG, delayMillis) {
                 val dynamicData = CpuUtils.getCpuDynamicData()
-                val nativeTemp = dynamicData.getOrElse(0) { 0.0 }
+                val nativeTemp = dynamicData.cpuTemperature
                 val fallbackTemp = if (nativeTemp <= 0.0 && privilegedReady) {
                     ThermalUtils.getCpuTemperature(privilegedAccess)
                 } else {
@@ -87,35 +90,29 @@ class CpuRepositoryImpl @Inject constructor(
                     ""
                 }
                 val procStatLoads = CpuUtils.calculateCpuLoad(procStat)
-                val cpuLoads = if (procStatLoads.isNotEmpty()) {
-                    procStatLoads
-                } else {
-                    CpuUtils.calculateCpuLoadFromIdleCounters()
-                }
-                val isCpuLoadAvailable = cpuLoads.isNotEmpty()
+                val idleLoads = if (procStatLoads == null) CpuUtils.calculateCpuLoadFromIdleCounters() else null
+                val cpuLoads = procStatLoads ?: idleLoads
+                val isCpuLoadAvailable = cpuLoads != null
                 val cpuLoadSource = when {
-                    procStatLoads.isNotEmpty() -> CpuLoadSource.PROC_STAT
-                    cpuLoads.isNotEmpty() -> CpuLoadSource.SYSFS_IDLE
+                    procStatLoads != null -> CpuLoadSource.PROC_STAT
+                    idleLoads != null -> CpuLoadSource.SYSFS_IDLE
                     else -> CpuLoadSource.UNAVAILABLE
                 }
 
-                val totalLoad = cpuLoads.getOrElse(0) { 0.0 }
+                val totalLoad = cpuLoads?.total ?: 0.0
 
-                for (i in 0 until cores) {
-                    val currentKhz = dynamicData.getOrElse(1 + i * 2) { 0.0 }.toLong()
-                    val nativeCoreTemp = dynamicData.getOrElse(2 + i * 2) { 0.0 }
-                    val currentTemp = nativeCoreTemp
-                    val currentLoad = cpuLoads.getOrElse(1 + i) { 0.0 }
-                    val static = staticCoreInfo[i]
+                for (core in 0 until cores) {
+                    val sample = dynamicData.samples.getOrElse(core) { CoreSample() }
+                    val static = staticCoreInfo[core]
                     coreDetails.add(
                         CoreDetail(
-                            id = i,
-                            currentFreqKhz = currentKhz,
+                            id = core,
+                            currentFreqKhz = sample.freqKhz,
                             minFreqKhz = static.minFreqKhz,
                             maxFreqKhz = static.maxFreqKhz,
                             governor = static.governor,
-                            temperature = currentTemp,
-                            load = currentLoad,
+                            temperature = sample.temperature,
+                            load = cpuLoads?.perCore?.getOrElse(core) { 0.0 } ?: 0.0,
                             coreName = static.coreName,
                         ),
                     )
