@@ -67,7 +67,6 @@ import com.rve.systemmonitor.ui.icons.CloseRounded
 import com.rve.systemmonitor.ui.icons.Download2Filled
 import com.rve.systemmonitor.ui.icons.UpdateRounded
 import com.rve.systemmonitor.ui.viewmodel.UpdateUiState
-import com.rve.systemmonitor.utils.VersionUtils
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -475,11 +474,6 @@ private fun CancelDownloadConfirmationDialog(onDismiss: () -> Unit, onConfirm: (
 @Composable
 private fun ReleaseSummary(release: GitHubRelease) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            VersionPill(text = release.tagName)
-            selectedApkName(release)?.let { VersionPill(text = it) }
-        }
-
         val releaseNotes = release.body.trim()
         if (releaseNotes.isNotEmpty()) {
             Column(
@@ -515,23 +509,6 @@ private fun ReleaseSummary(release: GitHubRelease) {
 }
 
 @Composable
-private fun VersionPill(text: String) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.tertiary)
-            .padding(horizontal = 12.dp, vertical = 7.dp),
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onTertiary,
-        )
-    }
-}
-
-@Composable
 private fun StatusMessage(title: String, description: String, isError: Boolean = false) {
     Column(
         modifier = Modifier
@@ -556,10 +533,6 @@ private fun StatusMessage(title: String, description: String, isError: Boolean =
             color = if (isError) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-}
-
-private fun selectedApkName(release: GitHubRelease): String? {
-    return release.assets.find { it.name == VersionUtils.releaseApkAssetName }?.name
 }
 
 fun installApk(context: Context, file: File) {
