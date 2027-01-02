@@ -1,0 +1,57 @@
+name: Update download totals
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-downloads
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch GitHub release downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/Rve27/RvSystem-Monitor/releases -f per_page=100 > releases.json
+          GITHUB_TOTAL=$(jq '[.[].assets[]?.download_count] | add // 0' releases.json)
+          echo "GITHUB_TOTAL=${GITHUB_TOTAL}" >> "$GITHUB_ENV"
+
+      - name: Fetch IzzyOnDroid yearly downloads
+        run: |
+          curl -fsS --retry 3 --retry-delay 5 --retry-all-errors \
+            -o izzy.json \
+            'https://dlstats.izzyondroid.org/iod-stats-collector/stats/basic/yearly/rolling.json'
+          IZZY_TOTAL=$(jq '.["com.rve.systemmonitor"] // 0' izzy.json)
+          echo "IZZY_TOTAL=${IZZY_TOTAL}" >> "$GITHUB_ENV"
+
+      - name: Write totals
+        run: |
+          jq -n \
+            --argjson total "$((GITHUB_TOTAL + IZZY_TOTAL))" \
+            --argjson github "$GITHUB_TOTAL" \
+            --argjson izzy "$IZZY_TOTAL" \
+            --arg updated "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            '{ total: $total, github: $github, izzy: $izzy, updated: $updated }' \
+            > docs/assets/downloads.json
+
+      - name: Commit totals
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add docs/assets/downloads.json
+          if git diff --cached --quiet; then
+            echo "No change to download totals"
+          else
+            git commit -m 'chore(docs): refresh download totals'
+            git push
+          fi

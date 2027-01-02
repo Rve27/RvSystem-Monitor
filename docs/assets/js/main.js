@@ -44,6 +44,19 @@
     revealables.forEach((el) => observer.observe(el));
   }
 
+  // The total lives in a same-origin file refreshed daily by the update-downloads
+  // workflow, so page loads never hit rate-limited third-party APIs.
+  const downloadTotal = document.getElementById('download-total');
+  if (downloadTotal) {
+    fetch('assets/downloads.json', { cache: 'no-store' })
+      .then((response) => {
+        if (!response.ok) throw new Error(`downloads: ${response.status}`);
+        return response.json();
+      })
+      .then((data) => { downloadTotal.textContent = data.total.toLocaleString('en-US'); })
+      .catch(() => { /* the committed count in the markup stays on screen */ });
+  }
+
   const links = [...document.querySelectorAll('.site-nav a')];
   const sections = links
     .map((link) => document.querySelector(link.getAttribute('href')))
