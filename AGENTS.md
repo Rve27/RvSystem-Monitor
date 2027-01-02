@@ -27,7 +27,7 @@
 ## Tests & style
 
 - Unit tests (JUnit4, `app/src/test`): `./gradlew testGithubDebugUnitTest`. Single class: `./gradlew testGithubDebugUnitTest --tests "com.rve.systemmonitor.ui.navigation.NavigatorTest"`. Instrumented tests in `app/src/androidTest` need a device/emulator (`connectedAndroidTest`); `utils/SysfsReadersTest` is the only check that sysfs path resolution and the thermal-zone heuristics work, so run it after touching `CpuTopology`/`ThermalSensors`.
-- CI (`.github/workflows/android.yml`) only runs `assembleGithubDebug` — it never runs tests, Spotless, or Rust fmt/clippy. Run checks locally.
+- CI (`.github/workflows/android.yml`) only runs `assembleGithubDebug` — it never runs tests, Spotless, or Rust fmt/clippy. Run checks locally. It has `paths-ignore` for `docs/**` and `**.md`, so website/prose-only pushes never trigger a build; anything that touches app code does.
 - Kotlin: `./gradlew spotlessApply` (Spotless also covers `*.kts`). One committed file (`ui/icons/NotificationsActiveFilled.kt`) carries pre-existing drift, so `spotlessApply` rewrites ~176 unrelated lines — revert it or land it as its own `style:` commit to keep diffs focused. `.editorconfig` sets `ktlint_code_style=android_studio`, max line length 140, and disables many stock ktlint rules — follow it, not ktlint defaults. Rust: `cargo fmt` from `rust/`.
 - Add versions/dependencies only in `gradle/libs.versions.toml` (repositories are centralized in `settings.gradle.kts` with `FAIL_ON_PROJECT_REPOS` — don't add repos in `app/build.gradle.kts`).
 - Commits follow Conventional Commits with a scope: `feat(ui): ...`, `fix(navigation): ...`, `build(deps): ...`.

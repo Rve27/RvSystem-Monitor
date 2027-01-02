@@ -3,8 +3,11 @@ name: Android CI
 on:
   push:
     branches: [ "main" ]
+    # The landing page and prose cannot break the build; docs-only pushes skip CI.
+    paths-ignore: [ "docs/**", "**.md" ]
   pull_request:
     branches: [ "main" ]
+    paths-ignore: [ "docs/**", "**.md" ]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
