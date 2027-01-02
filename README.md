@@ -1,5 +1,6 @@
 # RvSystem Monitor
 
+[![Website](https://img.shields.io/badge/Website-Live-a9c7ff)](https://rve27.github.io/RvSystem-Monitor/)
 [![Latest Release](https://img.shields.io/github/v/release/Rve27/RvSystem-Monitor)](https://github.com/Rve27/RvSystem-Monitor/releases)
 [![Downloads](https://img.shields.io/github/downloads/Rve27/RvSystem-Monitor/total?logo=github&color=FF69B4)](https://github.com/Rve27/RvSystem-Monitor/releases)
 [![IzzyOnDroid](https://img.shields.io/endpoint?url=https://apt.izzysoft.de/fdroid/api/v1/shield/com.rve.systemmonitor&label=IzzyOnDroid)](https://apt.izzysoft.de/fdroid/index/apk/com.rve.systemmonitor)
