@@ -15,6 +15,8 @@
   --pink: #f0c6de;
   --glow: rgb(111 157 237 / 22%);
   --font-sans: "Google Sans Flex", ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  /* Roboto Mono is loaded at 400 only, so mono text ignores any weight above 500. */
+  --font-mono: "Roboto Mono", ui-monospace, "SF Mono", "Cascadia Mono", monospace;
   --radius: 20px;
   --radius-sm: 13px;
   --shadow: 0 22px 60px rgb(0 0 0 / 45%);
@@ -92,7 +94,7 @@ a { color: var(--accent); text-decoration-color: rgb(169 199 255 / 35%); text-un
 a:hover { color: var(--text); }
 
 code {
-  font-family: ui-monospace, "SF Mono", "Cascadia Mono", Roboto Mono, monospace;
+  font-family: var(--font-mono);
   font-size: 0.9em;
   background: rgb(255 255 255 / 7%);
   border: 1px solid var(--line);
@@ -117,6 +119,18 @@ code {
   transition: top 0.18s ease;
 }
 .skip-link:focus-visible { top: 1rem; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 /* No border-radius here: it would square off pill and circular controls on focus. */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -432,19 +446,43 @@ code {
 .terminal-bar span:nth-of-type(1) { background: #ff5f57; }
 .terminal-bar span:nth-of-type(2) { background: #febc2e; }
 .terminal-bar span:nth-of-type(3) { background: #28c840; }
-.terminal pre { margin: 0; padding: 1.15rem 1.25rem 1.35rem; overflow-x: auto; }
-.terminal code {
-  background: none;
+.terminal-bar code { margin-left: 0.6rem; border: 0; background: none; color: var(--dim); font-size: 0.6875rem; padding: 0; } /* labelSmall */
+.terminal-body { padding: 0.7rem 1.15rem 1.05rem; }
+.command-note { margin: 0.6rem 0 0.2rem; font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.33; color: var(--dim); }
+.command-line { display: flex; align-items: flex-start; gap: 0.4rem; }
+.command-line code {
+  flex: 1 1 auto;
+  min-width: 0;
   border: 0;
+  background: none;
   padding: 0;
   font-size: 0.875rem;
-  line-height: 1.85;
+  line-height: 1.7;
   color: var(--text);
-  white-space: pre;
+  overflow-wrap: anywhere;
 }
 
-/* After .terminal code so the equal-specificity bar label is not overridden back to body size. */
-.terminal-bar code { margin-left: 0.6rem; border: 0; background: none; color: var(--dim); font-size: 0.6875rem; font-weight: 500; padding: 0; } /* labelSmall */
+.copy-button {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  margin-top: 0.05rem;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--dim);
+  cursor: pointer;
+  transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+.copy-button:hover { color: var(--text); border-color: var(--line-strong); background: color-mix(in srgb, var(--text) 13%, transparent); }
+.copy-button .material-symbols-rounded { font-size: 0.95rem; font-variation-settings: "FILL" 0, "wght" 500, "GRAD" 0, "opsz" 20; }
+.copy-button .copy-done { display: none; }
+.copy-button.is-copied { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.copy-button.is-copied .copy-idle { display: none; }
+.copy-button.is-copied .copy-done { display: block; }
+.copy-button.is-error { color: var(--pink); border-color: color-mix(in srgb, var(--pink) 45%, transparent); }
 
 .faq-list { display: grid; gap: 0.7rem; }
 details {
@@ -577,8 +615,8 @@ html:active-view-transition .site-header { background: var(--bg); }
   .header-actions .button-ghost span { display: none; }
   .hero-facts { gap: 1.4rem; }
   .chip-float { display: none; }
-  .terminal pre { padding: 1rem 0.9rem 1.15rem; }
-  .terminal pre code { font-size: 0.75rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .terminal-body { padding: 0.65rem 0.9rem 0.95rem; }
+  .command-line code { font-size: 0.75rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -586,5 +624,6 @@ html:active-view-transition .site-header { background: var(--bg); }
   .reveal { opacity: 1; transform: none; transition: none; }
   .button:hover, .card:hover, .shot-button:hover { transform: none; }
   details::details-content { transition: none; }
+  .copy-button { transition: none; }
   ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }

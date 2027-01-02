@@ -63,6 +63,53 @@
     sections.forEach((section) => spy.observe(section));
   }
 
+  const copyText = async (value) => {
+    try {
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(value);
+        return true;
+      }
+    } catch {
+      // Rejected when the document loses focus: fall through to the legacy path.
+    }
+
+    const area = document.createElement('textarea');
+    area.value = value;
+    area.readOnly = true;
+    area.style.cssText = 'position:fixed;top:-2rem;opacity:0';
+    document.body.append(area);
+    area.select();
+    let copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch {
+      copied = false;
+    }
+    area.remove();
+    return copied;
+  };
+
+  const copyTimers = new Map();
+  document.querySelectorAll('.copy-button').forEach((button) => {
+    const command = button.closest('.command-line')?.querySelector('code');
+    if (!command) return;
+    const text = command.textContent.trim();
+    const status = button.querySelector('[role="status"]');
+    button.setAttribute('aria-label', `Copy ${text}`);
+
+    button.addEventListener('click', async () => {
+      const copied = await copyText(text);
+      button.classList.toggle('is-copied', copied);
+      button.classList.toggle('is-error', !copied);
+      status.textContent = copied ? 'Copied to clipboard' : 'Copy failed';
+      clearTimeout(copyTimers.get(button));
+      copyTimers.set(button, setTimeout(() => {
+        button.classList.remove('is-copied', 'is-error');
+        status.textContent = '';
+      }, 1800));
+    });
+  });
+
   const lightbox = document.getElementById('lightbox');
   const lightboxImg = lightbox.querySelector('img');
   const lightboxCaption = lightbox.querySelector('.lightbox-caption');

@@ -15,10 +15,11 @@
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=memory,view_in_ar,memory_alt,battery_android_full,wifi,layers,palette,download,dark_mode,light_mode" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=memory,view_in_ar,memory_alt,battery_android_full,wifi,layers,palette,download,dark_mode,light_mode,content_copy,check" />
 <!-- opsz and ROND are pinned so the served latin subset stays a single weight-axis file. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght,ROND@18,400..700,100&display=swap" />
-<noscript><style>.reveal { opacity: 1; transform: none; } .shot-button { cursor: default; }</style></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400&display=swap" />
+<noscript><style>.reveal { opacity: 1; transform: none; } .shot-button { cursor: default; } .copy-button { display: none; }</style></noscript>
 <script src="assets/js/main.js" defer></script>
 </head>
 <body>
@@ -238,17 +239,63 @@
       </div>
       <div class="terminal reveal">
         <div class="terminal-bar"><span></span><span></span><span></span><code>RvSystem-Monitor</code></div>
-<pre><code>git clone https://github.com/Rve27/RvSystem-Monitor.git
-cd RvSystem-Monitor
-
-# GitHub variant, with the in-app updater
-./gradlew assembleGithubRelease
-
-# F-Droid variant, without it
-./gradlew assembleFdroidRelease
-
-# Or install a debug build on a connected device
-./gradlew installGithubDebug</code></pre>
+        <div class="terminal-body">
+          <div class="command">
+            <p class="command-note"># clone the repository</p>
+            <div class="command-line">
+              <code class="command-text">git clone https://github.com/Rve27/RvSystem-Monitor.git</code>
+              <button class="copy-button" type="button" aria-label="Copy command">
+                <span class="material-symbols-rounded copy-idle" aria-hidden="true">content_copy</span>
+                <span class="material-symbols-rounded copy-done" aria-hidden="true">check</span>
+                <span class="sr-only" role="status"></span>
+              </button>
+            </div>
+          </div>
+          <div class="command">
+            <p class="command-note"># then enter it</p>
+            <div class="command-line">
+              <code class="command-text">cd RvSystem-Monitor</code>
+              <button class="copy-button" type="button" aria-label="Copy command">
+                <span class="material-symbols-rounded copy-idle" aria-hidden="true">content_copy</span>
+                <span class="material-symbols-rounded copy-done" aria-hidden="true">check</span>
+                <span class="sr-only" role="status"></span>
+              </button>
+            </div>
+          </div>
+          <div class="command">
+            <p class="command-note"># GitHub variant, with the in-app updater</p>
+            <div class="command-line">
+              <code class="command-text">./gradlew assembleGithubRelease</code>
+              <button class="copy-button" type="button" aria-label="Copy command">
+                <span class="material-symbols-rounded copy-idle" aria-hidden="true">content_copy</span>
+                <span class="material-symbols-rounded copy-done" aria-hidden="true">check</span>
+                <span class="sr-only" role="status"></span>
+              </button>
+            </div>
+          </div>
+          <div class="command">
+            <p class="command-note"># F-Droid variant, without it</p>
+            <div class="command-line">
+              <code class="command-text">./gradlew assembleFdroidRelease</code>
+              <button class="copy-button" type="button" aria-label="Copy command">
+                <span class="material-symbols-rounded copy-idle" aria-hidden="true">content_copy</span>
+                <span class="material-symbols-rounded copy-done" aria-hidden="true">check</span>
+                <span class="sr-only" role="status"></span>
+              </button>
+            </div>
+          </div>
+          <div class="command">
+            <p class="command-note"># or a debug build on a connected device</p>
+            <div class="command-line">
+              <code class="command-text">./gradlew installGithubDebug</code>
+              <button class="copy-button" type="button" aria-label="Copy command">
+                <span class="material-symbols-rounded copy-idle" aria-hidden="true">content_copy</span>
+                <span class="material-symbols-rounded copy-done" aria-hidden="true">check</span>
+                <span class="sr-only" role="status"></span>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
