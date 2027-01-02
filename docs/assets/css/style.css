@@ -20,6 +20,32 @@
   --radius: 20px;
   --radius-sm: 13px;
   --shadow: 0 22px 60px rgb(0 0 0 / 45%);
+
+  /* Durations and the emphasized curves are the Material 3 motion tokens, taken
+     from the generated AndroidX MotionTokens (short1 50 … long4 600). */
+  --md-duration-short2: 100ms;
+  --md-duration-short3: 150ms;
+  --md-duration-short4: 200ms;
+  --md-duration-medium1: 250ms;
+  --md-duration-medium2: 300ms;
+  --md-duration-medium3: 350ms;
+  --md-duration-medium4: 400ms;
+  --md-duration-long1: 450ms;
+  --md-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --md-easing-emphasized-decelerated: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md-easing-emphasized-accelerated: cubic-bezier(0.3, 0, 0.8, 0.15);
+
+  /* MotionScheme.expressive() — the scheme the app sets in Theme.kt — drives
+     transforms with springs rather than beziers: spatial 380/0.8, fast spatial
+     800/0.6, slow spatial 200/0.8, effects 1600/1.0 (stiffness/dampingRatio).
+     Each curve below is that spring integrated to its settle point and
+     normalised, so the overshoot survives on the web; because it is normalised,
+     pairing one with a shorter duration token just plays the same spring
+     faster. Browsers without linear() fall back to ease. */
+  --md-spring-spatial: linear(0, 0.044 4%, 0.149 8.1%, 0.28 12.1%, 0.417 16.2%, 0.546 20.2%, 0.66 24.2%, 0.733 28.3%, 0.832 32.3%, 0.891 36.4%, 0.935 40.4%, 0.967 44.4%, 0.988 48.5%, 0.999 52.5%, 1.008 56.6%, 1.013 60.6%, 1.009 80.8%, 1.004 92.9%, 1.003 97%, 1);
+  --md-spring-spatial-fast: linear(0, 0.091 5%, 0.294 10%, 0.527 15%, 0.738 20%, 0.902 25%, 1.011 30%, 1.06 35%, 1.094 40%, 1.074 50%, 1.052 55%, 1.031 60%, 1.018 65%, 1.004 70%, 0.996 75%, 0.992 80%, 0.994 95%, 1);
+  --md-spring-spatial-slow: linear(0, 0.024 3%, 0.086 5.9%, 0.171 8.9%, 0.267 11.9%, 0.366 14.8%, 0.464 17.8%, 0.533 20.7%, 0.639 23.7%, 0.713 26.7%, 0.776 29.6%, 0.831 32.6%, 0.875 35.6%, 0.904 38.5%, 0.934 41.5%, 0.959 44.4%, 0.981 47.4%, 0.994 50.4%, 1.003 53.3%, 1.009 56.3%, 1.014 62.2%, 1.01 80%, 1.006 88.9%, 1.005 91.9%, 1.004 94.8%, 1.003 97.8%, 1);
+  --md-spring-effects: linear(0, 0.144 6.2%, 0.385 12.5%, 0.594 18.7%, 0.745 25%, 0.845 31.2%, 0.908 37.5%, 0.939 43.7%, 0.969 50%, 0.983 56.2%, 0.99 62.5%, 0.995 68.7%, 0.999 87.5%, 1);
 }
 
 [data-theme="light"] {
@@ -90,8 +116,13 @@ h3 { /* titleLarge */
 
 p { margin: 0 0 1rem; }
 
-a { color: var(--accent); text-decoration-color: rgb(169 199 255 / 35%); text-underline-offset: 3px; }
-a:hover { color: var(--text); }
+a {
+  color: var(--accent);
+  text-decoration-color: rgb(169 199 255 / 35%);
+  text-underline-offset: 3px;
+  transition: color var(--md-duration-short3) var(--md-spring-effects), text-decoration-color var(--md-duration-short3) var(--md-spring-effects);
+}
+a:hover { color: var(--text); text-decoration-color: currentcolor; }
 
 code {
   font-family: var(--font-mono);
@@ -116,7 +147,7 @@ code {
   font-size: 0.875rem; /* labelLarge */
   font-weight: 500;
   text-decoration: none;
-  transition: top 0.18s ease;
+  transition: top var(--md-duration-medium1) var(--md-spring-spatial);
 }
 .skip-link:focus-visible { top: 1rem; }
 
@@ -179,9 +210,12 @@ code {
   line-height: 1.43;
   padding: 0.45rem 0.7rem;
   border-radius: 999px;
-  transition: color 0.18s ease, background 0.18s ease;
+  transition: color var(--md-duration-short4) var(--md-spring-effects),
+    background var(--md-duration-short4) var(--md-spring-effects),
+    transform var(--md-duration-short4) var(--md-spring-spatial-fast);
 }
 .site-nav a:hover { color: var(--text); background: rgb(255 255 255 / 6%); }
+.site-nav a:active { transform: scale(0.94); transition-duration: var(--md-duration-short2); }
 .site-nav a[aria-current="true"] { color: var(--text); background: rgb(169 199 255 / 14%); }
 
 .header-actions { display: flex; align-items: center; gap: 0.5rem; }
@@ -196,11 +230,18 @@ code {
   background: transparent;
   color: var(--muted);
   cursor: pointer;
-  transition: color 0.18s ease, border-color 0.18s ease;
+  transition: color var(--md-duration-short4) var(--md-spring-effects),
+    border-color var(--md-duration-short4) var(--md-spring-effects),
+    transform var(--md-duration-short4) var(--md-spring-spatial-fast);
 }
-.icon-button:hover { color: var(--text); border-color: var(--line-strong); }
+.icon-button:hover { color: var(--text); border-color: var(--line-strong); transform: scale(1.08); }
+.icon-button:active { transform: scale(0.9); transition-duration: var(--md-duration-short2); }
 .icon-button .material-symbols-rounded { font-size: 1.2rem; font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24; }
 .icon-button .icon-moon { display: none; }
+
+/* display: none -> block restarts the animation, so the swap animates itself. */
+.icon-button .icon-sun,
+.icon-button .icon-moon { animation: icon-in var(--md-duration-medium2) var(--md-spring-spatial-fast); }
 [data-theme="light"] .icon-button .icon-sun { display: none; }
 [data-theme="light"] .icon-button .icon-moon { display: block; }
 
@@ -219,11 +260,26 @@ code {
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
-  transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: transform var(--md-duration-short4) var(--md-spring-spatial-fast),
+    background var(--md-duration-short4) var(--md-spring-effects),
+    border-color var(--md-duration-short4) var(--md-spring-effects),
+    box-shadow var(--md-duration-short4) var(--md-spring-effects);
 }
-.button svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.button svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--md-duration-short4) var(--md-spring-spatial-fast);
+}
 .button .glyph-fill { fill: currentColor; stroke: none; }
-.button:hover { transform: translateY(-2px); }
+.button:hover { transform: translateY(-2px) scale(1.02); }
+.button:active { transform: scale(0.96); transition-duration: var(--md-duration-short2); }
+.button:hover svg { transform: translateY(2px); }
+.button:hover .glyph-fill { transform: scale(1.12) translateY(-1px); }
 
 .button-primary {
   background: var(--accent);
@@ -334,9 +390,10 @@ code {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 1.5rem 1.5rem 1.6rem;
-  transition: border-color 0.2s ease, transform 0.2s ease;
+  transition: border-color var(--md-duration-short4) var(--md-spring-effects),
+    transform var(--md-duration-medium1) var(--md-spring-spatial);
 }
-.card:hover { border-color: var(--line-strong); transform: translateY(-3px); }
+.card:hover { border-color: var(--line-strong); transform: translateY(-3px) scale(1.008); }
 .card p { color: var(--muted); font-size: 0.875rem; line-height: 1.5; margin: 0; } /* bodyMedium */
 
 .card-icon {
@@ -390,11 +447,13 @@ code {
   border: 1px solid var(--line);
   background: linear-gradient(160deg, rgb(255 255 255 / 10%), rgb(255 255 255 / 2%));
   cursor: zoom-in;
-  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  transition: transform var(--md-duration-medium1) var(--md-spring-spatial),
+    border-color var(--md-duration-short4) var(--md-spring-effects),
+    box-shadow var(--md-duration-medium1) var(--md-spring-effects);
 }
 .shot-button img { border-radius: 20px; }
 .shot-button:hover {
-  transform: translateY(-5px) scale(1.01);
+  transform: translateY(-5px) scale(1.015);
   border-color: var(--accent);
   box-shadow: var(--shadow);
 }
@@ -474,14 +533,23 @@ code {
   background: color-mix(in srgb, var(--text) 7%, transparent);
   color: var(--dim);
   cursor: pointer;
-  transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+  transition: color var(--md-duration-short3) var(--md-spring-effects),
+    background var(--md-duration-short3) var(--md-spring-effects),
+    border-color var(--md-duration-short3) var(--md-spring-effects),
+    transform var(--md-duration-short3) var(--md-spring-spatial-fast);
 }
 .copy-button:hover { color: var(--text); border-color: var(--line-strong); background: color-mix(in srgb, var(--text) 13%, transparent); }
+.copy-button:active { transform: scale(0.86); transition-duration: var(--md-duration-short2); }
 .copy-button .material-symbols-rounded { font-size: 0.95rem; font-variation-settings: "FILL" 0, "wght" 500, "GRAD" 0, "opsz" 20; }
 .copy-button .copy-done { display: none; }
 .copy-button.is-copied { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+
 .copy-button.is-copied .copy-idle { display: none; }
 .copy-button.is-copied .copy-done { display: block; }
+
+/* A display flip restarts the animation, so the incoming glyph carries the pop. */
+.copy-button.is-copied .copy-done { animation: icon-pop var(--md-duration-medium2) var(--md-spring-spatial-fast); }
+.copy-button.is-error { animation: deny var(--md-duration-short4) var(--md-easing-emphasized); }
 .copy-button.is-error { color: var(--pink); border-color: color-mix(in srgb, var(--pink) 45%, transparent); }
 
 .faq-list { display: grid; gap: 0.7rem; }
@@ -495,12 +563,15 @@ details[open] { border-color: var(--line-strong); }
 summary { cursor: pointer; font-size: 1rem; font-weight: 600; line-height: 1.5; list-style: none; } /* titleMedium */
 summary::-webkit-details-marker { display: none; }
 summary::after { content: "+"; float: right; color: var(--accent); font-weight: 400; font-size: 1.25rem; line-height: 1.2; }
-details[open] summary::after { content: "\2212"; }
+
+/* Rotating a + into a - is invisible, so the sign change pops in instead. */
+details[open] summary::after { content: "\2212"; animation: sign-pop var(--md-duration-medium1) var(--md-spring-spatial-fast); }
 details p { color: var(--muted); font-size: 0.875rem; line-height: 1.5; margin: 0.8rem 0 0; } /* bodyMedium */
 
 details::details-content {
   opacity: 0;
-  transition: opacity 0.24s ease, content-visibility 0.24s allow-discrete;
+  transition: opacity var(--md-duration-medium1) var(--md-easing-emphasized-decelerated),
+    content-visibility var(--md-duration-medium1) allow-discrete;
 }
 details[open]::details-content { opacity: 1; }
 
@@ -510,7 +581,9 @@ details[open]::details-content { opacity: 1; }
   details::details-content {
     block-size: 0;
     overflow: clip;
-    transition: block-size 0.3s ease, opacity 0.24s ease, content-visibility 0.3s allow-discrete;
+    transition: block-size var(--md-duration-medium3) var(--md-spring-spatial),
+      opacity var(--md-duration-medium1) var(--md-easing-emphasized-decelerated),
+      content-visibility var(--md-duration-medium3) allow-discrete;
   }
   details[open]::details-content { block-size: auto; }
 }
@@ -560,11 +633,25 @@ details[open]::details-content { opacity: 1; }
   padding: 2rem 1.5rem;
   background: rgb(4 5 8 / 88%);
   backdrop-filter: blur(8px);
+  transform-origin: var(--lb-x, 50%) var(--lb-y, 50%);
+  transition: opacity var(--md-duration-medium2) var(--md-easing-emphasized),
+    transform var(--md-duration-medium3) var(--md-spring-spatial),
+    display var(--md-duration-medium2) allow-discrete;
 }
-.lightbox[hidden] { display: none; }
-.lightbox img { max-height: 78vh; border-radius: 18px; box-shadow: var(--shadow); }
+
+/* Growing from the thumbnail that was clicked reads as one continuous object,
+   which is the point of the expressive spatial spring. */
+.lightbox[hidden] { display: none; opacity: 0; transform: scale(0.9); }
+
+@starting-style {
+  .lightbox:not([hidden]) { opacity: 0; transform: scale(0.9); }
+}
+.lightbox img { max-height: 78vh; border-radius: 18px; box-shadow: var(--shadow); animation: zoom-in var(--md-duration-medium3) var(--md-spring-spatial); }
 .lightbox-caption { color: #dfe3ec; font-size: 0.875rem; line-height: 1.5; margin: 0; text-align: center; } /* bodyMedium */
 .lightbox-close {
+  transition: background var(--md-duration-short4) var(--md-spring-effects),
+    color var(--md-duration-short4) var(--md-spring-effects),
+    rotate var(--md-duration-short4) var(--md-spring-spatial-fast);
   position: absolute;
   top: 1.1rem;
   right: 1.3rem;
@@ -578,26 +665,71 @@ details[open]::details-content { opacity: 1; }
   line-height: 1;
   cursor: pointer;
 }
-.lightbox-close:hover { background: rgb(255 255 255 / 18%); }
+.lightbox-close:hover { background: rgb(255 255 255 / 18%); rotate: 90deg; }
 
 /* ---------- reveal ---------- */
 
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.5s ease, transform 0.5s ease; }
+.reveal {
+  opacity: 0;
+  transform: translateY(18px) scale(0.985);
+  transition: opacity var(--md-duration-medium3) var(--md-easing-emphasized-decelerated),
+    transform var(--md-duration-long1) var(--md-spring-spatial-slow);
+}
 .reveal.is-visible { opacity: 1; transform: none; }
 
 /* ---------- theme crossfade ---------- */
 
-/* The root snapshot is a flat image, so it drops the header's backdrop-filter and its
-   translucent bar dissolves while both snapshots are half-faded. Keep the header out of
-   the root snapshot and show only its new state so the bar never fades away. */
-.site-header { view-transition-name: site-header; }
-::view-transition-old(site-header) { display: none; }
-::view-transition-new(site-header) { animation: none; }
+/* The header must stay in the root snapshot: a view-transition-name on it drops it out of
+   the crossfade, so the bar lands on the new theme while the page is still mid-fade.
+   Snapshots are flat and drop backdrop-filter, so the bar is captured opaque — the pseudo
+   class already matches during both captures, keeping the fill a bar instead of a hole. */
 html:active-view-transition .site-header { background: var(--bg); }
 
 /* The snapshot crossfade is the UA default; only its timing lives here. */
 ::view-transition-old(root),
-::view-transition-new(root) { animation-duration: 0.3s; animation-timing-function: ease; }
+::view-transition-new(root) {
+  animation-duration: var(--md-duration-medium2);
+  animation-timing-function: var(--md-easing-emphasized);
+}
+
+/* ---------- keyframes ---------- */
+
+@keyframes icon-in {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+  }
+}
+
+@keyframes icon-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes sign-pop {
+  from {
+    transform: scale(0.3) rotate(-90deg);
+  }
+}
+
+@keyframes deny {
+  25% {
+    transform: translateX(-3px);
+  }
+
+  75% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
 
 /* ---------- responsive ---------- */
 
@@ -621,9 +753,18 @@ html:active-view-transition .site-header { background: var(--bg); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .reveal { opacity: 1; transform: none; transition: none; }
-  .button:hover, .card:hover, .shot-button:hover { transform: none; }
-  details::details-content { transition: none; }
-  .copy-button { transition: none; }
+
+  /* One hammer for every token-driven transition and keyframe above; the
+     durations stay non-zero so transitionend still fires. */
+  *, *::before, *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  .reveal { opacity: 1; transform: none; }
+  .button:hover, .card:hover, .shot-button:hover, .icon-button:hover, .lightbox-close:hover { transform: none; rotate: none; }
+  .button:active, .icon-button:active, .copy-button:active, .site-nav a:active { transform: none; }
+  details[open] summary::after, .copy-button.is-copied .copy-done { animation: none; }
   ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }

@@ -129,6 +129,10 @@
       lightboxImg.src = button.dataset.full;
       lightboxImg.alt = button.querySelector('img').alt;
       lightboxCaption.textContent = button.dataset.caption;
+      // The open animation scales from the thumbnail, so the origin tracks it.
+      const box = button.getBoundingClientRect();
+      lightbox.style.setProperty('--lb-x', `${Math.round(box.left + box.width / 2)}px`);
+      lightbox.style.setProperty('--lb-y', `${Math.round(box.top + box.height / 2)}px`);
       lightbox.hidden = false;
       document.body.style.overflow = 'hidden';
       lightboxClose.focus();
