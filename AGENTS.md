@@ -23,14 +23,20 @@
 - Flavors: `github` (`BuildConfig.ENABLE_UPDATER=true`) and `fdroid` (`false`). Updater code compiles in both — gate updater calls/UI on `BuildConfig.ENABLE_UPDATER` (see `MainActivity`, `SetupScreen`, `AppSettingsScreen`) instead of deleting it. Also note the custom `profile` build type (release + minify, debug-signed, `.profile` suffix) — profile jank/startup with `installGithubProfile`, never a debuggable build. `androidx.compose.runtime.tracing` is wired into both `debug` and `profile` (so traces show `compose.composition`/`compose.recomposition` slices); LeakCanary is `debug`-only.
 - Commands: `./gradlew assembleGithubRelease` / `assembleFdroidRelease`, `./gradlew installGithubDebug`, `./gradlew assembleGithubDebug` (what CI runs).
 - App `versionCode`/`versionName` are hardcoded in `app/build.gradle.kts`, not in the version catalog.
+- Baseline profiles: `:baselineprofile` is a `com.android.test` Macrobenchmark producer — `app` doesn't depend on it; the plugin finds it via `from(project(":baselineprofile"))`. `automaticGenerationDuringBuild = false` keeps every `assemble*` device-free (don't enable it). To regenerate: install the release app (`TARGET_PACKAGE` is `com.rve.systemmonitor`, no suffix) on an English emulator, then `./gradlew :baselineprofile:connectedGithubNonMinifiedReleaseAndroidTest` followed by `collectGithubNonMinifiedReleaseBaselineProfile`; `saveInSrc` + `mergeIntoMain` land the profile in the app. The generator taps the 4-step setup wizard by literal button labels ("Skip"/"Continue"), so a non-English emulator breaks it.
+
+## Website (docs/)
+
+- The landing page is a static GitHub Pages site in `docs/` — `index.html` + `docs/assets/{css,js,screenshots}`, no build step or bundler. Edit it as plain HTML/CSS/JS; don't add tooling.
+- `docs/assets/downloads.json` is machine-written: `.github/workflows/update-downloads.yml` fetches GitHub-release and IzzyOnDroid counts daily (03:00 UTC) and commits `chore(docs): refresh download totals`. Don't hand-edit the totals — fix the workflow instead.
 
 ## Tests & style
 
 - Unit tests (JUnit4, `app/src/test`): `./gradlew testGithubDebugUnitTest`. Single class: `./gradlew testGithubDebugUnitTest --tests "com.rve.systemmonitor.ui.navigation.NavigatorTest"`. Instrumented tests in `app/src/androidTest` need a device/emulator (`connectedAndroidTest`); `utils/SysfsReadersTest` is the only check that sysfs path resolution and the thermal-zone heuristics work, so run it after touching `CpuTopology`/`ThermalSensors`.
-- CI (`.github/workflows/android.yml`) only runs `assembleGithubDebug` — it never runs tests, Spotless, or Rust fmt/clippy. Run checks locally. It has `paths-ignore` for `docs/**` and `**.md`, so website/prose-only pushes never trigger a build; anything that touches app code does.
+- CI (`.github/workflows/android.yml`; the only other workflow, `update-downloads.yml`, is docs-only) only runs `assembleGithubDebug` — it never runs tests, Spotless, or Rust fmt/clippy. Run checks locally. It has `paths-ignore` for `docs/**` and `**.md`, so website/prose-only pushes never trigger a build; anything that touches app code does.
 - Kotlin: `./gradlew spotlessApply` (Spotless also covers `*.kts`). One committed file (`ui/icons/NotificationsActiveFilled.kt`) carries pre-existing drift, so `spotlessApply` rewrites ~176 unrelated lines — revert it or land it as its own `style:` commit to keep diffs focused. `.editorconfig` sets `ktlint_code_style=android_studio`, max line length 140, and disables many stock ktlint rules — follow it, not ktlint defaults. Rust: `cargo fmt` from `rust/`.
 - Add versions/dependencies only in `gradle/libs.versions.toml` (repositories are centralized in `settings.gradle.kts` with `FAIL_ON_PROJECT_REPOS` — don't add repos in `app/build.gradle.kts`).
-- Commits follow Conventional Commits with a scope: `feat(ui): ...`, `fix(navigation): ...`, `build(deps): ...`.
+- Commits follow Conventional Commits with a scope: `feat(ui): ...`, `fix(navigation): ...`, `build(deps): ...`; website work uses `feat(website)`/`docs(website)`.
 
 ## Gotchas
 
