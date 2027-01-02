@@ -15,10 +15,19 @@
   };
   syncThemeButton();
 
-  toggle.addEventListener('click', () => {
-    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
-    localStorage.setItem('rvm-theme', root.dataset.theme);
+  const applyTheme = (next) => {
+    root.dataset.theme = next;
+    localStorage.setItem('rvm-theme', next);
     syncThemeButton();
+  };
+
+  toggle.addEventListener('click', () => {
+    const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+    if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.startViewTransition(() => applyTheme(next));
+    } else {
+      applyTheme(next);
+    }
   });
 
   const revealables = document.querySelectorAll('.reveal');

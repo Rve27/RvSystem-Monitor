@@ -507,6 +507,20 @@ details[open]::details-content { opacity: 1; }
 .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.5s ease, transform 0.5s ease; }
 .reveal.is-visible { opacity: 1; transform: none; }
 
+/* ---------- theme crossfade ---------- */
+
+/* The root snapshot is a flat image, so it drops the header's backdrop-filter and its
+   translucent bar dissolves while both snapshots are half-faded. Keep the header out of
+   the root snapshot and show only its new state so the bar never fades away. */
+.site-header { view-transition-name: site-header; }
+::view-transition-old(site-header) { display: none; }
+::view-transition-new(site-header) { animation: none; }
+html:active-view-transition .site-header { background: var(--bg); }
+
+/* The snapshot crossfade is the UA default; only its timing lives here. */
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 0.3s; animation-timing-function: ease; }
+
 /* ---------- responsive ---------- */
 
 @media (max-width: 900px) {
@@ -532,4 +546,5 @@ details[open]::details-content { opacity: 1; }
   .reveal { opacity: 1; transform: none; transition: none; }
   .button:hover, .card:hover, .shot-button:hover { transform: none; }
   details::details-content { transition: none; }
+  ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }
