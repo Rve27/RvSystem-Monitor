@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RvSystem Monitor — CPU, GPU, memory, battery and network monitor for Android</title>
+<meta name="description" content="RvSystem Monitor is a free, open-source Android app that shows CPU, GPU, memory, battery and network information, with a floating monitoring overlay and adjustable refresh intervals.">
+<meta name="theme-color" content="#0B0C10">
+<meta property="og:type" content="website">
+<meta property="og:title" content="RvSystem Monitor">
+<meta property="og:description" content="CPU, GPU, memory, battery and network monitoring for Android 14 and newer. Open source, GPL-3.0.">
+<meta property="og:image" content="assets/screenshots/screenshot_1.jpg">
+<link rel="icon" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/css/style.css">
+<noscript><style>.reveal { opacity: 1; transform: none; } .shot-button { cursor: default; }</style></noscript>
+<script src="assets/js/main.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header" id="top">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top">
+      <img src="assets/icon.png" alt="" width="34" height="34">
+      <span>RvSystem Monitor</span>
+    </a>
+    <nav class="site-nav" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#install">Install</a>
+      <a href="#build">Build</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></svg>
+      </button>
+      <a class="button button-ghost" href="https://github.com/Rve27/RvSystem-Monitor" rel="noopener">
+        <svg class="glyph-fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 2.94.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03a9.5 9.5 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">Android 14+ · Open source · GPL-3.0</p>
+        <h1>Every reading your phone keeps from you.</h1>
+        <p class="lead">
+          RvSystem Monitor reads the kernel directly to show CPU frequencies and temperatures, GPU
+          capabilities, memory and storage, battery power and network traffic — plus a floating
+          overlay that keeps those numbers on screen over any app.
+        </p>
+        <div class="cta-row">
+          <a class="button button-primary" href="https://github.com/Rve27/RvSystem-Monitor/releases/latest">
+            Download v1.1
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
+          </a>
+          <a class="button button-ghost" href="#screenshots">See the screens</a>
+        </div>
+        <ul class="hero-facts">
+          <li><strong>1.1</strong><span>latest release</span></li>
+          <li><strong>API 34+</strong><span>Android 14 and newer</span></li>
+          <li><strong>0</strong><span>accounts, ads, tracking</span></li>
+        </ul>
+      </div>
+
+      <div class="hero-phone">
+        <div class="phone">
+          <img src="assets/screenshots/screenshot_1.jpg" alt="RvSystem Monitor home screen showing device, operating system and display cards" width="640" height="1386" loading="eager">
+        </div>
+        <p class="chip chip-float chip-a">Home</p>
+        <p class="chip chip-float chip-b">Per-core detail</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow">Features</p>
+        <h2>One screen per subsystem</h2>
+        <p>Home, CPU, Memory and Battery sit in the bottom bar; GPU, Network and Sensors are one tap from their Home cards.</p>
+      </header>
+
+      <div class="grid grid-features">
+        <article class="card reveal">
+          <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/></svg></span>
+          <h3>CPU</h3>
+          <p>Live load, per-core frequency, governor and temperature, core topology with Cortex names, and time in each CPU state.</p>
+        </article>
+        <article class="card reveal">
+          <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="9" cy="12" r="2.6"/><path d="M15 9.5v5M18 9.5v5"/></svg></span>
+          <h3>GPU</h3>
+          <p>OpenGL ES and Vulkan capabilities read straight from the driver: EGL and GLSL details, texture, shader and framebuffer limits.</p>
+        </article>
+        <article class="card reveal">
+          <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="2.5"/><path d="M6.5 8v-2.5M10 8v-2.5M13.5 8v-2.5M17 8v-2.5M6.5 16v2.5M10 16v2.5M13.5 16v2.5M17 16v2.5"/></svg></span>
+          <h3>Memory</h3>
+          <p>RAM, ZRAM and storage usage with the full <code>/proc/meminfo</code> breakdown behind the summary.</p>
+        </article>
+        <article class="card reveal">
+          <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7.5" width="16" height="9" rx="2.5"/><path d="M21.5 10.5v3"/><path d="m6 12 2.6 0 1.4-2.6 1.8 5 1.4-2.4H16"/></svg></span>
+          <h3>Battery</h3>
+          <p>Status, temperature, current and power, plus the discharge curve, cycle count and deep-sleep history.</p>
+        </article>
+        <article class="card reveal">
+          <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9.5a14 14 0 0 1 19 0M5.8 13a9.4 9.4 0 0 1 12.4 0M9 16.4a4.8 4.8 0 0 1 6 0"/><circle cx="12" cy="19.6" r="1.2"/></svg></span>
+          <h3>Network</h3>
+          <p>Interface traffic, Wi-Fi connection details, provider, public IP and rough location, with an animated speed test.</p>
+        </article>
+        <article class="card reveal">
+          <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="12" height="19" rx="3"/><rect x="12.5" y="12" width="9" height="6.5" rx="2"/></svg></span>
+          <h3>Floating overlay</h3>
+          <p>Pin RAM, battery or CPU temperature over any app, with the metrics, size and refresh interval you choose.</p>
+        </article>
+        <article class="card reveal">
+          <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18"/><circle cx="9" cy="9.5" r="1.1"/><circle cx="15" cy="9.5" r="1.1"/><circle cx="8.5" cy="14" r="1.1"/></svg></span>
+          <h3>Appearance</h3>
+          <p>Material You themes, AMOLED mode, adjustable blur and progressive blur, and motion blur on screen transitions.</p>
+        </article>
+        <article class="card reveal">
+          <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11m0 0 3.6-3.6M12 14.5 8.4 10.9"/><path d="M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2"/></svg></span>
+          <h3>Under your control</h3>
+          <p>Backup and restore settings, pick Celsius or Fahrenheit, set the refresh interval, and switch among eight languages.</p>
+        </article>
+      </div>
+
+      <p class="note reveal">
+        Some readings need elevated access. Root and Shizuku are supported and never fall back to each
+        other — if neither is granted, the affected value simply shows as unavailable.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="screenshots">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow">Screenshots</p>
+        <h2>What it looks like</h2>
+        <p>Captured on a phone running Android 16. Select any screen to view it larger.</p>
+      </header>
+
+      <ol class="gallery">
+        <li class="shot reveal">
+          <button class="shot-button" type="button" data-full="assets/screenshots/screenshot_1.jpg" data-caption="Home — device, OS, display, SoC and GPU at a glance">
+            <img src="assets/screenshots/screenshot_1.jpg" alt="Home screen with device, operating system and display cards" loading="lazy" width="640" height="1386">
+          </button>
+          <p><strong>Home</strong><span>Device, OS, display, SoC and GPU at a glance</span></p>
+        </li>
+        <li class="shot reveal">
+          <button class="shot-button" type="button" data-full="assets/screenshots/screenshot_2.jpg" data-caption="CPU — per-core frequency, temperature, governor and CPU times">
+            <img src="assets/screenshots/screenshot_2.jpg" alt="CPU screen with per-core frequency, temperature and governor information" loading="lazy" width="640" height="1386">
+          </button>
+          <p><strong>CPU</strong><span>Per-core frequency, temperature, governor and CPU times</span></p>
+        </li>
+        <li class="shot reveal">
+          <button class="shot-button" type="button" data-full="assets/screenshots/screenshot_3.jpg" data-caption="Memory — RAM, ZRAM, storage and the /proc/meminfo breakdown">
+            <img src="assets/screenshots/screenshot_3.jpg" alt="Memory screen with RAM, ZRAM and storage usage" loading="lazy" width="640" height="1386">
+          </button>
+          <p><strong>Memory</strong><span>RAM, ZRAM, storage and the meminfo breakdown</span></p>
+        </li>
+        <li class="shot reveal">
+          <button class="shot-button" type="button" data-full="assets/screenshots/screenshot_4.jpg" data-caption="Battery — discharge curve, cycle count and deep sleep">
+            <img src="assets/screenshots/screenshot_4.jpg" alt="Battery screen with discharge curve, cycle count and deep sleep" loading="lazy" width="640" height="1386">
+          </button>
+          <p><strong>Battery</strong><span>Discharge curve, cycle count and deep sleep</span></p>
+        </li>
+        <li class="shot reveal">
+          <button class="shot-button" type="button" data-full="assets/screenshots/screenshot_5.jpg" data-caption="Floating overlay — RAM, battery and CPU temperature over any app">
+            <img src="assets/screenshots/screenshot_5.jpg" alt="Floating overlay showing RAM, battery and CPU temperature above another app" loading="lazy" width="640" height="1386">
+          </button>
+          <p><strong>Floating overlay</strong><span>RAM, battery and CPU temperature over any app</span></p>
+        </li>
+        <li class="shot reveal">
+          <button class="shot-button" type="button" data-full="assets/screenshots/screenshot_6.jpg" data-caption="Appearance — Material You themes, AMOLED mode and blur strength">
+            <img src="assets/screenshots/screenshot_6.jpg" alt="Appearance settings with theme, AMOLED and blur options" loading="lazy" width="640" height="1386">
+          </button>
+          <p><strong>Appearance</strong><span>Material You themes, AMOLED mode and blur strength</span></p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="install">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="eyebrow">Install</p>
+        <h2>Pick how you want it</h2>
+        <p>The GitHub build includes the in-app updater; the IzzyOnDroid build does not.</p>
+      </header>
+
+      <div class="grid grid-install">
+        <article class="card install-card reveal">
+          <h3>GitHub Releases</h3>
+          <p>Direct APK for every release, signed and tagged.</p>
+          <a class="button button-primary" href="https://github.com/Rve27/RvSystem-Monitor/releases/latest">Latest release</a>
+        </article>
+        <article class="card install-card reveal">
+          <h3>IzzyOnDroid</h3>
+          <p>Install from the F-Droid repository at <code>apt.izzysoft.de</code> to get updates with your other open-source apps.</p>
+          <a class="button button-ghost" href="https://apt.izzysoft.de/fdroid/index/apk/com.rve.systemmonitor">Package page</a>
+        </article>
+        <article class="card install-card reveal">
+          <h3>Build it yourself</h3>
+          <p>Reproducible with the exact NDK and Rust toolchain pinned in the repository.</p>
+          <a class="button button-ghost" href="#build">Build steps</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="build">
+    <div class="wrap split">
+      <div class="split-copy">
+        <p class="eyebrow">Build</p>
+        <h2>From source</h2>
+        <p>
+          A Kotlin and Jetpack Compose app with a small Rust crate for the Vulkan driver probe. Gradle
+          invokes <code>cargo-ndk</code> automatically and skips it while the Rust side is untouched.
+        </p>
+        <ul class="ticks">
+          <li>JDK 21</li>
+          <li>Android SDK platform 37.2, Build Tools 37.0.0</li>
+          <li>NDK <code>30.0.16248370</code> — this exact patch for reproducible binaries</li>
+          <li>Rust from <code>rust-toolchain.toml</code>, plus <code>cargo install cargo-ndk --locked</code></li>
+        </ul>
+      </div>
+      <div class="terminal reveal">
+        <div class="terminal-bar"><span></span><span></span><span></span><code>RvSystem-Monitor</code></div>
+<pre><code>git clone https://github.com/Rve27/RvSystem-Monitor.git
+cd RvSystem-Monitor
+
+# GitHub variant, with the in-app updater
+./gradlew assembleGithubRelease
+
+# F-Droid variant, without it
+./gradlew assembleFdroidRelease
+
+# Or install a debug build on a connected device
+./gradlew installGithubDebug</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap split">
+      <div class="split-copy">
+        <p class="eyebrow">FAQ</p>
+        <h2>Before you install</h2>
+        <p>Availability genuinely varies by device and vendor kernel — this is what to expect.</p>
+      </div>
+      <div class="faq-list">
+        <details class="reveal">
+          <summary>Why do some values say unavailable?</summary>
+          <p>They live in kernel files or system services the app uid cannot reach. Grant access through
+          root or Shizuku and the value appears; without it the card degrades to unavailable instead of
+          guessing.</p>
+        </details>
+        <details class="reveal">
+          <summary>Root or Shizuku — which one?</summary>
+          <p>Either, not both. The toggles are mutually exclusive with no fallback between them, so if an
+          imported backup enables both, Shizuku wins.</p>
+        </details>
+        <details class="reveal">
+          <summary>Why does CPU load sometimes come from another source?</summary>
+          <p>Load is computed from <code>/proc/stat</code>, which the app uid cannot read on some devices. The
+          app tries the direct read, then a privileged read, then idle counters, and tells you which one
+          it used.</p>
+        </details>
+        <details class="reveal">
+          <summary>Does it phone home?</summary>
+          <p>No accounts, ads or analytics. Network use is opt-in by feature: the update check calls
+          <code>api.github.com</code> and is compiled out of the F-Droid flavour, the Network screen resolves
+          your provider through <code>ipwho.is</code>, the speed test uses <code>speed.cloudflare.com</code>,
+          and the About screen loads contributor avatars.</p>
+        </details>
+        <details class="reveal">
+          <summary>Which Android versions are supported?</summary>
+          <p>Android 14 (API 34) and newer. The app targets API 37.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section cta-band">
+    <div class="wrap cta-inner reveal">
+      <h2>Ready to look under the hood?</h2>
+      <p>Free forever, GPL-3.0, and open to your pull requests.</p>
+      <div class="cta-row">
+        <a class="button button-primary" href="https://github.com/Rve27/RvSystem-Monitor/releases/latest">Download the APK</a>
+        <a class="button button-ghost" href="https://github.com/Rve27/RvSystem-Monitor">Star on GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <div>
+        <p class="footer-name">RvSystem Monitor</p>
+        <p>Hardware monitoring for Android, built with Kotlin, Compose and a little Rust.</p>
+      </div>
+    </div>
+    <nav class="footer-links" aria-label="Project links">
+      <a href="https://github.com/Rve27/RvSystem-Monitor">Repository</a>
+      <a href="https://github.com/Rve27/RvSystem-Monitor/issues">Issues</a>
+      <a href="https://t.me/rve_enterprises">Telegram</a>
+      <a href="https://ko-fi.com/rve27">Ko-fi</a>
+      <a href="https://github.com/Rve27/RvSystem-Monitor/blob/main/CHANGELOG.md">Changelog</a>
+    </nav>
+  </div>
+  <div class="wrap footer-legal">
+    <span>Licensed under GNU GPL v3.0</span>
+    <span>Android is a trademark of Google LLC.</span>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot viewer" hidden>
+  <button class="lightbox-close" type="button" aria-label="Close screenshot viewer">&times;</button>
+  <img src="" alt="">
+  <p class="lightbox-caption"></p>
+</div>
+</body>
+</html>

@@ -1,0 +1,89 @@
+(() => {
+  const root = document.documentElement;
+  const toggle = document.getElementById('theme-toggle');
+  const stored = localStorage.getItem('rvm-theme');
+  if (stored) {
+    root.dataset.theme = stored;
+  } else if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+    root.dataset.theme = 'light';
+  }
+
+  const syncThemeButton = () => {
+    const light = root.dataset.theme === 'light';
+    toggle.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', light ? '#f3f5fa' : '#0b0c10');
+  };
+  syncThemeButton();
+
+  toggle.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    localStorage.setItem('rvm-theme', root.dataset.theme);
+    syncThemeButton();
+  });
+
+  const revealables = document.querySelectorAll('.reveal');
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    revealables.forEach((el) => el.classList.add('is-visible'));
+  } else {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
+    revealables.forEach((el) => observer.observe(el));
+  }
+
+  const links = [...document.querySelectorAll('.site-nav a')];
+  const sections = links
+    .map((link) => document.querySelector(link.getAttribute('href')))
+    .filter(Boolean);
+
+  if (sections.length) {
+    const spy = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        links.forEach((link) => {
+          const active = link.getAttribute('href') === `#${entry.target.id}`;
+          if (active) link.setAttribute('aria-current', 'true');
+          else link.removeAttribute('aria-current');
+        });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    sections.forEach((section) => spy.observe(section));
+  }
+
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = lightbox.querySelector('img');
+  const lightboxCaption = lightbox.querySelector('.lightbox-caption');
+  const lightboxClose = lightbox.querySelector('.lightbox-close');
+  let opener = null;
+
+  const closeLightbox = () => {
+    lightbox.hidden = true;
+    lightboxImg.removeAttribute('src');
+    document.body.style.removeProperty('overflow');
+    if (opener) opener.focus();
+  };
+
+  document.querySelectorAll('.shot-button').forEach((button) => {
+    button.addEventListener('click', () => {
+      opener = button;
+      lightboxImg.src = button.dataset.full;
+      lightboxImg.alt = button.querySelector('img').alt;
+      lightboxCaption.textContent = button.dataset.caption;
+      lightbox.hidden = false;
+      document.body.style.overflow = 'hidden';
+      lightboxClose.focus();
+    });
+  });
+
+  lightboxClose.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', (event) => {
+    if (event.target === lightbox) closeLightbox();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !lightbox.hidden) closeLightbox();
+  });
+})();
