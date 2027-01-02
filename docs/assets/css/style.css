@@ -155,10 +155,10 @@ code {
   transition: color 0.18s ease, border-color 0.18s ease;
 }
 .icon-button:hover { color: var(--text); border-color: var(--line-strong); }
-.icon-button svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
-.icon-moon { display: none; }
-[data-theme="light"] .icon-sun { display: none; }
-[data-theme="light"] .icon-moon { display: block; }
+.icon-button .material-symbols-rounded { font-size: 1.2rem; font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24; }
+.icon-button .icon-moon { display: none; }
+[data-theme="light"] .icon-button .icon-sun { display: none; }
+[data-theme="light"] .icon-button .icon-moon { display: block; }
 
 /* ---------- buttons ---------- */
 
