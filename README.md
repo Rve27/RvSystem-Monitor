@@ -21,16 +21,18 @@ Requires Android 14 or newer. Some readings require root or Shizuku, and availab
 
 ## Screenshots
 
-<p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_1.jpg" width="32%" />
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_2.jpg" width="32%" />
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_3.jpg" width="32%" />
-</p>
-<p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_4.jpg" width="32%" />
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_5.jpg" width="32%" />
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_6.jpg" width="32%" />
-</p>
+<table>
+  <tr>
+    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_1.jpg" width="260" /><br /><sub>Device, OS, display, SoC and GPU at a glance</sub></td>
+    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_2.jpg" width="260" /><br /><sub>Per-core frequency, temperature, governor and CPU times</sub></td>
+    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_3.jpg" width="260" /><br /><sub>RAM, ZRAM, storage and the meminfo breakdown</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_4.jpg" width="260" /><br /><sub>Discharge curve, cycle count and deep sleep</sub></td>
+    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_5.jpg" width="260" /><br /><sub>Floating overlay with RAM, battery and CPU temperature</sub></td>
+    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_6.jpg" width="260" /><br /><sub>Material You themes, AMOLED mode and blur strength</sub></td>
+  </tr>
+</table>
 
 ## Build
 
