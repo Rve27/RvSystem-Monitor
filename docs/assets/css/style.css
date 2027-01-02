@@ -302,7 +302,8 @@ code {
   background: rgb(169 199 255 / 13%);
   color: var(--accent);
 }
-.card-icon svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* Specificity beats the font stylesheet's own .material-symbols-rounded font-size. */
+.card-icon .material-symbols-rounded { font-size: 1.5rem; font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24; }
 
 .note {
   margin-top: 2rem;
