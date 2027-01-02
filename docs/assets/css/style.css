@@ -280,6 +280,12 @@ code {
 .button:active { transform: scale(0.96); transition-duration: var(--md-duration-short2); }
 .button:hover svg { transform: translateY(2px); }
 .button:hover .glyph-fill { transform: scale(1.12) translateY(-1px); }
+.button .material-symbols-rounded {
+  font-size: 1.05rem;
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
+  transition: transform var(--md-duration-short4) var(--md-spring-spatial-fast);
+}
+.button:hover .material-symbols-rounded { transform: translateY(2px); }
 
 .button-primary {
   background: var(--accent);
