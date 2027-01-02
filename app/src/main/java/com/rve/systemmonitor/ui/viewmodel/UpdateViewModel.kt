@@ -86,10 +86,10 @@ class UpdateViewModel @Inject constructor(
     }
 
     fun downloadAndInstall(release: GitHubRelease) {
-        val apkAsset = release.assets.find { it.name == "app-github-release.apk" }
+        val apkAsset = release.assets.find { it.name == VersionUtils.releaseApkAssetName }
 
         if (apkAsset == null) {
-            _uiState.value = UpdateUiState.Error("Required 'app-github-release.apk' not found in the latest release")
+            _uiState.value = UpdateUiState.Error("Required '${VersionUtils.releaseApkAssetName}' not found in the latest release")
             return
         }
 

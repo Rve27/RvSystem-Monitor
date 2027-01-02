@@ -128,6 +128,14 @@ android {
     }
 }
 
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.outputs.forEach { output ->
+            output.outputFileName.set("RvSystem-Monitor-${android.defaultConfig.versionName}-${variant.name}.apk")
+        }
+    }
+}
+
 baselineProfile {
     // Keeping generation manual means `assemble` never requires a connected device or emulator.
     automaticGenerationDuringBuild = false
