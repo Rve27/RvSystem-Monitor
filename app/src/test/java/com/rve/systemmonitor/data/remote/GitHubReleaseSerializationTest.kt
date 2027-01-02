@@ -23,8 +23,8 @@ class GitHubReleaseSerializationTest {
               "prerelease": false,
               "assets": [
                 {
-                  "name": "app-github-release.apk",
-                  "browser_download_url": "https://github.com/Rve27/RvSystem-Monitor/releases/download/1.2/app-github-release.apk",
+                  "name": "RvSystem-Monitor-1.2-github-release.apk",
+                  "browser_download_url": "https://github.com/Rve27/RvSystem-Monitor/releases/download/1.2/RvSystem-Monitor-1.2-github-release.apk",
                   "size": 8449547,
                   "content_type": "application/vnd.android.package-archive"
                 }
@@ -35,7 +35,7 @@ class GitHubReleaseSerializationTest {
         val release = json.decodeFromString(GitHubRelease.serializer(), payload)
 
         assertEquals("v1.2", release.tagName)
-        assertEquals("app-github-release.apk", release.assets.single().name)
+        assertEquals("RvSystem-Monitor-1.2-github-release.apk", release.assets.single().name)
         assertEquals(8449547L, release.assets.single().size)
     }
 

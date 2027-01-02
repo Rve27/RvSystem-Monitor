@@ -1,6 +1,10 @@
 package com.rve.systemmonitor.utils
 
+import com.rve.systemmonitor.BuildConfig
+
 object VersionUtils {
+    val releaseApkAssetName = "RvSystem-Monitor-${BuildConfig.VERSION_NAME}-github-release.apk"
+
     /**
      * Compares two version strings.
      * Returns 1 if v1 > v2, -1 if v1 < v2, 0 if v1 == v2.

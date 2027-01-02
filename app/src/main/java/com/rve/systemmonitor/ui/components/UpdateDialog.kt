@@ -67,6 +67,7 @@ import com.rve.systemmonitor.ui.icons.CloseRounded
 import com.rve.systemmonitor.ui.icons.Download2Filled
 import com.rve.systemmonitor.ui.icons.UpdateRounded
 import com.rve.systemmonitor.ui.viewmodel.UpdateUiState
+import com.rve.systemmonitor.utils.VersionUtils
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -558,7 +559,7 @@ private fun StatusMessage(title: String, description: String, isError: Boolean =
 }
 
 private fun selectedApkName(release: GitHubRelease): String? {
-    return release.assets.find { it.name == "app-github-release.apk" }?.name
+    return release.assets.find { it.name == VersionUtils.releaseApkAssetName }?.name
 }
 
 fun installApk(context: Context, file: File) {

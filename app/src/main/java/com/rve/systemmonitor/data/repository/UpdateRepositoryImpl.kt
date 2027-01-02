@@ -5,6 +5,7 @@ import com.rve.systemmonitor.data.remote.GitHubService
 import com.rve.systemmonitor.domain.model.GitHubRelease
 import com.rve.systemmonitor.domain.repository.DownloadStatus
 import com.rve.systemmonitor.domain.repository.UpdateRepository
+import com.rve.systemmonitor.utils.VersionUtils
 import java.io.File
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -67,7 +68,7 @@ class UpdateRepositoryImpl @Inject constructor(private val gitHubService: GitHub
         if (response.isSuccessful) {
             val body = response.body()
             if (body != null) {
-                val file = File(application.cacheDir, "app-github-release.apk")
+                val file = File(application.cacheDir, VersionUtils.releaseApkAssetName)
                 val totalBytes = body.contentLength()
 
                 body.byteStream().use { input ->
