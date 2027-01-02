@@ -65,7 +65,7 @@ Or build the F-Droid variant, without the updater:
 ./gradlew assembleFdroidRelease
 ```
 
-Native libraries are built automatically by Gradle. Release signing can be configured using `signing.properties.example` as a template for `signing.properties`.
+The Rust library is built automatically by Gradle. Release signing can be configured using `signing.properties.example` as a template for `signing.properties`.
 
 To install a debug build on a connected Android device:
 

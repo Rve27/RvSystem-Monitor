@@ -1,28 +1,23 @@
 # RvSystem Monitor - Rust Backend
 
-This directory contains the Rust implementation of the system monitoring backend for the RvSystem
-Monitor Android application.
+This directory contains the Rust backend for the RvSystem Monitor Android application.
 
 ## Overview
 
-The Rust component is responsible for gathering low-level system metrics (CPU, Memory, and ZRAM
-data) by interacting with the Linux kernel via `/proc` and `/sys` filesystems. It exposes these
-metrics to the Android app through **JNI (Java Native Interface)** using optimized numeric data
-transfer to minimize overhead.
-
-The project structure is intentionally organized to mirror the **Linux Kernel** organization.
+Kotlin reads `/proc` and `/sys` directly, so this crate holds only the probes the JVM cannot
+perform. Today that is the Vulkan driver query, because Java has no FFI for `dlopen`/`dlsym`.
+Results cross into Kotlin as strings through **JNI (Java Native Interface)**.
 
 ## Project Structure
 
-- `src/lib.rs`: Entry point for the JNI bridge. Contains the native functions called by Kotlin.
+- `src/lib.rs`: Entry point for the JNI bridge. Contains the functions called by Kotlin.
 - `src/macros.rs`: Project-wide macros, including the core `jni_fn!` boilerplate reducer.
-- `src/kernel/`: Core system logic (matches Linux kernel's `kernel/` directory).
-    - `cpu.rs`: Logic for detecting core count, reading frequencies (Current, Min, Max), and scaling
-      governors.
-- `src/mm/`: Memory Management module (matches Linux kernel's `mm/` directory).
-    - `memory.rs`: Logic for parsing `/proc/meminfo` and calculating RAM/ZRAM statistics.
 - `src/drivers/`: Hardware driver interfaces.
     - `gpu/vulkan/`: Logic for retrieving Vulkan version and driver details.
+
+Everything else that used to live here (`kernel/cpu.rs`, `kernel/thermal.rs`, `mm/memory.rs`) is
+now Kotlin under `app/src/main/java/com/rve/systemmonitor/utils/`. Add new `/proc` or `/sys`
+readers there, not in this crate.
 
 ## Building
 
@@ -62,33 +57,16 @@ To minimize the significant boilerplate and safety risks associated with JNI, th
 - **Error Propagation**: Converts Rust `Result` types into JNI-compatible returns, logging errors to the Android logcat automatically via `jni::errors::LogErrorAndDefault`.
 - **Mangle Safety**: Applies `#[unsafe(no_mangle)]` and `pub extern "system"` automatically.
 
-### Memory Utilities (`MemoryUtils`)
+### FFI Entry Points
 
-| Rust Function                      | Kotlin Native Method     |
-|:-----------------------------------|:-------------------------|
-| `Java_..._getMemoryDataNative`     | `getMemoryDataNative()`  |
-| `Java_..._getRamDataNative`        | `getRamDataNative()`     |
-| `Java_..._getZramDataNative`       | `getZramDataNative()`    |
+| Rust symbol                              | Kotlin method             |
+|:-----------------------------------------|:--------------------------|
+| `Java_..._crateVersion`                  | `DeviceUtils.crateVersion()`|
+| `Java_..._vulkanInfo`                    | `GpuUtils.vulkanInfo()`   |
 
-### CPU Utilities (`CpuUtils`)
-
-| Rust Function                            | Kotlin Native Method                   |
-|:-----------------------------------------|:---------------------------------------|
-| `Java_..._getCoreCountNative`            | `getCoreCountNative()`                 |
-| `Java_..._getCoreFrequencyNative`        | `getCoreFrequencyNative(coreId, type)` |
-| `Java_..._getCoreGovernorNative`         | `getCoreGovernorNative(coreId)`        |
-| `Java_..._getAllCoreFrequenciesNative`   | `getAllCoreFrequenciesNative()`        |
-| `Java_..._getCpuTemperatureNative`       | `getCpuTemperatureNative()`            |
-| `Java_..._getAllCoreTemperaturesNative`  | `getAllCoreTemperaturesNative()`       |
-| `Java_..._getCpuDynamicDataNative`       | `getCpuDynamicDataNative()`            |
-
-### GPU Utilities (`GpuUtils`)
-
-| Rust Function                      | Kotlin Native Method      |
-|:-----------------------------------|:--------------------------|
-| `Java_..._getVulkanVersionNative`  | `getVulkanVersionNative()`|
-
-> **Optimization Note**: `getAllCoreFrequenciesNative` and `getCpuDynamicDataNative` return numeric arrays (Long/Double) to avoid the overhead of string allocation and array-of-objects manipulation at the JNI level.
+> **Symbol safety**: each symbol encodes the Kotlin package, object and method name, so renaming
+> either side breaks the binding silently: the Kotlin `runCatching` wrappers turn the resulting
+> `UnsatisfiedLinkError` into an empty string. Verify on a device after touching either side.
 
 ## Documentation
 
