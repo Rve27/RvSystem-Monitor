@@ -28,7 +28,7 @@ shizuku = "13.1.5"
 lottie = "6.7.1"
 studioLeakCanary = "1.1.0"
 profileinstaller = "1.4.1"
-uiautomator = "2.3.0"
+uiautomator = "2.4.1"
 
 [libraries]
 shizuku-api = { module = "dev.rikka.shizuku:api", version.ref = "shizuku" }
