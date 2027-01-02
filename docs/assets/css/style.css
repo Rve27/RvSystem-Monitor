@@ -420,6 +420,23 @@ summary::after { content: "+"; float: right; color: var(--accent); font-weight: 
 details[open] summary::after { content: "\2212"; }
 details p { color: var(--muted); font-size: 0.95rem; margin: 0.8rem 0 0; }
 
+details::details-content {
+  opacity: 0;
+  transition: opacity 0.24s ease, content-visibility 0.24s allow-discrete;
+}
+details[open]::details-content { opacity: 1; }
+
+/* Easing the height to auto needs interpolate-size, which is not Baseline yet. */
+@supports (interpolate-size: allow-keywords) {
+  details { interpolate-size: allow-keywords; }
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size 0.3s ease, opacity 0.24s ease, content-visibility 0.3s allow-discrete;
+  }
+  details[open]::details-content { block-size: auto; }
+}
+
 /* ---------- closing band ---------- */
 
 .cta-band { text-align: center; border-top: 1px solid var(--line); }
@@ -513,4 +530,5 @@ details p { color: var(--muted); font-size: 0.95rem; margin: 0.8rem 0 0; }
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
   .button:hover, .card:hover, .shot-button:hover { transform: none; }
+  details::details-content { transition: none; }
 }
