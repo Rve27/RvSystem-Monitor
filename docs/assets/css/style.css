@@ -346,6 +346,7 @@ code {
 .hero-facts li { display: grid; gap: 0.1rem; }
 .hero-facts strong { font-size: clamp(1.375rem, 4vw, 1.75rem); font-weight: 600; line-height: 1.29; letter-spacing: -0.01em; }
 .hero-facts span { font-size: 0.75rem; /* bodySmall */ line-height: 1.33; color: var(--dim); }
+#download-total { font-variant-numeric: tabular-nums; }
 
 .hero-phone { position: relative; width: min(300px, 74vw); margin-inline: auto; }
 
@@ -730,6 +731,14 @@ html:active-view-transition .site-header { background: var(--bg); }
     transform: scale(0.94);
   }
 }
+
+@keyframes tally-pop {
+  35% {
+    transform: scale(1.07);
+  }
+}
+
+#download-total.counted { animation: tally-pop var(--md-duration-medium3) var(--md-spring-effects); }
 
 /* ---------- responsive ---------- */
 

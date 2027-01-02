@@ -48,13 +48,35 @@
   // workflow, so page loads never hit rate-limited third-party APIs.
   const downloadTotal = document.getElementById('download-total');
   if (downloadTotal) {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fallback = downloadTotal.textContent;
+    if (!reduceMotion) downloadTotal.textContent = '0';
+    const show = (value) => { downloadTotal.textContent = value.toLocaleString('en-US'); };
+
     fetch('assets/downloads.json', { cache: 'no-store' })
       .then((response) => {
         if (!response.ok) throw new Error(`downloads: ${response.status}`);
         return response.json();
       })
-      .then((data) => { downloadTotal.textContent = data.total.toLocaleString('en-US'); })
-      .catch(() => { /* the committed count in the markup stays on screen */ });
+      .then((data) => {
+        const target = data.total;
+        if (reduceMotion) {
+          show(target);
+          return;
+        }
+        const duration = 1000;
+        const t0 = performance.now();
+        const tick = (now) => {
+          const progress = Math.min(1, (now - t0) / duration);
+          // easeOutCubic: fast start, gentle settle — close to the emphasized-decelerated token.
+          const eased = 1 - Math.pow(1 - progress, 3);
+          show(Math.round(target * eased));
+          if (progress < 1) requestAnimationFrame(tick);
+          else downloadTotal.classList.add('counted');
+        };
+        requestAnimationFrame(tick);
+      })
+      .catch(() => { downloadTotal.textContent = fallback; });
   }
 
   const links = [...document.querySelectorAll('.site-nav a')];
